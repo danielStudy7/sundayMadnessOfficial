@@ -1,0 +1,5 @@
+{
+  "ENVIRONMENT": "staging",
+  "APP_NAME": "Sunday Madness (Staging)",
+  "API_BASE_URL": "https://staging-api.sundaymadness.example"
+}

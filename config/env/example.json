@@ -1,0 +1,5 @@
+{
+  "ENVIRONMENT": "dev",
+  "APP_NAME": "Sunday Madness",
+  "API_BASE_URL": "https://api.example.com"
+}
