@@ -32,9 +32,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Willkommen bei'), findsOneWidget);
-    expect(find.text('Angemeldet als'), findsOneWidget);
-    expect(find.text('DevUser'), findsOneWidget);
+    expect(find.textContaining('Hallo,'), findsOneWidget);
+    expect(find.textContaining('DevUser'), findsOneWidget);
+    expect(find.text('Events & Matches'), findsOneWidget);
   });
 
   testWidgets('App leitet zur Anmeldung um wenn abgemeldet', (tester) async {
@@ -52,6 +52,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(FilledButton, 'Anmelden'), findsOneWidget);
-    expect(find.text('Mit Google anmelden'), findsOneWidget);
+    expect(find.text('Mit Google fortfahren'), findsOneWidget);
   });
 }

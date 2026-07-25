@@ -246,6 +246,20 @@ class FirebaseAuthRepository implements AuthRepository {
     _cachedUser = null;
   }
 
+  @override
+  Future<void> deleteAccount() {
+    return _guard(() async {
+      final user = _firebaseAuth.currentUser;
+      if (user == null) {
+        throw const AuthInvalidCredentialsFailure();
+      }
+      await user.delete();
+      await _googleSignIn.signOut();
+      await _sessionStore.clear();
+      _cachedUser = null;
+    });
+  }
+
   Future<AppUser> _requireMappedUser(User? user) async {
     if (user == null) {
       throw const AuthUnknownFailure();

@@ -1,42 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_brand_header.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_legal_footer.dart';
 
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     required this.title,
     required this.child,
+    this.subtitle,
+    this.showBackButton = false,
+    this.showLegalFooter = true,
     super.key,
   });
 
   final String title;
+  final String? subtitle;
   final Widget child;
+  final bool showBackButton;
+  final bool showLegalFooter;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
+      appBar: showBackButton
+          ? AppBar(
+              leading: BackButton(
+                onPressed: () => Navigator.maybePop(context),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.sports_esports_outlined,
-                    size: 56,
-                    color: theme.colorScheme.primary,
+                  AuthBrandHeader(title: title, subtitle: subtitle),
+                  const SizedBox(height: 28),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: DefaultTextStyle(
+                        style: theme.textTheme.bodyMedium!,
+                        child: child,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    title,
-                    style: theme.textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  child,
+                  if (showLegalFooter) ...[
+                    const SizedBox(height: 20),
+                    const AuthLegalFooter(),
+                  ],
                 ],
               ),
             ),

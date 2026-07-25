@@ -7,7 +7,7 @@ import 'package:sunday_madness_official/features/auth/presentation/pages/forgot_
 import 'package:sunday_madness_official/features/auth/presentation/pages/login_page.dart';
 import 'package:sunday_madness_official/features/auth/presentation/pages/register_page.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
-import 'package:sunday_madness_official/features/home/presentation/pages/home_page.dart';
+import 'package:sunday_madness_official/features/home/presentation/pages/landing_page.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authRepository = ref.watch(authRepositoryProvider);
@@ -39,8 +39,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        name: HomePage.routeName,
-        builder: (context, state) => const HomePage(),
+        name: LandingPage.routeName,
+        builder: (context, state) => const LandingPage(),
       ),
       GoRoute(
         path: AppRoutes.login,

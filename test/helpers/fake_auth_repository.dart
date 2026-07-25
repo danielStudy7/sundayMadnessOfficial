@@ -83,6 +83,12 @@ class FakeAuthRepository implements AuthRepository {
     _controller.add(null);
   }
 
+  @override
+  Future<void> deleteAccount() async {
+    _user = null;
+    _controller.add(null);
+  }
+
   Future<AppUser> _unsupported() {
     throw UnimplementedError('Not used in widget tests');
   }

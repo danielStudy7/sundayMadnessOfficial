@@ -67,6 +67,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Passwort zurücksetzen',
+      showBackButton: true,
+      showLegalFooter: false,
       child: Form(
         key: _formKey,
         child: Column(
@@ -87,7 +89,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                 labelText: 'E-Mail',
-                border: OutlineInputBorder(),
               ),
               validator: EmailValidator.validate,
             ),

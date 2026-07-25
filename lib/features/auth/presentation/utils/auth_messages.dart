@@ -25,6 +25,9 @@ abstract final class AuthMessages {
       'configuration' =>
         'Authentifizierung ist noch nicht konfiguriert. '
             'Siehe README (Firebase / SSO).',
+      'requiresRecentLogin' =>
+        'Aus Sicherheitsgründen melde dich erneut an, '
+            'bevor du dein Konto löschen kannst.',
       _ => 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.',
     };
   }

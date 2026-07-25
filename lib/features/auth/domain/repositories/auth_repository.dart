@@ -33,4 +33,7 @@ abstract interface class AuthRepository {
   Future<AppUser> reloadCurrentUser();
 
   Future<void> signOut();
+
+  /// Löscht das Firebase-Konto (App-Store-Anforderung bei Registrierung).
+  Future<void> deleteAccount();
 }

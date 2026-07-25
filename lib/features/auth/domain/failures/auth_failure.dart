@@ -46,6 +46,10 @@ final class AuthConfigurationFailure extends AuthFailure {
   const AuthConfigurationFailure() : super('configuration');
 }
 
+final class AuthRequiresRecentLoginFailure extends AuthFailure {
+  const AuthRequiresRecentLoginFailure() : super('requiresRecentLogin');
+}
+
 final class AuthUnknownFailure extends AuthFailure {
   const AuthUnknownFailure() : super('unknown');
 }

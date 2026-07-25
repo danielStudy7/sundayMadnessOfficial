@@ -33,7 +33,6 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       decoration: InputDecoration(
         labelText: widget.label,
-        border: const OutlineInputBorder(),
         suffixIcon: IconButton(
           tooltip: _obscure ? 'Passwort anzeigen' : 'Passwort verbergen',
           onPressed: () => setState(() => _obscure = !_obscure),

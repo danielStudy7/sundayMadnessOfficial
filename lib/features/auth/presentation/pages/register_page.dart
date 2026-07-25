@@ -8,6 +8,8 @@ import 'package:sunday_madness_official/features/auth/presentation/utils/auth_me
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_validators.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/password_text_field.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_register_consent.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_section_divider.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/social_sign_in_buttons.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
@@ -25,6 +27,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   var _isLoading = false;
+  var _acceptedTerms = false;
 
   @override
   void dispose() {
@@ -72,6 +75,14 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     }
   }
 
+  void _showTermsRequired() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Bitte akzeptiere zuerst die Nutzungsbedingungen.'),
+      ),
+    );
+  }
+
   Future<void> _submitRegister() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -89,7 +100,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Registrieren',
+      title: 'Konto erstellen',
+      subtitle: 'Registriere dich mit E-Mail oder einem Anbieter deiner Wahl.',
+      showBackButton: true,
       child: Form(
         key: _formKey,
         child: Column(
@@ -100,7 +113,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
                 labelText: 'Benutzername',
-                border: OutlineInputBorder(),
                 helperText: 'Öffentlicher Anzeigename in der App',
               ),
               validator: UsernameValidator.validate,
@@ -113,7 +125,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
                 labelText: 'E-Mail',
-                border: OutlineInputBorder(),
               ),
               validator: EmailValidator.validate,
             ),
@@ -125,9 +136,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               onFieldSubmitted: (_) => _submitRegister(),
               validator: PasswordValidator.validate,
             ),
-            const SizedBox(height: 16),
+            AuthRegisterConsent(
+              value: _acceptedTerms,
+              onChanged: (value) => setState(() => _acceptedTerms = value ?? false),
+            ),
+            const SizedBox(height: 8),
             FilledButton(
-              onPressed: _isLoading ? null : _submitRegister,
+              onPressed: _isLoading || !_acceptedTerms ? null : _submitRegister,
               child: _isLoading
                   ? const SizedBox(
                       height: 20,
@@ -136,17 +151,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     )
                   : const Text('Konto erstellen'),
             ),
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            const AuthSectionDivider(),
+            const SizedBox(height: 20),
             SocialSignInButtons(
+              googleLabel: 'Mit Google registrieren',
+              appleLabel: 'Mit Apple registrieren',
               isLoading: _isLoading,
-              onGooglePressed: () => _runAuth(
-                () => ref.read(authRepositoryProvider).signInWithGoogle(),
-              ),
-              onApplePressed: () => _runAuth(
-                () => ref.read(authRepositoryProvider).signInWithApple(),
-              ),
+              onGooglePressed: _acceptedTerms
+                  ? () => _runAuth(
+                        () => ref.read(authRepositoryProvider).signInWithGoogle(),
+                      )
+                  : _showTermsRequired,
+              onApplePressed: _acceptedTerms
+                  ? () => _runAuth(
+                        () => ref.read(authRepositoryProvider).signInWithApple(),
+                      )
+                  : _showTermsRequired,
             ),
             const SizedBox(height: 16),
             TextButton(

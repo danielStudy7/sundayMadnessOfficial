@@ -18,6 +18,7 @@ abstract final class AuthExceptionMapper {
           const AuthAccountExistsWithDifferentCredentialFailure(),
         'network-request-failed' => const AuthNetworkFailure(),
         'operation-not-allowed' => const AuthConfigurationFailure(),
+        'requires-recent-login' => const AuthRequiresRecentLoginFailure(),
         _ => const AuthUnknownFailure(),
       };
     }

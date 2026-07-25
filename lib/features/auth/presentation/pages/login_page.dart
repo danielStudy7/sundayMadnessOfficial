@@ -8,6 +8,7 @@ import 'package:sunday_madness_official/features/auth/presentation/utils/auth_me
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_validators.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/password_text_field.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_section_divider.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/social_sign_in_buttons.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -78,6 +79,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Anmelden',
+      subtitle: 'Melde dich an, um Sunday Madness zu nutzen.',
       child: Form(
         key: _formKey,
         child: Column(
@@ -90,7 +92,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
                 labelText: 'E-Mail',
-                border: OutlineInputBorder(),
               ),
               validator: EmailValidator.validate,
             ),
@@ -127,9 +128,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     )
                   : const Text('Anmelden'),
             ),
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            const AuthSectionDivider(),
+            const SizedBox(height: 20),
             SocialSignInButtons(
               isLoading: _isLoading,
               onGooglePressed: () => _runAuth(
