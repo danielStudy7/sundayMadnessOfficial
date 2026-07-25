@@ -1,18 +1,24 @@
-import "package:flutter/material.dart";
-import "package:package_info_plus/package_info_plus.dart";
-import "package:sunday_madness_official/core/config/app_config.dart";
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:sunday_madness_official/app/router/app_routes.dart';
+import 'package:sunday_madness_official/core/config/app_config.dart';
+import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
+import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
+import 'package:sunday_madness_official/features/auth/presentation/utils/auth_messages.dart';
+import 'package:sunday_madness_official/features/home/presentation/widgets/info_tile.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
-  static const String routePath = "/";
-  static const String routeName = "home";
+  static const String routePath = AppRoutes.home;
+  static const String routeName = 'home';
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> {
   PackageInfo? _packageInfo;
 
   @override
@@ -30,12 +36,54 @@ class _HomePageState extends State<HomePage> {
     setState(() => _packageInfo = packageInfo);
   }
 
+  Future<void> _signOut() async {
+    try {
+      await ref.read(authRepositoryProvider).signOut();
+    } on AuthFailure catch (failure) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthMessages.forFailure(failure))),
+      );
+    }
+  }
+
+  Future<void> _resendVerification() async {
+    try {
+      await ref.read(authRepositoryProvider).sendEmailVerification();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bestätigungs-E-Mail wurde gesendet.')),
+      );
+    } on AuthFailure catch (failure) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthMessages.forFailure(failure))),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final config = AppConfig.instance;
+    final user = ref.watch(currentUserProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(config.appName)),
+      appBar: AppBar(
+        title: Text(config.appName),
+        actions: [
+          IconButton(
+            tooltip: 'Abmelden',
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -52,53 +100,73 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  "Willkommen bei ${config.appName}",
+                  'Willkommen bei ${config.appName}',
                   style: Theme.of(context).textTheme.headlineSmall,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "Flutter-Grundlage für Android, iOS, Web, Windows, macOS und Linux.",
+                  'Flutter-Grundlage für Android, iOS, Web, Windows, macOS und Linux.',
                   style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 32),
-                _InfoTile(
-                  label: "Umgebung",
+                if (user != null) ...[
+                  InfoTile(label: 'Angemeldet als', value: user.displayLabel),
+                  if (user.email != null)
+                    InfoTile(label: 'E-Mail', value: user.email!),
+                  InfoTile(
+                    label: 'Rollen',
+                    value: user.roles.map((r) => r.name).join(', '),
+                  ),
+                  if (!user.emailVerified && user.hasPasswordProvider) ...[
+                    const SizedBox(height: 16),
+                    Card(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Bitte bestätige deine E-Mail-Adresse, '
+                              'um alle Funktionen zu nutzen.',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: _resendVerification,
+                                child: const Text('Erneut senden'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                ],
+                InfoTile(
+                  label: 'Umgebung',
                   value: config.environment.name,
                 ),
-                _InfoTile(
-                  label: "API",
+                InfoTile(
+                  label: 'API',
                   value: config.apiBaseUrl,
                 ),
-                _InfoTile(
-                  label: "Version",
-                  value: _packageInfo?.version ?? "…",
+                InfoTile(
+                  label: 'Version',
+                  value: _packageInfo?.version ?? '…',
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _InfoTile extends StatelessWidget {
-  const _InfoTile({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(label),
-        subtitle: Text(value),
       ),
     );
   }

@@ -9,10 +9,12 @@ build/artifacts/
 *.iml
 *.ipr
 *.iws
+**/GeneratedPluginRegistrant.*
 
-# Android signing
+# Android
 android/key.properties
 android/upload-keystore.jks
+android/local.properties
 **/*.keystore
 **/*.jks
 
@@ -27,33 +29,19 @@ android/upload-keystore.jks
 **/macos/Flutter/ephemeral/
 **/macos/Pods/
 
-# Dependencies
-node_modules/
-.pnp
-.pnp.js
-
-# Build output
-dist/
-build/
-.next/
-out/
-.nuxt/
-.cache/
-.parcel-cache/
-.vite/
-
 # Environment variables
 .env
 .env.*
-!.env.example
+!config/.env.example
+
+# Firebase (generate locally — see README)
+**/google-services.json
+**/GoogleService-Info.plist
+lib/firebase_options.dart
 
 # Logs
 logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
 # OS files
 .DS_Store
@@ -64,15 +52,13 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+!.vscode/launch.json
 *.swp
 *.swo
 *~
 
 # Testing
 coverage/
-.nyc_output/
 
 # Misc
 *.local
-.turbo/
-.vercel/

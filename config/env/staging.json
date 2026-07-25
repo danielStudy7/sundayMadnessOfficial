@@ -1,5 +1,12 @@
 {
   "ENVIRONMENT": "staging",
   "APP_NAME": "Sunday Madness (Staging)",
-  "API_BASE_URL": "https://staging-api.sundaymadness.example"
+  "API_BASE_URL": "https://staging-api.sundaymadness.example",
+  "FIREBASE_PROJECT_ID": "",
+  "FIREBASE_API_KEY": "",
+  "FIREBASE_APP_ID": "",
+  "FIREBASE_MESSAGING_SENDER_ID": "",
+  "FIREBASE_AUTH_DOMAIN": "",
+  "FIREBASE_IOS_BUNDLE_ID": "com.sundaymadness.sunday_madness_official",
+  "GOOGLE_WEB_CLIENT_ID": ""
 }

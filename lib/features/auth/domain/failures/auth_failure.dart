@@ -1,0 +1,51 @@
+sealed class AuthFailure implements Exception {
+  const AuthFailure(this.messageKey);
+
+  /// Key mapped to user-safe German copy in presentation layer.
+  final String messageKey;
+}
+
+final class AuthInvalidCredentialsFailure extends AuthFailure {
+  const AuthInvalidCredentialsFailure() : super('invalidCredentials');
+}
+
+final class AuthEmailAlreadyInUseFailure extends AuthFailure {
+  const AuthEmailAlreadyInUseFailure() : super('emailAlreadyInUse');
+}
+
+final class AuthWeakPasswordFailure extends AuthFailure {
+  const AuthWeakPasswordFailure() : super('weakPassword');
+}
+
+final class AuthUserNotFoundFailure extends AuthFailure {
+  const AuthUserNotFoundFailure() : super('userNotFound');
+}
+
+final class AuthEmailNotVerifiedFailure extends AuthFailure {
+  const AuthEmailNotVerifiedFailure() : super('emailNotVerified');
+}
+
+final class AuthProviderAlreadyLinkedFailure extends AuthFailure {
+  const AuthProviderAlreadyLinkedFailure() : super('providerAlreadyLinked');
+}
+
+final class AuthAccountExistsWithDifferentCredentialFailure extends AuthFailure {
+  const AuthAccountExistsWithDifferentCredentialFailure()
+      : super('accountExistsDifferentCredential');
+}
+
+final class AuthCancelledFailure extends AuthFailure {
+  const AuthCancelledFailure() : super('cancelled');
+}
+
+final class AuthNetworkFailure extends AuthFailure {
+  const AuthNetworkFailure() : super('network');
+}
+
+final class AuthConfigurationFailure extends AuthFailure {
+  const AuthConfigurationFailure() : super('configuration');
+}
+
+final class AuthUnknownFailure extends AuthFailure {
+  const AuthUnknownFailure() : super('unknown');
+}

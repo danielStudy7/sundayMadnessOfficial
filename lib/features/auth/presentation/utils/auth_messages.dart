@@ -1,0 +1,31 @@
+import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
+
+abstract final class AuthMessages {
+  static String forFailure(AuthFailure failure) {
+    return switch (failure.messageKey) {
+      'invalidCredentials' =>
+        'E-Mail oder Passwort ist ungültig. Bitte erneut versuchen.',
+      'emailAlreadyInUse' =>
+        'Diese E-Mail-Adresse wird bereits verwendet.',
+      'weakPassword' =>
+        'Das Passwort erfüllt nicht die Mindestanforderungen.',
+      'userNotFound' =>
+        'Es wurde kein Konto mit dieser E-Mail-Adresse gefunden.',
+      'emailNotVerified' =>
+        'Bitte bestätige zuerst deine E-Mail-Adresse.',
+      'providerAlreadyLinked' =>
+        'Dieses Konto ist bereits mit dem Anbieter verknüpft.',
+      'accountExistsDifferentCredential' =>
+        'Es existiert bereits ein Konto mit dieser E-Mail. '
+            'Melde dich mit der ursprünglichen Anmeldemethode an '
+            'und verknüpfe danach den Anbieter in den Kontoeinstellungen.',
+      'cancelled' => 'Anmeldung abgebrochen.',
+      'network' =>
+        'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
+      'configuration' =>
+        'Authentifizierung ist noch nicht konfiguriert. '
+            'Siehe README (Firebase / SSO).',
+      _ => 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.',
+    };
+  }
+}
