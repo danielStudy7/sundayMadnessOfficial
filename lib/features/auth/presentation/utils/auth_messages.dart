@@ -24,7 +24,7 @@ abstract final class AuthMessages {
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'configuration' =>
         'Authentifizierung ist noch nicht konfiguriert. '
-            'Siehe README (Firebase / SSO).',
+            'Siehe README (Supabase / SSO).',
       'requiresRecentLogin' =>
         'Aus Sicherheitsgründen melde dich erneut an, '
             'bevor du dein Konto löschen kannst.',

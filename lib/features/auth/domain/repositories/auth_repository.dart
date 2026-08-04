@@ -22,10 +22,10 @@ abstract interface class AuthRepository {
 
   Future<AppUser> signInWithApple();
 
-  /// Links Google to the signed-in account when Firebase allows it.
+  /// Links Google to the signed-in account when the backend allows it.
   Future<AppUser> linkWithGoogle();
 
-  /// Links Apple to the signed-in account when Firebase allows it.
+  /// Links Apple to the signed-in account when the backend allows it.
   Future<AppUser> linkWithApple();
 
   Future<void> sendEmailVerification();
@@ -34,6 +34,6 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
-  /// Löscht das Firebase-Konto (App-Store-Anforderung bei Registrierung).
+  /// Löscht das Konto beim Auth-Backend (App-Store-Anforderung bei Registrierung).
   Future<void> deleteAccount();
 }

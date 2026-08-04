@@ -56,6 +56,7 @@ sundayMadnessOfficial/
 ├── lib/                              # Dart-Quellcode
 ├── test/                             # Tests (spiegelt lib/)
 ├── assets/                           # Bilder, Icons
+├── supabase/                         # Supabase-Projekt (Migrationen, Edge Functions)
 ├── config/env/                       # Build-Umgebungen (dart-define)
 ├── scripts/                          # Build-Skripte
 ├── android/ ios/ web/ macos/         # Plattform-Projekte (Flutter-Standard)
@@ -77,39 +78,56 @@ sundayMadnessOfficial/
 flutter run --dart-define-from-file=config/env/dev.json
 ```
 
-Variablen: `ENVIRONMENT`, `APP_NAME`, `API_BASE_URL`, sowie Firebase/SSO:  
-`FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_IOS_BUNDLE_ID`, `GOOGLE_WEB_CLIENT_ID`
+Variablen: `ENVIRONMENT`, `APP_NAME`, sowie Supabase/SSO:  
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`
 
 Siehe `config/env/example.json` für ein vollständiges Beispiel.
 
-## Authentifizierung
+## Backend (Supabase)
 
-Die App nutzt **Firebase Authentication** (E-Mail/Passwort, Google, Apple) mit **flutter_riverpod** für Session-State und **go_router**-Redirects für geschützte Routen.
+Die App nutzt **Supabase** als Backend: **Supabase Auth** (E-Mail/Passwort, Google, Apple), **Postgres** mit Row Level Security und **Edge Functions**. Session-State läuft über **flutter_riverpod**, geschützte Routen über **go_router**-Redirects.
+
+Die Supabase-Projektdefinition liegt im Repo:
+
+```
+supabase/
+├── config.toml                        # Projekt-/Auth-Konfiguration (lokale Entwicklung)
+├── migrations/                        # SQL-Migrationen (profiles-Tabelle, RLS, Signup-Trigger)
+└── functions/
+    └── delete_user_account/           # Edge Function: Konto-Löschung (Service-Role bleibt serverseitig)
+```
 
 ### Feature-Struktur
 
 ```
 lib/features/auth/
 ├── domain/          # AppUser, AppRole, AuthRepository, AuthAuthorizationService
-├── data/            # FirebaseAuthRepository, Mapper, Secure Session Store
+├── data/            # SupabaseAuthRepository, Mapper, Secure Session Store
 └── presentation/    # Login, Registrierung, Passwort vergessen, Provider
 ```
 
-**Rollen & Berechtigungen:** `AppUser.roles` und `permissions` werden aus Firebase Custom Claims gelesen (Standard: `user`). `AuthAuthorizationService` ist der zentrale Hook für späteres RBAC — ohne Admin-UI.
+**Rollen & Berechtigungen:** `AppUser.roles` und `permissions` werden aus den `app_metadata` des Supabase-JWT gelesen (Standard: `user`) — nur serverseitig änderbar. `AuthAuthorizationService` ist der zentrale Hook für späteres RBAC — ohne Admin-UI.
 
-**Konto verknüpfen:** `AuthRepository.linkWithGoogle()` / `linkWithApple()` sind implementiert; UI dafür folgt in den Kontoeinstellungen.
+**Konto verknüpfen:** `AuthRepository.linkWithGoogle()` / `linkWithApple()` sind implementiert (`linkIdentityWithIdToken`); UI dafür folgt in den Kontoeinstellungen.
 
-### Einmalige Console-Einrichtung
+**Konto löschen:** läuft über die Edge Function `delete_user_account`, damit der Service-Role-Key niemals in die App gelangt (App-Store-Anforderung).
 
-1. **Firebase-Projekt** anlegen, Apps für Android, iOS und (optional) Web registrieren.
-2. **Authentication** aktivieren: E-Mail/Passwort, Google, Apple.
-3. **Android:** `google-services.json` nach `android/app/` legen (nicht committen).
-4. **iOS:** `GoogleService-Info.plist` nach `ios/Runner/` legen; in Xcode **Sign in with Apple** Capability aktivieren (`ios/Runner/Runner.entitlements` ist im Repo vorbereitet).
-5. **Google Sign-In:** OAuth-Web-Client-ID in `GOOGLE_WEB_CLIENT_ID` eintragen; für iOS ggf. `REVERSED_CLIENT_ID` als URL-Scheme in `Info.plist` (aus `GoogleService-Info.plist`).
-6. **Apple:** Services ID / Key in Apple Developer Console; Firebase Apple-Provider mit Team ID, Key ID und Private Key konfigurieren.
-7. **`config/env/<env>.json`:** Firebase-Felder aus der Console befüllen (Vorlage: `config/env/example.json`).
+### Einmalige Einrichtung
 
-Alternativ: [FlutterFire CLI](https://firebase.flutter.dev/docs/overview) (`flutterfire configure`) — dann `lib/firebase_options.dart` erzeugen und Bootstrap anpassen, falls ihr die generierte Datei statt dart-define nutzen wollt.
+1. **Supabase-Projekt** auf [supabase.com](https://supabase.com) anlegen; `SUPABASE_URL` und `SUPABASE_ANON_KEY` (Project Settings → API) in `config/env/<env>.json` eintragen (Vorlage: `config/env/example.json`).
+2. **Auth-Provider** im Dashboard aktivieren: E-Mail/Passwort (mit *Confirm email*), Google, Apple.
+3. **Google Sign-In:** OAuth-Client-IDs in der Google Cloud Console anlegen; Web-Client-ID in `GOOGLE_WEB_CLIENT_ID`, iOS-Client-ID in `GOOGLE_IOS_CLIENT_ID` eintragen. Im Supabase-Dashboard die Web-Client-ID beim Google-Provider hinterlegen und **Skip nonce check** aktivieren (für iOS). Für iOS das `REVERSED_CLIENT_ID`-URL-Scheme in `Info.plist` eintragen.
+4. **Apple:** Services ID / Key in der Apple Developer Console anlegen; Supabase-Apple-Provider mit Team ID, Key ID und Private Key konfigurieren. In Xcode die **Sign in with Apple** Capability aktivieren (`ios/Runner/Runner.entitlements` ist im Repo vorbereitet).
+5. **Datenbank & Functions deployen** (benötigt die [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)):
+
+```bash
+supabase login
+supabase link --project-ref <project-ref>
+supabase db push                                # Migrationen (profiles, RLS, Trigger)
+supabase functions deploy delete_user_account   # Edge Function für Konto-Löschung
+```
+
+Lokale Entwicklung ohne Cloud-Projekt: `supabase start` (Docker) — URL und Anon-Key aus der CLI-Ausgabe in `config/env/dev.json` übernehmen.
 
 ### Entwicklung & Tests
 
@@ -117,10 +135,10 @@ Alternativ: [FlutterFire CLI](https://firebase.flutter.dev/docs/overview) (`flut
 make get
 make analyze
 make test
-make run-dev   # erfordert gültige Firebase-Konfiguration für echte Anmeldung
+make run-dev   # erfordert gültige Supabase-Konfiguration für echte Anmeldung
 ```
 
-Widget-Tests verwenden `FakeAuthRepository` (siehe `test/helpers/fake_auth_repository.dart`) — ohne Firebase-Initialisierung.
+Widget-Tests verwenden `FakeAuthRepository` (siehe `test/helpers/fake_auth_repository.dart`) — ohne Supabase-Initialisierung.
 
 ## Entwicklung
 

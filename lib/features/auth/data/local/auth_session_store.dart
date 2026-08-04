@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Clears app-specific session metadata on logout.
-/// Firebase Auth persists credentials via platform secure storage internally.
+/// Supabase Auth persists the session itself via the SDK (shared_preferences).
 class AuthSessionStore {
   AuthSessionStore({FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage();

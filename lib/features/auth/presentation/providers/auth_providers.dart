@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sunday_madness_official/features/auth/data/firebase/firebase_auth_repository.dart';
+import 'package:sunday_madness_official/features/auth/data/supabase/supabase_auth_repository.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/domain/repositories/auth_repository.dart';
 import 'package:sunday_madness_official/features/auth/domain/services/auth_authorization_service.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return FirebaseAuthRepository();
+  return SupabaseAuthRepository();
 });
 
 final authAuthorizationServiceProvider = Provider<AuthAuthorizationService>(

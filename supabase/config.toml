@@ -1,0 +1,52 @@
+# Supabase-Projektkonfiguration (lokale Entwicklung via `supabase start`).
+# Referenz: https://supabase.com/docs/guides/local-development/cli/config
+
+project_id = "sunday-madness-official"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://localhost:3000"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+# E-Mail-Bestätigung nach Registrierung erforderlich.
+enable_confirmations = true
+
+# SSO-Provider werden im Cloud-Projekt über das Supabase-Dashboard konfiguriert
+# (Google: Web Client ID + "Skip nonce check" für iOS; Apple: Services ID/Key).
+# Für die lokale Entwicklung sind sie standardmäßig deaktiviert. Zum lokalen
+# Testen die Blöcke aktivieren und die Werte in supabase/.env hinterlegen:
+#
+# [auth.external.google]
+# enabled = true
+# client_id = "env(GOOGLE_WEB_CLIENT_ID)"
+# secret = "env(GOOGLE_OAUTH_CLIENT_SECRET)"
+# skip_nonce_check = true
+#
+# [auth.external.apple]
+# enabled = true
+# client_id = "env(APPLE_SERVICE_ID)"
+# secret = "env(APPLE_OAUTH_CLIENT_SECRET)"
+
+[functions.delete_user_account]
+verify_jwt = true

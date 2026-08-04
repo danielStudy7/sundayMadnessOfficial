@@ -34,10 +34,9 @@ android/local.properties
 .env.*
 !config/.env.example
 
-# Firebase (generate locally — see README)
-**/google-services.json
-**/GoogleService-Info.plist
-lib/firebase_options.dart
+# Supabase (lokale CLI-Artefakte)
+supabase/.branches/
+supabase/.temp/
 
 # Logs
 logs/

@@ -1,19 +1,19 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sunday_madness_official/app/app.dart';
 import 'package:sunday_madness_official/core/config/app_config.dart';
-import 'package:sunday_madness_official/core/config/firebase_options.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final config = AppConfig.instance;
 
-  if (config.isFirebaseConfigured) {
-    await Firebase.initializeApp(
-      options: FirebaseOptionsFactory.fromConfig(config),
+  if (config.isSupabaseConfigured) {
+    await Supabase.initialize(
+      url: config.supabaseUrl,
+      publishableKey: config.supabaseAnonKey,
     );
   }
 
@@ -32,6 +32,7 @@ Future<void> bootstrap() async {
 
   debugPrint(
     'Sunday Madness gestartet '
-    '(${config.environment.name}, ${config.apiBaseUrl})',
+    '(${config.environment.name}, Supabase konfiguriert: '
+    '${config.isSupabaseConfigured})',
   );
 }

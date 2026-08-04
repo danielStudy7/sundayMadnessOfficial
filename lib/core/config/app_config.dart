@@ -4,31 +4,30 @@ class AppConfig {
   AppConfig._({
     required this.environment,
     required this.appName,
-    required this.apiBaseUrl,
-    required this.firebaseProjectId,
-    required this.firebaseApiKey,
-    required this.firebaseAppId,
-    required this.firebaseMessagingSenderId,
-    required this.firebaseAuthDomain,
-    required this.firebaseIosBundleId,
+    required this.supabaseUrl,
+    required this.supabaseAnonKey,
     required this.googleWebClientId,
+    required this.googleIosClientId,
   });
 
   final Environment environment;
   final String appName;
-  final String apiBaseUrl;
 
-  final String firebaseProjectId;
-  final String firebaseApiKey;
-  final String firebaseAppId;
-  final String firebaseMessagingSenderId;
-  final String firebaseAuthDomain;
-  final String firebaseIosBundleId;
+  /// Supabase-Projekt-URL, z. B. `https://your-project-ref.supabase.co`
+  final String supabaseUrl;
 
-  /// OAuth 2.0 Web client ID (Google Cloud) — required for Google Sign-In on iOS.
+  /// Öffentlicher Publishable/Anon-Key des Supabase-Projekts.
+  final String supabaseAnonKey;
+
+  /// OAuth 2.0 Web client ID (Google Cloud) — als serverClientId für Google
+  /// Sign-In benötigt, damit Supabase das ID-Token verifizieren kann.
   final String googleWebClientId;
 
-  bool get isFirebaseConfigured => firebaseProjectId.isNotEmpty;
+  /// OAuth 2.0 iOS client ID (Google Cloud) — für Google Sign-In auf iOS.
+  final String googleIosClientId;
+
+  bool get isSupabaseConfigured =>
+      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   static const String _environmentValue = String.fromEnvironment(
     'ENVIRONMENT',
@@ -40,39 +39,14 @@ class AppConfig {
     defaultValue: 'Sunday Madness',
   );
 
-  static const String _apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:8080',
-  );
-
-  static const String _firebaseProjectId = String.fromEnvironment(
-    'FIREBASE_PROJECT_ID',
+  static const String _supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
     defaultValue: '',
   );
 
-  static const String _firebaseApiKey = String.fromEnvironment(
-    'FIREBASE_API_KEY',
+  static const String _supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
     defaultValue: '',
-  );
-
-  static const String _firebaseAppId = String.fromEnvironment(
-    'FIREBASE_APP_ID',
-    defaultValue: '',
-  );
-
-  static const String _firebaseMessagingSenderId = String.fromEnvironment(
-    'FIREBASE_MESSAGING_SENDER_ID',
-    defaultValue: '',
-  );
-
-  static const String _firebaseAuthDomain = String.fromEnvironment(
-    'FIREBASE_AUTH_DOMAIN',
-    defaultValue: '',
-  );
-
-  static const String _firebaseIosBundleId = String.fromEnvironment(
-    'FIREBASE_IOS_BUNDLE_ID',
-    defaultValue: 'com.sundaymadness.sunday_madness_official',
   );
 
   static const String _googleWebClientId = String.fromEnvironment(
@@ -80,16 +54,17 @@ class AppConfig {
     defaultValue: '',
   );
 
+  static const String _googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+    defaultValue: '',
+  );
+
   static final AppConfig instance = AppConfig._(
     environment: Environment.fromString(_environmentValue),
     appName: _appName,
-    apiBaseUrl: _apiBaseUrl,
-    firebaseProjectId: _firebaseProjectId,
-    firebaseApiKey: _firebaseApiKey,
-    firebaseAppId: _firebaseAppId,
-    firebaseMessagingSenderId: _firebaseMessagingSenderId,
-    firebaseAuthDomain: _firebaseAuthDomain,
-    firebaseIosBundleId: _firebaseIosBundleId,
+    supabaseUrl: _supabaseUrl,
+    supabaseAnonKey: _supabaseAnonKey,
     googleWebClientId: _googleWebClientId,
+    googleIosClientId: _googleIosClientId,
   );
 }

@@ -1,6 +1,6 @@
 import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
 
-/// App-wide user model decoupled from Firebase / backend DTOs.
+/// App-wide user model decoupled from Supabase / backend DTOs.
 class AppUser {
   const AppUser({
     required this.id,
@@ -20,7 +20,7 @@ class AppUser {
   final bool emailVerified;
   final Set<AppRole> roles;
 
-  /// Placeholder for fine-grained RBAC (custom claims, Firestore, etc.).
+  /// Placeholder for fine-grained RBAC (app_metadata, Postgres, etc.).
   final Set<String> permissions;
 
   /// Linked auth providers, e.g. `password`, `google.com`, `apple.com`.
