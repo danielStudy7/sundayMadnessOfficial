@@ -12,12 +12,16 @@ weitgehend autonom über das `PROMPT_PLAYBOOK.md`.
 ```bash
 supabase init
 supabase link --project-ref <dein-ref>
-supabase db push        # führt 0001–0004 in Reihenfolge aus
+supabase db push        # führt 0001–0005 in Reihenfolge aus
 ```
-Alternativ: SQL-Editor im Dashboard, Dateien in Reihenfolge 0001 → 0004 ausführen.
-- [x] Prüfen: Tabellen + `v_*`-Views existieren (im Projekt bereits angewendet)
-- [ ] `0001_schema.sql`–`0004_seed.sql` nach `supabase/migrations/` legen —
-      liegen aktuell **nicht** im Repo, werden aber für die freezed-Modelle (M4) gebraucht
+Alternativ: SQL-Editor im Dashboard, Dateien in Reihenfolge 0001 → 0005 ausführen.
+- [x] `0001_schema.sql`–`0004_seed.sql` liegen in `supabase/migrations/`
+- [x] Prüfen: Tabellen + `v_*`-Views existieren (0001–0003 bereits angewendet)
+- [ ] **`0005_profile_signup_trigger.sql` im SQL-Editor ausführen** — legt beim
+      Signup automatisch `profiles` an. Ohne diesen Schritt entsteht bei der
+      Registrierung kein Profil-Datensatz.
+- [ ] Prüfen, ob `0004_seed.sql` gelaufen ist: `select count(*) from achievements;`
+      → erwartet **8**. Falls 0, die Datei nachträglich ausführen.
 
 ## 3. Auth konfigurieren
 - [ ] Authentication → Providers: **Email** aktiviert
