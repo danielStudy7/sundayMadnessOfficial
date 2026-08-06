@@ -1,8 +1,0 @@
-{
-  "ENVIRONMENT": "dev",
-  "APP_NAME": "Sunday Madness (Dev)",
-  "SUPABASE_URL": "",
-  "SUPABASE_ANON_KEY": "",
-  "GOOGLE_WEB_CLIENT_ID": "",
-  "GOOGLE_IOS_CLIENT_ID": ""
-}

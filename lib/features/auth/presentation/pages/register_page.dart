@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sunday_madness_official/app/router/app_routes.dart';
+import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_messages.dart';

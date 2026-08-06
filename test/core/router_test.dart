@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sunday_madness_official/app/app.dart';
+import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
+import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
+import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
+
+import '../helpers/fake_auth_repository.dart';
+
+const _signedInUser = AppUser(
+  id: 'u1',
+  email: 'dev@example.com',
+  username: 'DevUser',
+  emailVerified: true,
+  roles: {AppRole.user},
+  providerIds: ['password'],
+);
+
+Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
+  final fakeAuth = FakeAuthRepository(_signedInUser);
+  addTearDown(fakeAuth.dispose);
+
+  final container = ProviderContainer(
+    overrides: [authRepositoryProvider.overrideWithValue(fakeAuth)],
+  );
+  addTearDown(container.dispose);
+
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const SundayMadnessApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  return GoRouterHarness(container);
+}
+
+class GoRouterHarness {
+  GoRouterHarness(this.container);
+
+  final ProviderContainer container;
+
+  Future<void> go(WidgetTester tester, String location) async {
+    container.read(goRouterProvider).go(location);
+    await tester.pumpAndSettle();
+  }
+}
+
+void main() {
+  testWidgets('Platzhalter-Routen sind angemeldet erreichbar', (tester) async {
+    final harness = await _pumpApp(tester);
+
+    await harness.go(tester, AppRoutes.leagues);
+    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueDashboard('42'));
+    expect(find.widgetWithText(AppBar, 'Liga-Dashboard'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueStats('42'));
+    expect(find.widgetWithText(AppBar, 'Statistiken'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueHeadToHead('42'));
+    expect(find.widgetWithText(AppBar, 'Head-to-Head'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueTrades('42'));
+    expect(find.widgetWithText(AppBar, 'Trades'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.manager('7'));
+    expect(find.widgetWithText(AppBar, 'Manager-Profil'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+  });
+
+  testWidgets('Startseite navigiert zu den Ligen', (tester) async {
+    await _pumpApp(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Zu meinen Ligen'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+  });
+
+  testWidgets('Liga-Routen sind ohne Anmeldung geschützt', (tester) async {
+    final fakeAuth = FakeAuthRepository();
+    addTearDown(fakeAuth.dispose);
+
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(fakeAuth)],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SundayMadnessApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    container.read(goRouterProvider).go(AppRoutes.leagues);
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, 'Anmelden'), findsOneWidget);
+  });
+}

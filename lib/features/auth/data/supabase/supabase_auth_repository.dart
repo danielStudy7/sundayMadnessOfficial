@@ -4,7 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:sunday_madness_official/core/config/app_config.dart';
+import 'package:sunday_madness_official/core/env.dart';
 import 'package:sunday_madness_official/features/auth/data/local/auth_session_store.dart';
 import 'package:sunday_madness_official/features/auth/data/mappers/auth_exception_mapper.dart';
 import 'package:sunday_madness_official/features/auth/data/mappers/supabase_user_mapper.dart';
@@ -17,17 +17,17 @@ class SupabaseAuthRepository implements AuthRepository {
     SupabaseClient? client,
     GoogleSignIn? googleSignIn,
     AuthSessionStore? sessionStore,
-    AppConfig? config,
+    Env? config,
   })  : _clientOverride = client,
         _sessionStore = sessionStore ?? AuthSessionStore(),
-        _config = config ?? AppConfig.instance,
+        _config = config ?? Env.instance,
         _googleSignIn = googleSignIn ??
             GoogleSignIn(
               clientId: _nullIfEmpty(
-                (config ?? AppConfig.instance).googleIosClientId,
+                (config ?? Env.instance).googleIosClientId,
               ),
               serverClientId: _nullIfEmpty(
-                (config ?? AppConfig.instance).googleWebClientId,
+                (config ?? Env.instance).googleWebClientId,
               ),
               scopes: const ['email', 'profile'],
             );
@@ -35,7 +35,7 @@ class SupabaseAuthRepository implements AuthRepository {
   final SupabaseClient? _clientOverride;
   final GoogleSignIn _googleSignIn;
   final AuthSessionStore _sessionStore;
-  final AppConfig _config;
+  final Env _config;
 
   AppUser? _cachedUser;
 

@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:sunday_madness_official/app/router/app_routes.dart';
-import 'package:sunday_madness_official/core/config/app_config.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/constants/app_constants.dart';
+import 'package:sunday_madness_official/core/env.dart';
+import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/core/utils/open_external_url.dart';
 import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
@@ -121,7 +122,7 @@ class _LandingPageState extends ConsumerState<LandingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final config = AppConfig.instance;
+    final config = Env.instance;
     final user = ref.watch(currentUserProvider);
     final theme = Theme.of(context);
 
@@ -249,9 +250,9 @@ class _LandingPageState extends ConsumerState<LandingPage> {
                         'Demnächst: Statistiken, Erfolge und personalisierte Inhalte.',
                   ),
                   const SizedBox(height: 28),
-                  FilledButton.tonal(
-                    onPressed: () {},
-                    child: const Text('Demnächst verfügbar'),
+                  FilledButton(
+                    onPressed: () => context.go(AppRoutes.leagues),
+                    child: const Text('Zu meinen Ligen'),
                   ),
                   if (kDebugMode) ...[
                     const SizedBox(height: 24),

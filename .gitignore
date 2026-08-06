@@ -34,6 +34,10 @@ android/local.properties
 .env.*
 !config/.env.example
 
+# Runtime-Konfiguration mit echten Keys — nur die Vorlage wird versioniert
+config/env/*.json
+!config/env/example.json
+
 # Supabase (lokale CLI-Artefakte)
 supabase/.branches/
 supabase/.temp/

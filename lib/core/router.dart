@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/widgets/not_found_page.dart';
+import 'package:sunday_madness_official/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:sunday_madness_official/features/auth/presentation/pages/login_page.dart';
+import 'package:sunday_madness_official/features/auth/presentation/pages/register_page.dart';
+import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
+import 'package:sunday_madness_official/features/dashboard/presentation/pages/league_dashboard_page.dart';
+import 'package:sunday_madness_official/features/head_to_head/presentation/pages/head_to_head_page.dart';
+import 'package:sunday_madness_official/features/home/presentation/pages/landing_page.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/pages/leagues_page.dart';
+import 'package:sunday_madness_official/features/manager/presentation/pages/manager_profile_page.dart';
+import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
+import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
+
+abstract final class AppRoutes {
+  static const home = '/';
+  static const login = '/login';
+  static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+
+  static const leagues = '/leagues';
+
+  static const leagueDashboardPattern = '/league/:id/dashboard';
+  static const leagueStatsPattern = '/league/:id/stats';
+  static const leagueHeadToHeadPattern = '/league/:id/h2h';
+  static const leagueTradesPattern = '/league/:id/trades';
+  static const managerPattern = '/manager/:id';
+
+  static String leagueDashboard(String leagueId) => '/league/$leagueId/dashboard';
+  static String leagueStats(String leagueId) => '/league/$leagueId/stats';
+  static String leagueHeadToHead(String leagueId) => '/league/$leagueId/h2h';
+  static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
+  static String manager(String managerId) => '/manager/$managerId';
+}
+
+final goRouterProvider = Provider<GoRouter>((ref) {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final refresh = _GoRouterRefreshStream(authRepository.authStateChanges());
+
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: AppRoutes.home,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final user = authRepository.currentUser;
+      final location = state.matchedLocation;
+
+      final isAuthRoute = location == AppRoutes.login ||
+          location == AppRoutes.register ||
+          location == AppRoutes.forgotPassword;
+
+      if (user == null && !isAuthRoute) {
+        return AppRoutes.login;
+      }
+
+      if (user != null && isAuthRoute) {
+        return AppRoutes.home;
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.home,
+        name: LandingPage.routeName,
+        builder: (context, state) => const LandingPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: LoginPage.routeName,
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: RegisterPage.routeName,
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        name: ForgotPasswordPage.routeName,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.leagues,
+        name: LeaguesPage.routeName,
+        builder: (context, state) => const LeaguesPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueDashboardPattern,
+        name: LeagueDashboardPage.routeName,
+        builder: (context, state) => LeagueDashboardPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueStatsPattern,
+        name: LeagueStatsPage.routeName,
+        builder: (context, state) => LeagueStatsPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueHeadToHeadPattern,
+        name: HeadToHeadPage.routeName,
+        builder: (context, state) => HeadToHeadPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueTradesPattern,
+        name: TradesPage.routeName,
+        builder: (context, state) => TradesPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.managerPattern,
+        name: ManagerProfilePage.routeName,
+        builder: (context, state) => ManagerProfilePage(
+          managerId: state.pathParameters['id']!,
+        ),
+      ),
+    ],
+    errorBuilder: (context, state) => NotFoundPage(uri: state.uri.toString()),
+  );
+});
+
+/// Notifies [GoRouter] when auth state changes.
+class _GoRouterRefreshStream extends ChangeNotifier {
+  _GoRouterRefreshStream(Stream<dynamic> stream) {
+    _subscription = stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<dynamic> _subscription;
+
+  @override
+  void dispose() {
+    unawaited(_subscription.cancel());
+    super.dispose();
+  }
+}
