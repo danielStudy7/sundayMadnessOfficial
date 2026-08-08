@@ -1,5 +1,3 @@
-import 'dart:async' show unawaited;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,10 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/constants/app_constants.dart';
 import 'package:sunday_madness_official/core/env.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/core/utils/open_external_url.dart';
 import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_messages.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 
 class LandingPage extends ConsumerStatefulWidget {
   const LandingPage({super.key});
@@ -40,19 +38,6 @@ class _LandingPageState extends ConsumerState<LandingPage> {
     setState(() => _packageInfo = packageInfo);
   }
 
-  Future<void> _signOut() async {
-    try {
-      await ref.read(authRepositoryProvider).signOut();
-    } on AuthFailure catch (failure) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthMessages.forFailure(failure))),
-      );
-    }
-  }
-
   Future<void> _resendVerification() async {
     try {
       await ref.read(authRepositoryProvider).sendEmailVerification();
@@ -61,54 +46,6 @@ class _LandingPageState extends ConsumerState<LandingPage> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Bestätigungs-E-Mail wurde gesendet.')),
-      );
-    } on AuthFailure catch (failure) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthMessages.forFailure(failure))),
-      );
-    }
-  }
-
-  Future<void> _confirmDeleteAccount() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Konto löschen?'),
-        content: const Text(
-          'Dein Konto und alle zugehörigen Daten werden dauerhaft gelöscht. '
-          'Diese Aktion kann nicht rückgängig gemacht werden.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Konto löschen'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) {
-      return;
-    }
-
-    try {
-      await ref.read(authRepositoryProvider).deleteAccount();
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dein Konto wurde gelöscht.')),
       );
     } on AuthFailure catch (failure) {
       if (!mounted) {
@@ -129,41 +66,7 @@ class _LandingPageState extends ConsumerState<LandingPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(config.appName),
-        actions: [
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              switch (value) {
-                case 'privacy':
-                  unawaited(openExternalUrl(context, AppConstants.privacyPolicyUrl));
-                case 'terms':
-                  unawaited(openExternalUrl(context, AppConstants.termsOfServiceUrl));
-                case 'delete':
-                  unawaited(_confirmDeleteAccount());
-                case 'logout':
-                  unawaited(_signOut());
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'privacy',
-                child: Text('Datenschutz'),
-              ),
-              PopupMenuItem(
-                value: 'terms',
-                child: Text('Nutzungsbedingungen'),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'delete',
-                child: Text('Konto löschen'),
-              ),
-              PopupMenuItem(
-                value: 'logout',
-                child: Text('Abmelden'),
-              ),
-            ],
-          ),
-        ],
+        actions: const [AccountMenuButton()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

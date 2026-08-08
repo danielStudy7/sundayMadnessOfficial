@@ -46,6 +46,11 @@ final class AuthConfigurationFailure extends AuthFailure {
   const AuthConfigurationFailure() : super('configuration');
 }
 
+/// Der Anbieter ist im Supabase-Dashboard abgeschaltet (nicht in der App).
+final class AuthSignUpDisabledFailure extends AuthFailure {
+  const AuthSignUpDisabledFailure() : super('signUpDisabled');
+}
+
 final class AuthRequiresRecentLoginFailure extends AuthFailure {
   const AuthRequiresRecentLoginFailure() : super('requiresRecentLogin');
 }

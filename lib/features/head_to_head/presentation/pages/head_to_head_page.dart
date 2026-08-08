@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/shared/widgets/placeholder_page.dart';
 
 class HeadToHeadPage extends StatelessWidget {
@@ -18,6 +19,7 @@ class HeadToHeadPage extends StatelessWidget {
       description:
           'Demnächst: Manager A gegen Manager B auf Basis von v_head_to_head.',
       details: [(label: 'Liga-ID', value: leagueId)],
+      appBarActions: const [AccountMenuButton()],
       actions: [
         OutlinedButton(
           onPressed: () => context.go(AppRoutes.manager('demo')),

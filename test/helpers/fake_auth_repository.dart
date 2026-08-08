@@ -15,6 +15,10 @@ class FakeAuthRepository implements AuthRepository {
   AppUser? _user;
   late final StreamController<AppUser?> _controller;
 
+  /// Anzeigename, der bei der Registrierung übergeben wurde — landet in der
+  /// echten Implementierung als `profiles.display_name`.
+  String? lastRegisteredUsername;
+
   @override
   AppUser? get currentUser => _user;
 
@@ -30,11 +34,24 @@ class FakeAuthRepository implements AuthRepository {
   Future<AppUser> signInWithEmailAndPassword({
     required String email,
     required String password,
+  }) async =>
+      _emitSignedIn(email: email, username: 'tester');
+
+  @override
+  Future<AppUser> registerWithEmailAndPassword({
+    required String username,
+    required String email,
+    required String password,
   }) async {
+    lastRegisteredUsername = username;
+    return _emitSignedIn(email: email, username: username);
+  }
+
+  AppUser _emitSignedIn({required String email, required String username}) {
     _user = AppUser(
       id: 'test-user',
       email: email,
-      username: 'tester',
+      username: username,
       emailVerified: true,
       roles: const {AppRole.user},
       providerIds: const ['password'],
@@ -42,14 +59,6 @@ class FakeAuthRepository implements AuthRepository {
     _controller.add(_user);
     return _user!;
   }
-
-  @override
-  Future<AppUser> registerWithEmailAndPassword({
-    required String username,
-    required String email,
-    required String password,
-  }) =>
-      signInWithEmailAndPassword(email: email, password: password);
 
   @override
   Future<void> sendPasswordResetEmail({required String email}) async {}

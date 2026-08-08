@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/shared/widgets/placeholder_page.dart';
 
 class LeagueDashboardPage extends StatelessWidget {
@@ -19,10 +20,15 @@ class LeagueDashboardPage extends StatelessWidget {
           'Demnächst: aktuelle Saison-Tabelle und Highlights aus '
           'v_all_time_stats.',
       details: [(label: 'Liga-ID', value: leagueId)],
+      appBarActions: const [AccountMenuButton()],
       actions: [
         FilledButton(
           onPressed: () => context.go(AppRoutes.leagueStats(leagueId)),
           child: const Text('Statistiken'),
+        ),
+        OutlinedButton(
+          onPressed: () => context.push(AppRoutes.leagueMembers(leagueId)),
+          child: const Text('Mitglieder & Einladungen'),
         ),
         OutlinedButton(
           onPressed: () => context.go(AppRoutes.leagueHeadToHead(leagueId)),

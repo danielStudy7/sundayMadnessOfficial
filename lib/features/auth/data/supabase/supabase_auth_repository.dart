@@ -1,25 +1,32 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sunday_madness_official/core/env.dart';
+import 'package:sunday_madness_official/core/supabase_client.dart';
 import 'package:sunday_madness_official/features/auth/data/local/auth_session_store.dart';
 import 'package:sunday_madness_official/features/auth/data/mappers/auth_exception_mapper.dart';
 import 'package:sunday_madness_official/features/auth/data/mappers/supabase_user_mapper.dart';
+import 'package:sunday_madness_official/features/auth/data/supabase/supabase_profile_repository.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
 import 'package:sunday_madness_official/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sunday_madness_official/features/auth/domain/repositories/profile_repository.dart';
 
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository({
     SupabaseClient? client,
     GoogleSignIn? googleSignIn,
     AuthSessionStore? sessionStore,
+    ProfileRepository? profileRepository,
     Env? config,
   })  : _clientOverride = client,
         _sessionStore = sessionStore ?? AuthSessionStore(),
+        _profileRepository =
+            profileRepository ?? SupabaseProfileRepository(client: client),
         _config = config ?? Env.instance,
         _googleSignIn = googleSignIn ??
             GoogleSignIn(
@@ -35,6 +42,7 @@ class SupabaseAuthRepository implements AuthRepository {
   final SupabaseClient? _clientOverride;
   final GoogleSignIn _googleSignIn;
   final AuthSessionStore _sessionStore;
+  final ProfileRepository _profileRepository;
   final Env _config;
 
   AppUser? _cachedUser;
@@ -48,7 +56,25 @@ class SupabaseAuthRepository implements AuthRepository {
   static String? _nullIfEmpty(String value) => value.isEmpty ? null : value;
 
   @override
-  AppUser? get currentUser => _cachedUser;
+  AppUser? get currentUser {
+    final cached = _cachedUser;
+    if (cached != null) {
+      return cached;
+    }
+
+    // Beim Kaltstart hat [authStateChanges] noch nichts geliefert. Die von
+    // `Supabase.initialize` wiederhergestellte Session direkt zu lesen
+    // verhindert, dass der Router kurz auf /login umleitet.
+    if (!_canReachSupabase) {
+      return null;
+    }
+    final user = _auth.currentUser;
+    return user == null ? null : SupabaseUserMapper.fromSupabaseUser(user);
+  }
+
+  bool get _canReachSupabase =>
+      _config.isSupabaseConfigured &&
+      (_clientOverride != null || SupabaseInit.isInitialized);
 
   @override
   Stream<AppUser?> authStateChanges() {
@@ -90,8 +116,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }) {
     return _guard(() async {
       // Supabase verschickt die Bestätigungs-E-Mail automatisch
-      // ("Confirm email" im Dashboard aktiviert); der Username landet via
-      // Signup-Trigger auch in public.profiles.
+      // ("Confirm email" im Dashboard aktiviert); der Username landet über
+      // die Metadaten als display_name in public.profiles.
       final response = await _auth.signUp(
         email: email.trim(),
         password: password,
@@ -294,7 +320,29 @@ class SupabaseAuthRepository implements AuthRepository {
     final mapped = SupabaseUserMapper.fromSupabaseUser(user);
     _cachedUser = mapped;
     await _sessionStore.rememberUserId(mapped.id);
+    await _ensureProfile(mapped);
     return mapped;
+  }
+
+  /// Absicherung für die `profiles`-Zeile: normalerweise legt der Signup-
+  /// Trigger (`0005_profile_signup_trigger.sql`) sie an. Der Client-Fallback
+  /// deckt Datenbanken ohne Trigger und Konten aus der Zeit davor ab.
+  Future<void> _ensureProfile(AppUser user) async {
+    // Ohne Session (Registrierung mit E-Mail-Bestätigung) verbietet RLS den
+    // Insert — dann bleibt nur der Trigger.
+    if (_auth.currentSession == null) {
+      return;
+    }
+    try {
+      await _profileRepository.ensureProfile(
+        userId: user.id,
+        displayName: user.username,
+      );
+    } catch (error) {
+      // Ein fehlendes Profil darf die Anmeldung nicht blockieren; der nächste
+      // Login versucht es erneut.
+      debugPrint('ensureProfile fehlgeschlagen: $error');
+    }
   }
 
   Future<T> _guard<T>(Future<T> Function() action) async {

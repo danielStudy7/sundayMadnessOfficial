@@ -12,16 +12,28 @@ weitgehend autonom über das `PROMPT_PLAYBOOK.md`.
 ```bash
 supabase init
 supabase link --project-ref <dein-ref>
-supabase db push        # führt 0001–0005 in Reihenfolge aus
+supabase db push        # führt 0001–0006 in Reihenfolge aus
 ```
-Alternativ: SQL-Editor im Dashboard, Dateien in Reihenfolge 0001 → 0005 ausführen.
+Alternativ: SQL-Editor im Dashboard, Dateien in Reihenfolge 0001 → 0006 ausführen.
 - [x] `0001_schema.sql`–`0004_seed.sql` liegen in `supabase/migrations/`
 - [x] Prüfen: Tabellen + `v_*`-Views existieren (0001–0003 bereits angewendet)
 - [ ] **`0005_profile_signup_trigger.sql` im SQL-Editor ausführen** — legt beim
-      Signup automatisch `profiles` an. Ohne diesen Schritt entsteht bei der
-      Registrierung kein Profil-Datensatz.
+      Signup automatisch `profiles` an. Das ist der zuverlässige Weg, weil er
+      auch bei aktivierter E-Mail-Bestätigung greift (dort hat die App direkt
+      nach der Registrierung noch keine Session). Als Absicherung legt die App
+      die Zeile zusätzlich bei jeder Anmeldung an, falls sie fehlt
+      (`SupabaseProfileRepository.ensureProfile`).
 - [ ] Prüfen, ob `0004_seed.sql` gelaufen ist: `select count(*) from achievements;`
       → erwartet **8**. Falls 0, die Datei nachträglich ausführen.
+- [ ] **`0006_league_membership.sql` ausführen** — Pflicht für M3. Die Policies aus
+      0002 lassen zwei Abläufe nicht zu: Der Ersteller einer Liga kann sich nicht
+      selbst als owner in `league_members` eintragen (`members_admin_write` setzt
+      die Mitgliedschaft schon voraus), und Eingeladene dürfen `invitations`
+      weder lesen noch auf `accepted` setzen (`invitations_admin`). Beides läuft
+      deshalb über SECURITY-DEFINER-Funktionen. Prüfen:
+      `select proname from pg_proc where proname in
+      ('create_league','redeem_invitation','invitation_preview','ensure_current_manager');`
+      → erwartet **4** Zeilen.
 
 ## 3. Auth konfigurieren
 - [ ] Authentication → Providers: **Email** aktiviert

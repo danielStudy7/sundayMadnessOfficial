@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/shared/widgets/placeholder_page.dart';
 
 class TradesPage extends StatelessWidget {
@@ -18,6 +19,7 @@ class TradesPage extends StatelessWidget {
       description:
           'Demnächst: Trade-Historie mit Bewertung aus v_trade_evaluation.',
       details: [(label: 'Liga-ID', value: leagueId)],
+      appBarActions: const [AccountMenuButton()],
       actions: [
         TextButton(
           onPressed: () => context.go(AppRoutes.leagueDashboard(leagueId)),

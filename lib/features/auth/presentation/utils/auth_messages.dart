@@ -23,8 +23,12 @@ abstract final class AuthMessages {
       'network' =>
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'configuration' =>
-        'Authentifizierung ist noch nicht konfiguriert. '
-            'Siehe README (Supabase / SSO).',
+        'Supabase ist nicht konfiguriert: Die App wurde ohne '
+            'SUPABASE_URL / SUPABASE_ANON_KEY gestartet. '
+            'config/env/dev.json ausfüllen und mit "make run-dev" starten.',
+      'signUpDisabled' =>
+        'Registrierung ist im Supabase-Projekt deaktiviert. '
+            'Dashboard → Authentication → Providers → Email aktivieren.',
       'requiresRecentLogin' =>
         'Aus Sicherheitsgründen melde dich erneut an, '
             'bevor du dein Konto löschen kannst.',

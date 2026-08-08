@@ -11,6 +11,9 @@ import 'package:sunday_madness_official/features/auth/presentation/providers/aut
 import 'package:sunday_madness_official/features/dashboard/presentation/pages/league_dashboard_page.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/pages/head_to_head_page.dart';
 import 'package:sunday_madness_official/features/home/presentation/pages/landing_page.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/pages/create_league_page.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/pages/join_league_page.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/pages/league_members_page.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/pages/leagues_page.dart';
 import 'package:sunday_madness_official/features/manager/presentation/pages/manager_profile_page.dart';
 import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
@@ -23,14 +26,25 @@ abstract final class AppRoutes {
   static const forgotPassword = '/forgot-password';
 
   static const leagues = '/leagues';
+  static const createLeague = '/leagues/new';
+  static const joinLeague = '/leagues/join';
 
   static const leagueDashboardPattern = '/league/:id/dashboard';
+  static const leagueMembersPattern = '/league/:id/members';
   static const leagueStatsPattern = '/league/:id/stats';
   static const leagueHeadToHeadPattern = '/league/:id/h2h';
   static const leagueTradesPattern = '/league/:id/trades';
   static const managerPattern = '/manager/:id';
 
+  /// Query-Parameter, unter dem [joinLeague] einen Einladungstoken erwartet.
+  static const invitationTokenParam = 'token';
+
+  static String joinLeagueWithToken(String token) =>
+      Uri(path: joinLeague, queryParameters: {invitationTokenParam: token})
+          .toString();
+
   static String leagueDashboard(String leagueId) => '/league/$leagueId/dashboard';
+  static String leagueMembers(String leagueId) => '/league/$leagueId/members';
   static String leagueStats(String leagueId) => '/league/$leagueId/stats';
   static String leagueHeadToHead(String leagueId) => '/league/$leagueId/h2h';
   static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
@@ -59,7 +73,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       }
 
       if (user != null && isAuthRoute) {
-        return AppRoutes.home;
+        return AppRoutes.leagues;
       }
 
       return null;
@@ -91,9 +105,28 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LeaguesPage(),
       ),
       GoRoute(
+        path: AppRoutes.createLeague,
+        name: CreateLeaguePage.routeName,
+        builder: (context, state) => const CreateLeaguePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.joinLeague,
+        name: JoinLeaguePage.routeName,
+        builder: (context, state) => JoinLeaguePage(
+          token: state.uri.queryParameters[AppRoutes.invitationTokenParam],
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.leagueDashboardPattern,
         name: LeagueDashboardPage.routeName,
         builder: (context, state) => LeagueDashboardPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueMembersPattern,
+        name: LeagueMembersPage.routeName,
+        builder: (context, state) => LeagueMembersPage(
           leagueId: state.pathParameters['id']!,
         ),
       ),

@@ -51,7 +51,9 @@ class SocialSignInButtons extends StatelessWidget {
           children: [
             Icon(Icons.g_mobiledata_rounded, size: 28, color: theme.colorScheme.primary),
             const SizedBox(width: 8),
-            Text(googleLabel),
+            Flexible(
+              child: Text(googleLabel, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
       ),

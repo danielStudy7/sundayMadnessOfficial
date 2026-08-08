@@ -9,6 +9,7 @@ class PlaceholderPage extends StatelessWidget {
     required this.description,
     this.details = const [],
     this.actions = const [],
+    this.appBarActions = const [],
     super.key,
   });
 
@@ -22,12 +23,15 @@ class PlaceholderPage extends StatelessWidget {
   /// Navigationsziele, die von diesem Screen aus erreichbar sind.
   final List<Widget> actions;
 
+  /// AppBar-Aktionen, z. B. das Konto-Menü mit Logout.
+  final List<Widget> appBarActions;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: appBarActions),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

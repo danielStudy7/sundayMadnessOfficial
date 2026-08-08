@@ -30,4 +30,12 @@ Future<void> bootstrap() async {
     '(${config.environment.name}, Supabase konfiguriert: '
     '${config.isSupabaseConfigured})',
   );
+
+  if (!config.isSupabaseConfigured) {
+    debugPrint(
+      'WARNUNG: Ohne SUPABASE_URL/SUPABASE_ANON_KEY sind Login und '
+      'Registrierung deaktiviert. Werte in config/env/dev.json eintragen '
+      'und die App mit "make run-dev" starten.',
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/shared/widgets/placeholder_page.dart';
 
 class LeagueStatsPage extends StatelessWidget {
@@ -18,6 +19,7 @@ class LeagueStatsPage extends StatelessWidget {
       description:
           'Demnächst: GOAT-Ranking, Luck Index, Toilet Bowl und Rivalitäten.',
       details: [(label: 'Liga-ID', value: leagueId)],
+      appBarActions: const [AccountMenuButton()],
       actions: [
         TextButton(
           onPressed: () => context.go(AppRoutes.leagueDashboard(leagueId)),

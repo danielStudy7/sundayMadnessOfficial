@@ -55,6 +55,12 @@ void main() {
     expect(mapCode('manual_linking_disabled'), isA<AuthConfigurationFailure>());
   });
 
+  test('maps disabled providers to AuthSignUpDisabledFailure', () {
+    expect(mapCode('signup_disabled'), isA<AuthSignUpDisabledFailure>());
+    expect(mapCode('provider_disabled'), isA<AuthSignUpDisabledFailure>());
+    expect(mapCode('email_provider_disabled'), isA<AuthSignUpDisabledFailure>());
+  });
+
   test('maps reauthentication_needed to AuthRequiresRecentLoginFailure', () {
     expect(
       mapCode('reauthentication_needed'),

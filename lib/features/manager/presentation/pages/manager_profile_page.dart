@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/shared/widgets/placeholder_page.dart';
 
 class ManagerProfilePage extends StatelessWidget {
@@ -18,6 +19,7 @@ class ManagerProfilePage extends StatelessWidget {
       description:
           'Demnächst: Trophy Room, All-Time-Stats und Karriere-Chart.',
       details: [(label: 'Manager-ID', value: managerId)],
+      appBarActions: const [AccountMenuButton()],
       actions: [
         TextButton(
           onPressed: () => context.go(AppRoutes.leagues),

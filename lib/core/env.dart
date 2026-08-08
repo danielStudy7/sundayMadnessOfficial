@@ -56,7 +56,17 @@ class Env {
   final String googleIosClientId;
 
   bool get isSupabaseConfigured =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+      _isFilledIn(supabaseUrl) && _isFilledIn(supabaseAnonKey);
+
+  /// Unersetzte Werte aus `config/env/example.json` — sonst startet die App
+  /// scheinbar konfiguriert und scheitert erst später an einem toten Host.
+  static const _templateValues = {
+    'https://your-project-ref.supabase.co',
+    'your-anon-key',
+  };
+
+  static bool _isFilledIn(String value) =>
+      value.isNotEmpty && !_templateValues.contains(value);
 
   static const String _environmentValue = String.fromEnvironment(
     'ENVIRONMENT',

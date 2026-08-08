@@ -12,12 +12,13 @@ final authAuthorizationServiceProvider = Provider<AuthAuthorizationService>(
   (ref) => const AuthAuthorizationService(),
 );
 
-final authStateChangesProvider = StreamProvider<AppUser?>((ref) {
+/// Session-Stream (Supabase `onAuthStateChange`); `null` = abgemeldet.
+final authStateProvider = StreamProvider<AppUser?>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   return repository.authStateChanges();
 });
 
 final currentUserProvider = Provider<AppUser?>((ref) {
-  return ref.watch(authStateChangesProvider).valueOrNull ??
+  return ref.watch(authStateProvider).valueOrNull ??
       ref.watch(authRepositoryProvider).currentUser;
 });

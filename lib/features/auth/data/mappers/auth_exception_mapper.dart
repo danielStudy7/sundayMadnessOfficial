@@ -30,11 +30,11 @@ abstract final class AuthExceptionMapper {
           const AuthProviderAlreadyLinkedFailure(),
         'email_conflict_identity_not_deletable' =>
           const AuthAccountExistsWithDifferentCredentialFailure(),
-        'manual_linking_disabled' ||
         'signup_disabled' ||
         'provider_disabled' ||
         'email_provider_disabled' =>
-          const AuthConfigurationFailure(),
+          const AuthSignUpDisabledFailure(),
+        'manual_linking_disabled' => const AuthConfigurationFailure(),
         'reauthentication_needed' ||
         'insufficient_aal' =>
           const AuthRequiresRecentLoginFailure(),
