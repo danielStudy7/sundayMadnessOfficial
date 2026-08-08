@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/goat_ranking_row.dart';
 import 'package:sunday_madness_official/features/stats/presentation/utils/stats_messages.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/stats_empty_state.dart';
@@ -131,6 +133,15 @@ class _GoatTile extends StatelessWidget {
           label: 'GOAT-Score',
           value: StatsMessages.formatScore(row.goatScore),
           emphasize: true,
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => context.push(AppRoutes.manager(row.managerId)),
+            icon: const Icon(Icons.person_outline, size: 18),
+            label: const Text('Profil öffnen'),
+          ),
         ),
       ],
     );

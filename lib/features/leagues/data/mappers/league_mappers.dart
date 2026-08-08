@@ -39,9 +39,13 @@ abstract final class LeagueMappers {
 
   /// Erwartet eine `league_members`-Zeile mit eingebettetem `managers`.
   static LeagueMember member(Map<String, dynamic> row) {
+    final embedded = row['managers'];
+    final managerRow = embedded is Map
+        ? Map<String, dynamic>.from(embedded)
+        : <String, dynamic>{};
     return LeagueMember(
       leagueId: row['league_id'] as String,
-      manager: manager(row['managers'] as Map<String, dynamic>),
+      manager: manager(managerRow),
       role: MemberRole.fromValue(row['role'] as String?),
       joinedAt: dateTime(row['joined_at']),
     );

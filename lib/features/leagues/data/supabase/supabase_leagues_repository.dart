@@ -35,8 +35,10 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
 
   static const _leagueColumns =
       'id, name, platform, external_id, created_by, created_at';
+  // `status` (0007) bewusst weglassen — ohne Migration liefert PostgREST 42703
+  // und die Mitglieder-Seite bricht. Mapper leitet Status aus `is_active` ab.
   static const _managerColumns =
-      'id, user_id, display_name, full_name, avatar_url, is_active, status';
+      'id, user_id, display_name, full_name, avatar_url, is_active';
 
   @override
   Future<String?> currentManagerId() {

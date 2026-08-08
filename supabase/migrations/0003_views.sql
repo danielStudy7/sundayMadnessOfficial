@@ -47,17 +47,23 @@ left join champs c on c.manager_id = a.manager_id
 order by goat_score desc;
 
 -- ---------- 3) Trophy Room ----------
+-- Keine gemeinsamen Joins seasons × season_entries — sonst multiplizieren
+-- sich die Counts (z. B. 1 Titel × N Saisons = N Championships).
 create view v_trophy_room with (security_invoker = true) as
 select
-  m.id as manager_id, m.display_name,
-  count(*) filter (where s.champion_id    = m.id) as championships,
-  count(*) filter (where s.runner_up_id   = m.id) as runner_ups,
-  count(*) filter (where s.toilet_bowl_id = m.id) as toilet_bowls,
-  count(*) filter (where se.regular_season_rank = 1) as regular_season_titles
-from managers m
-left join seasons s         on s.champion_id = m.id or s.runner_up_id = m.id or s.toilet_bowl_id = m.id
-left join season_entries se on se.manager_id = m.id
-group by m.id, m.display_name;
+  m.id as manager_id,
+  m.display_name,
+  (select count(*) from seasons s where s.champion_id = m.id)
+    as championships,
+  (select count(*) from seasons s where s.runner_up_id = m.id)
+    as runner_ups,
+  (select count(*) from seasons s where s.toilet_bowl_id = m.id)
+    as toilet_bowls,
+  (select count(*)
+     from season_entries se
+    where se.manager_id = m.id and se.regular_season_rank = 1)
+    as regular_season_titles
+from managers m;
 
 -- ---------- 4) Head-to-Head + Rivalitäten ----------
 create view v_matchup_sides with (security_invoker = true) as

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/dashboard/domain/entities/standing_row.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/utils/dashboard_messages.dart';
 
@@ -82,63 +84,66 @@ class _StandingTile extends StatelessWidget {
     final rank = row.displayRank ?? (index + 1);
     final isLeader = rank == 1;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '$rank',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isLeader ? scheme.secondary : scheme.onSurface,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 5,
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    row.displayName,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+    return InkWell(
+      onTap: () => context.push(AppRoutes.manager(row.managerId)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$rank',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: isLeader ? scheme.secondary : scheme.onSurface,
                 ),
-                if (row.madePlayoffs) ...[
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.emoji_events_outlined,
-                    size: 14,
-                    color: scheme.secondary.withValues(alpha: 0.85),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              row.record,
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              DashboardMessages.formatPoints(row.pointsFor),
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
               ),
             ),
-          ),
-        ],
+            Expanded(
+              flex: 5,
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      row.displayName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (row.madePlayoffs) ...[
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.emoji_events_outlined,
+                      size: 14,
+                      color: scheme.secondary.withValues(alpha: 0.85),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(
+                row.record,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                DashboardMessages.formatPoints(row.pointsFor),
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
