@@ -171,3 +171,14 @@ Das Projekt existiert bereits (Name: sundayMadnessOfficial). Lege es nicht neu a
 - Wöchentliche `matchups` der NFL-Fantasy-Historie nacherfassen (aktiviert H2H/Luck/Rivalitäten voll)
 - Achievements automatisch vergeben (SQL-Funktion oder Edge Function nach Saisonende)
 - Elo-Rating als `elo_history` + Power-Kurve im Profil
+
+## was noch fehlt
+- für den admin fehlt ein berech zum erstellen von daten
+  - zusätzliche rolle die kein admin ist aber erstellen darf
+- interaktion der liga mitglieder mit einem Feed wie bei insta
+  - ergebnisse liken
+  - Trade gewinner wetten
+  - matchups wetten wer gewinnt -> mit punkte vergabe anschließend und auswertung
+- Neue Season erstellen - Nur admin
+- Profile müssen zu den vorhandenen Spielern gemappt werden können. inaktive spieler (wie Felix) dürfen nicht ausgewählt werden
+- Settings für Managers...Gründungsmitglied usw.
