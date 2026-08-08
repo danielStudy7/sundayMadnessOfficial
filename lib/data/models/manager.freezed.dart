@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Manager {
 
- String get id; String? get user_id; String get display_name; String? get full_name; String? get avatar_url; bool get is_active; DateTime? get created_at; DateTime? get updated_at;
+ String get id; String? get user_id; String get display_name; String? get full_name; String? get avatar_url;/// Legacy-Spiegel von [status] (`active` ↔ true).
+ bool get is_active;/// `active` | `ausgetreten` — ausgetretene Manager bleiben in den Stats.
+ String get status; DateTime? get created_at; DateTime? get updated_at;
 /// Create a copy of Manager
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $ManagerCopyWith<Manager> get copyWith => _$ManagerCopyWithImpl<Manager>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Manager&&(identical(other.id, id) || other.id == id)&&(identical(other.user_id, user_id) || other.user_id == user_id)&&(identical(other.display_name, display_name) || other.display_name == display_name)&&(identical(other.full_name, full_name) || other.full_name == full_name)&&(identical(other.avatar_url, avatar_url) || other.avatar_url == avatar_url)&&(identical(other.is_active, is_active) || other.is_active == is_active)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Manager&&(identical(other.id, id) || other.id == id)&&(identical(other.user_id, user_id) || other.user_id == user_id)&&(identical(other.display_name, display_name) || other.display_name == display_name)&&(identical(other.full_name, full_name) || other.full_name == full_name)&&(identical(other.avatar_url, avatar_url) || other.avatar_url == avatar_url)&&(identical(other.is_active, is_active) || other.is_active == is_active)&&(identical(other.status, status) || other.status == status)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,user_id,display_name,full_name,avatar_url,is_active,created_at,updated_at);
+int get hashCode => Object.hash(runtimeType,id,user_id,display_name,full_name,avatar_url,is_active,status,created_at,updated_at);
 
 @override
 String toString() {
-  return 'Manager(id: $id, user_id: $user_id, display_name: $display_name, full_name: $full_name, avatar_url: $avatar_url, is_active: $is_active, created_at: $created_at, updated_at: $updated_at)';
+  return 'Manager(id: $id, user_id: $user_id, display_name: $display_name, full_name: $full_name, avatar_url: $avatar_url, is_active: $is_active, status: $status, created_at: $created_at, updated_at: $updated_at)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $ManagerCopyWith<$Res>  {
   factory $ManagerCopyWith(Manager value, $Res Function(Manager) _then) = _$ManagerCopyWithImpl;
 @useResult
 $Res call({
- String id, String? user_id, String display_name, String? full_name, String? avatar_url, bool is_active, DateTime? created_at, DateTime? updated_at
+ String id, String? user_id, String display_name, String? full_name, String? avatar_url, bool is_active, String status, DateTime? created_at, DateTime? updated_at
 });
 
 
@@ -65,7 +67,7 @@ class _$ManagerCopyWithImpl<$Res>
 
 /// Create a copy of Manager
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? user_id = freezed,Object? display_name = null,Object? full_name = freezed,Object? avatar_url = freezed,Object? is_active = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? user_id = freezed,Object? display_name = null,Object? full_name = freezed,Object? avatar_url = freezed,Object? is_active = null,Object? status = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,user_id: freezed == user_id ? _self.user_id : user_id // ignore: cast_nullable_to_non_nullable
@@ -73,7 +75,8 @@ as String?,display_name: null == display_name ? _self.display_name : display_nam
 as String,full_name: freezed == full_name ? _self.full_name : full_name // ignore: cast_nullable_to_non_nullable
 as String?,avatar_url: freezed == avatar_url ? _self.avatar_url : avatar_url // ignore: cast_nullable_to_non_nullable
 as String?,is_active: null == is_active ? _self.is_active : is_active // ignore: cast_nullable_to_non_nullable
-as bool,created_at: freezed == created_at ? _self.created_at : created_at // ignore: cast_nullable_to_non_nullable
+as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,created_at: freezed == created_at ? _self.created_at : created_at // ignore: cast_nullable_to_non_nullable
 as DateTime?,updated_at: freezed == updated_at ? _self.updated_at : updated_at // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -160,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? user_id,  String display_name,  String? full_name,  String? avatar_url,  bool is_active,  DateTime? created_at,  DateTime? updated_at)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? user_id,  String display_name,  String? full_name,  String? avatar_url,  bool is_active,  String status,  DateTime? created_at,  DateTime? updated_at)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Manager() when $default != null:
-return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.avatar_url,_that.is_active,_that.created_at,_that.updated_at);case _:
+return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.avatar_url,_that.is_active,_that.status,_that.created_at,_that.updated_at);case _:
   return orElse();
 
 }
@@ -181,10 +184,10 @@ return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? user_id,  String display_name,  String? full_name,  String? avatar_url,  bool is_active,  DateTime? created_at,  DateTime? updated_at)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? user_id,  String display_name,  String? full_name,  String? avatar_url,  bool is_active,  String status,  DateTime? created_at,  DateTime? updated_at)  $default,) {final _that = this;
 switch (_that) {
 case _Manager():
-return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.avatar_url,_that.is_active,_that.created_at,_that.updated_at);case _:
+return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.avatar_url,_that.is_active,_that.status,_that.created_at,_that.updated_at);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +204,10 @@ return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? user_id,  String display_name,  String? full_name,  String? avatar_url,  bool is_active,  DateTime? created_at,  DateTime? updated_at)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? user_id,  String display_name,  String? full_name,  String? avatar_url,  bool is_active,  String status,  DateTime? created_at,  DateTime? updated_at)?  $default,) {final _that = this;
 switch (_that) {
 case _Manager() when $default != null:
-return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.avatar_url,_that.is_active,_that.created_at,_that.updated_at);case _:
+return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.avatar_url,_that.is_active,_that.status,_that.created_at,_that.updated_at);case _:
   return null;
 
 }
@@ -216,7 +219,7 @@ return $default(_that.id,_that.user_id,_that.display_name,_that.full_name,_that.
 @JsonSerializable()
 
 class _Manager implements Manager {
-  const _Manager({required this.id, this.user_id, required this.display_name, this.full_name, this.avatar_url, this.is_active = true, this.created_at, this.updated_at});
+  const _Manager({required this.id, this.user_id, required this.display_name, this.full_name, this.avatar_url, this.is_active = true, this.status = 'active', this.created_at, this.updated_at});
   factory _Manager.fromJson(Map<String, dynamic> json) => _$ManagerFromJson(json);
 
 @override final  String id;
@@ -224,7 +227,10 @@ class _Manager implements Manager {
 @override final  String display_name;
 @override final  String? full_name;
 @override final  String? avatar_url;
+/// Legacy-Spiegel von [status] (`active` ↔ true).
 @override@JsonKey() final  bool is_active;
+/// `active` | `ausgetreten` — ausgetretene Manager bleiben in den Stats.
+@override@JsonKey() final  String status;
 @override final  DateTime? created_at;
 @override final  DateTime? updated_at;
 
@@ -241,16 +247,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Manager&&(identical(other.id, id) || other.id == id)&&(identical(other.user_id, user_id) || other.user_id == user_id)&&(identical(other.display_name, display_name) || other.display_name == display_name)&&(identical(other.full_name, full_name) || other.full_name == full_name)&&(identical(other.avatar_url, avatar_url) || other.avatar_url == avatar_url)&&(identical(other.is_active, is_active) || other.is_active == is_active)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Manager&&(identical(other.id, id) || other.id == id)&&(identical(other.user_id, user_id) || other.user_id == user_id)&&(identical(other.display_name, display_name) || other.display_name == display_name)&&(identical(other.full_name, full_name) || other.full_name == full_name)&&(identical(other.avatar_url, avatar_url) || other.avatar_url == avatar_url)&&(identical(other.is_active, is_active) || other.is_active == is_active)&&(identical(other.status, status) || other.status == status)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,user_id,display_name,full_name,avatar_url,is_active,created_at,updated_at);
+int get hashCode => Object.hash(runtimeType,id,user_id,display_name,full_name,avatar_url,is_active,status,created_at,updated_at);
 
 @override
 String toString() {
-  return 'Manager(id: $id, user_id: $user_id, display_name: $display_name, full_name: $full_name, avatar_url: $avatar_url, is_active: $is_active, created_at: $created_at, updated_at: $updated_at)';
+  return 'Manager(id: $id, user_id: $user_id, display_name: $display_name, full_name: $full_name, avatar_url: $avatar_url, is_active: $is_active, status: $status, created_at: $created_at, updated_at: $updated_at)';
 }
 
 
@@ -261,7 +267,7 @@ abstract mixin class _$ManagerCopyWith<$Res> implements $ManagerCopyWith<$Res> {
   factory _$ManagerCopyWith(_Manager value, $Res Function(_Manager) _then) = __$ManagerCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? user_id, String display_name, String? full_name, String? avatar_url, bool is_active, DateTime? created_at, DateTime? updated_at
+ String id, String? user_id, String display_name, String? full_name, String? avatar_url, bool is_active, String status, DateTime? created_at, DateTime? updated_at
 });
 
 
@@ -278,7 +284,7 @@ class __$ManagerCopyWithImpl<$Res>
 
 /// Create a copy of Manager
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? user_id = freezed,Object? display_name = null,Object? full_name = freezed,Object? avatar_url = freezed,Object? is_active = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? user_id = freezed,Object? display_name = null,Object? full_name = freezed,Object? avatar_url = freezed,Object? is_active = null,Object? status = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
   return _then(_Manager(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,user_id: freezed == user_id ? _self.user_id : user_id // ignore: cast_nullable_to_non_nullable
@@ -286,7 +292,8 @@ as String?,display_name: null == display_name ? _self.display_name : display_nam
 as String,full_name: freezed == full_name ? _self.full_name : full_name // ignore: cast_nullable_to_non_nullable
 as String?,avatar_url: freezed == avatar_url ? _self.avatar_url : avatar_url // ignore: cast_nullable_to_non_nullable
 as String?,is_active: null == is_active ? _self.is_active : is_active // ignore: cast_nullable_to_non_nullable
-as bool,created_at: freezed == created_at ? _self.created_at : created_at // ignore: cast_nullable_to_non_nullable
+as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,created_at: freezed == created_at ? _self.created_at : created_at // ignore: cast_nullable_to_non_nullable
 as DateTime?,updated_at: freezed == updated_at ? _self.updated_at : updated_at // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));

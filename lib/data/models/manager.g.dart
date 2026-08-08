@@ -13,6 +13,7 @@ _Manager _$ManagerFromJson(Map<String, dynamic> json) => _Manager(
   full_name: json['full_name'] as String?,
   avatar_url: json['avatar_url'] as String?,
   is_active: json['is_active'] as bool? ?? true,
+  status: json['status'] as String? ?? 'active',
   created_at: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),
@@ -28,6 +29,7 @@ Map<String, dynamic> _$ManagerToJson(_Manager instance) => <String, dynamic>{
   'full_name': instance.full_name,
   'avatar_url': instance.avatar_url,
   'is_active': instance.is_active,
+  'status': instance.status,
   'created_at': instance.created_at?.toIso8601String(),
   'updated_at': instance.updated_at?.toIso8601String(),
 };

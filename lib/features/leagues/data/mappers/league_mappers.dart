@@ -5,6 +5,7 @@ import 'package:sunday_madness_official/features/leagues/domain/entities/league_
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_manager.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_member.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_platform.dart';
+import 'package:sunday_madness_official/features/leagues/domain/entities/manager_status.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/member_role.dart';
 
 /// Übersetzt die PostgREST-Rows aus `leagues`, `managers`, `league_members`
@@ -22,13 +23,17 @@ abstract final class LeagueMappers {
   }
 
   static LeagueManager manager(Map<String, dynamic> row) {
+    final status = ManagerStatus.fromValue(row['status'] as String?);
+    final isActive = (row['is_active'] as bool?) ?? status.isActive;
     return LeagueManager(
       id: row['id'] as String,
       displayName: (row['display_name'] as String?) ?? 'Unbekannt',
       userId: row['user_id'] as String?,
       fullName: row['full_name'] as String?,
       avatarUrl: row['avatar_url'] as String?,
-      isActive: (row['is_active'] as bool?) ?? true,
+      status: row['status'] == null && !isActive
+          ? ManagerStatus.ausgetreten
+          : status,
     );
   }
 

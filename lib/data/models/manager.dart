@@ -13,7 +13,10 @@ abstract class Manager with _$Manager {
     required String display_name,
     String? full_name,
     String? avatar_url,
+    /// Legacy-Spiegel von [status] (`active` ↔ true).
     @Default(true) bool is_active,
+    /// `active` | `ausgetreten` — ausgetretene Manager bleiben in den Stats.
+    @Default('active') String status,
     DateTime? created_at,
     DateTime? updated_at,
   }) = _Manager;

@@ -1,3 +1,5 @@
+import 'package:sunday_madness_official/features/leagues/domain/entities/manager_status.dart';
+
 /// Stat-Entität aus `managers`. `userId` ist null, solange ein historischer
 /// Manager noch mit keinem Login verknüpft ist.
 class LeagueManager {
@@ -7,7 +9,7 @@ class LeagueManager {
     this.userId,
     this.fullName,
     this.avatarUrl,
-    this.isActive = true,
+    this.status = ManagerStatus.active,
   });
 
   final String id;
@@ -15,7 +17,9 @@ class LeagueManager {
   final String? userId;
   final String? fullName;
   final String? avatarUrl;
-  final bool isActive;
+  final ManagerStatus status;
+
+  bool get isActive => status.isActive;
 
   bool get hasLogin => userId != null;
 

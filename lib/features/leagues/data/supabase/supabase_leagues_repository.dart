@@ -36,7 +36,7 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
   static const _leagueColumns =
       'id, name, platform, external_id, created_by, created_at';
   static const _managerColumns =
-      'id, user_id, display_name, full_name, avatar_url, is_active';
+      'id, user_id, display_name, full_name, avatar_url, is_active, status';
 
   @override
   Future<String?> currentManagerId() {
