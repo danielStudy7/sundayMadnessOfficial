@@ -6,8 +6,12 @@ import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
+import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 
 import '../helpers/fake_auth_repository.dart';
+import '../helpers/fake_dashboard_repository.dart';
+import '../helpers/fake_leagues_repository.dart';
 
 const _signedInUser = AppUser(
   id: 'u1',
@@ -23,7 +27,11 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
   addTearDown(fakeAuth.dispose);
 
   final container = ProviderContainer(
-    overrides: [authRepositoryProvider.overrideWithValue(fakeAuth)],
+    overrides: [
+      authRepositoryProvider.overrideWithValue(fakeAuth),
+      leaguesRepositoryProvider.overrideWithValue(FakeLeaguesRepository()),
+      dashboardRepositoryProvider.overrideWithValue(FakeDashboardRepository()),
+    ],
   );
   addTearDown(container.dispose);
 
@@ -58,7 +66,8 @@ void main() {
 
     await harness.go(tester, AppRoutes.leagueDashboard('42'));
     expect(find.widgetWithText(AppBar, 'Liga-Dashboard'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
+    expect(find.text('All-Time'), findsOneWidget);
+    expect(find.text('Alice'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueStats('42'));
     expect(find.widgetWithText(AppBar, 'Statistiken'), findsOneWidget);

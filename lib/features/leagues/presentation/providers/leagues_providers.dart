@@ -36,6 +36,14 @@ final leagueMembersProvider =
 /// Eigene Rolle in der Liga; null, wenn der User dort kein Mitglied ist.
 final myLeagueRoleProvider =
     FutureProvider.family<MemberRole?, String>((ref, leagueId) async {
+  // Schneller Pfad: Rolle steckt schon in der Ligen-Übersicht.
+  final memberships = await ref.watch(myLeaguesProvider.future);
+  for (final membership in memberships) {
+    if (membership.league.id == leagueId) {
+      return membership.role;
+    }
+  }
+
   final managerId = await ref.watch(currentManagerIdProvider.future);
   if (managerId == null) {
     return null;

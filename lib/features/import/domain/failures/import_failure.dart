@@ -1,0 +1,28 @@
+sealed class ImportFailure implements Exception {
+  const ImportFailure(this.messageKey, {this.detail});
+
+  final String messageKey;
+
+  /// Optionale technische Detailmeldung (z. B. PostgREST-Text).
+  final String? detail;
+}
+
+final class ImportPermissionFailure extends ImportFailure {
+  const ImportPermissionFailure({super.detail}) : super('permission');
+}
+
+final class ImportCancelledFailure extends ImportFailure {
+  const ImportCancelledFailure() : super('cancelled');
+}
+
+final class ImportInvalidFileFailure extends ImportFailure {
+  const ImportInvalidFileFailure({super.detail}) : super('invalidFile');
+}
+
+final class ImportNetworkFailure extends ImportFailure {
+  const ImportNetworkFailure({super.detail}) : super('network');
+}
+
+final class ImportUnknownFailure extends ImportFailure {
+  const ImportUnknownFailure({super.detail}) : super('unknown');
+}
