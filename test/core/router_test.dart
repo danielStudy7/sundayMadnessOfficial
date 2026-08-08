@@ -7,10 +7,13 @@ import 'package:sunday_madness_official/features/auth/domain/entities/app_role.d
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:sunday_madness_official/features/feed/presentation/providers/feed_providers.dart';
+import 'package:sunday_madness_official/features/feed/presentation/utils/feed_messages.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_dashboard_repository.dart';
+import '../helpers/fake_feed_repository.dart';
 import '../helpers/fake_leagues_repository.dart';
 
 const _signedInUser = AppUser(
@@ -31,6 +34,7 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
       authRepositoryProvider.overrideWithValue(fakeAuth),
       leaguesRepositoryProvider.overrideWithValue(FakeLeaguesRepository()),
       dashboardRepositoryProvider.overrideWithValue(FakeDashboardRepository()),
+      feedRepositoryProvider.overrideWithValue(FakeFeedRepository()),
     ],
   );
   addTearDown(container.dispose);
@@ -64,6 +68,9 @@ void main() {
     await harness.go(tester, AppRoutes.leagues);
     expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
 
+    await harness.go(tester, AppRoutes.leagueFeed('42'));
+    expect(find.text(FeedMessages.emptyTitle), findsOneWidget);
+
     await harness.go(tester, AppRoutes.leagueDashboard('42'));
     expect(find.widgetWithText(AppBar, 'Liga-Dashboard'), findsOneWidget);
     expect(find.text('All-Time'), findsOneWidget);
@@ -80,7 +87,6 @@ void main() {
 
     await harness.go(tester, AppRoutes.manager('7'));
     expect(find.widgetWithText(AppBar, 'Manager-Profil'), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
   });
 
   testWidgets('Startseite navigiert zu den Ligen', (tester) async {

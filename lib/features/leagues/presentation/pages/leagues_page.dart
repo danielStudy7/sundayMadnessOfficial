@@ -110,7 +110,7 @@ class _LeaguesList extends StatelessWidget {
     return LeagueCard(
       membership: membership,
       onOpen: () => context.go(
-        AppRoutes.leagueDashboard(membership.league.id),
+        AppRoutes.leagueFeed(membership.league.id),
       ),
       onOpenMembers: () => context.push(
         AppRoutes.leagueMembers(membership.league.id),

@@ -15,6 +15,7 @@ class DashboardErrorView extends StatelessWidget {
     final message = error is DashboardFailure
         ? DashboardMessages.forFailure(error as DashboardFailure)
         : DashboardMessages.forFailure(const DashboardUnknownFailure());
+    final detail = error is DashboardFailure ? null : error.toString();
 
     return Center(
       child: SingleChildScrollView(
@@ -35,6 +36,16 @@ class DashboardErrorView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
               ),
+              if (detail != null && detail.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               if (onRetry != null) ...[
                 const SizedBox(height: 24),
                 OutlinedButton.icon(

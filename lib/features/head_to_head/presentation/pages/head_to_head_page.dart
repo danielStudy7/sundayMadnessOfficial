@@ -30,8 +30,8 @@ class HeadToHeadPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Head-to-Head'),
         leading: IconButton(
-          tooltip: 'Zum Dashboard',
-          onPressed: () => context.go(AppRoutes.leagueDashboard(leagueId)),
+          tooltip: 'Zum Feed',
+          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
           icon: const Icon(Icons.arrow_back),
         ),
         actions: const [AccountMenuButton()],

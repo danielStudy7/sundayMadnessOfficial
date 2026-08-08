@@ -63,5 +63,20 @@ make run-dev                                     # = flutter run --dart-define-f
       (SQL-Editor, service_role) **oder** direkt das Excel-Import-Skript bauen lassen
       (siehe Playbook, Meilenstein M4b – braucht `Privat2.xlsx`).
 
-## 7. Los geht's
+## 7. Feed / Interaktionen (M12+)
+Ohne diese Migrationen schlägt der Feed mit `PGRST205` fehl (`v_feed` /
+`feed_items` fehlen):
+
+Im Supabase Dashboard → **SQL Editor** die Datei
+`supabase/scripts/apply_feed_feature.sql` komplett ausführen
+(enthält 0005_interactions → 0006_interactions_rls → 0007_interactions_views
+→ 0008_feed_automation → 0011_feed_realtime).
+
+Prüfen:
+```sql
+select to_regclass('public.feed_items'), to_regclass('public.v_feed');
+-- erwartet zwei Nicht-null-Werte
+```
+
+## 8. Los geht's
 → `PROMPT_PLAYBOOK.md` öffnen und Prompts M1–M10 nacheinander in Cursor ausführen.

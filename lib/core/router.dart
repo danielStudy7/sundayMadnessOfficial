@@ -9,6 +9,7 @@ import 'package:sunday_madness_official/features/auth/presentation/pages/login_p
 import 'package:sunday_madness_official/features/auth/presentation/pages/register_page.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/pages/league_dashboard_page.dart';
+import 'package:sunday_madness_official/features/feed/presentation/pages/feed_page.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/pages/head_to_head_page.dart';
 import 'package:sunday_madness_official/features/home/presentation/pages/landing_page.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/pages/create_league_page.dart';
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const createLeague = '/leagues/new';
   static const joinLeague = '/leagues/join';
 
+  static const leagueFeedPattern = '/league/:id/feed';
   static const leagueDashboardPattern = '/league/:id/dashboard';
   static const leagueMembersPattern = '/league/:id/members';
   static const leagueStatsPattern = '/league/:id/stats';
@@ -43,6 +45,7 @@ abstract final class AppRoutes {
       Uri(path: joinLeague, queryParameters: {invitationTokenParam: token})
           .toString();
 
+  static String leagueFeed(String leagueId) => '/league/$leagueId/feed';
   static String leagueDashboard(String leagueId) => '/league/$leagueId/dashboard';
   static String leagueMembers(String leagueId) => '/league/$leagueId/members';
   static String leagueStats(String leagueId) => '/league/$leagueId/stats';
@@ -114,6 +117,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: JoinLeaguePage.routeName,
         builder: (context, state) => JoinLeaguePage(
           token: state.uri.queryParameters[AppRoutes.invitationTokenParam],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueFeedPattern,
+        name: FeedPage.routeName,
+        builder: (context, state) => FeedPage(
+          leagueId: state.pathParameters['id']!,
         ),
       ),
       GoRoute(

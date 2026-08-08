@@ -50,11 +50,17 @@ class SupabaseDashboardRepository implements DashboardRepository {
       final standings = await _fetchStandings(selectedId);
       final leagueManagerIds = await _leagueManagerIds(leagueId);
 
-      final allTime = await (
-        _fetchTopScorer(leagueManagerIds),
-        _fetchGoat(leagueManagerIds),
-        _resolveSeasonChampion(selectedRow),
-      ).wait;
+      // Highlights sind nice-to-have — View-Fehler dürfen die Tabelle
+      // nicht komplett ausblenden.
+      final allTimeTopScorer = await _tryFetch(
+        () => _fetchTopScorer(leagueManagerIds),
+      );
+      final goat = await _tryFetch(
+        () => _fetchGoat(leagueManagerIds),
+      );
+      final seasonChampion = await _tryFetch(
+        () => _resolveSeasonChampion(selectedRow),
+      );
 
       return LeagueDashboard(
         leagueId: leagueId,
@@ -63,13 +69,21 @@ class SupabaseDashboardRepository implements DashboardRepository {
         seasonYear: seasonYear,
         seasonComplete: seasonComplete,
         standings: standings,
-        allTimeTopScorer: allTime.$1,
-        goat: allTime.$2,
-        seasonChampion: allTime.$3,
+        allTimeTopScorer: allTimeTopScorer,
+        goat: goat,
+        seasonChampion: seasonChampion,
         seasonTopScorer:
             DashboardMappers.seasonTopScorerFromStandings(standings),
       );
     });
+  }
+
+  Future<T?> _tryFetch<T>(Future<T?> Function() action) async {
+    try {
+      return await action();
+    } on Object {
+      return null;
+    }
   }
 
   Map<String, dynamic> _pickSeason(

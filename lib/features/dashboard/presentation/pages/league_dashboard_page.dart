@@ -173,8 +173,8 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
       appBar: AppBar(
         title: const Text('Liga-Dashboard'),
         leading: IconButton(
-          tooltip: 'Zu den Ligen',
-          onPressed: () => context.go(AppRoutes.leagues),
+          tooltip: 'Zum Feed',
+          onPressed: () => context.go(AppRoutes.leagueFeed(widget.leagueId)),
           icon: const Icon(Icons.arrow_back),
         ),
         actions: [
@@ -303,55 +303,30 @@ class _DashboardBody extends StatelessWidget {
           32,
         );
 
-        if (!wide) {
-          return ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: padding,
-            children: [
-              _AllTimeSection(dashboard: dashboard),
-              const SizedBox(height: 28),
-              _SeasonSection(
-                dashboard: dashboard,
-                onSeasonSelected: onSeasonSelected,
-              ),
-              const SizedBox(height: 24),
-              _QuickLinks(leagueId: dashboard.leagueId),
-            ],
-          );
-        }
+        final content = ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          children: [
+            _AllTimeSection(dashboard: dashboard),
+            const SizedBox(height: 28),
+            _SeasonSection(
+              dashboard: dashboard,
+              onSeasonSelected: onSeasonSelected,
+            ),
+            const SizedBox(height: 28),
+            _StandingsSection(dashboard: dashboard),
+            const SizedBox(height: 24),
+            _QuickLinks(leagueId: dashboard.leagueId),
+          ],
+        );
+
+        if (!wide) return content;
 
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1280),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: padding,
-              children: [
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: _AllTimeSection(dashboard: dashboard),
-                      ),
-                      const SizedBox(width: 28),
-                      Expanded(
-                        flex: 7,
-                        child: _SeasonSection(
-                          dashboard: dashboard,
-                          onSeasonSelected: onSeasonSelected,
-                          compactHighlights: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _QuickLinks(leagueId: dashboard.leagueId),
-              ],
-            ),
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: content,
           ),
         );
       },
@@ -410,12 +385,10 @@ class _SeasonSection extends StatelessWidget {
   const _SeasonSection({
     required this.dashboard,
     required this.onSeasonSelected,
-    this.compactHighlights = false,
   });
 
   final LeagueDashboard dashboard;
   final ValueChanged<String> onSeasonSelected;
-  final bool compactHighlights;
 
   @override
   Widget build(BuildContext context) {
@@ -445,7 +418,7 @@ class _SeasonSection extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           dashboard.seasonYear == null
-              ? 'Highlights und Tabelle der gewählten Saison'
+              ? 'Highlights der gewählten Saison'
               : dashboard.seasonComplete
                   ? 'Saison ${dashboard.seasonYear} · abgeschlossen'
                   : 'Saison ${dashboard.seasonYear} · laufend',
@@ -470,10 +443,26 @@ class _SeasonSection extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: compactHighlights ? 16 : 20),
+      ],
+    );
+  }
+}
+
+class _StandingsSection extends StatelessWidget {
+  const _StandingsSection({required this.dashboard});
+
+  final LeagueDashboard dashboard;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Text(
           'Tabelle',
-          style: theme.textTheme.titleSmall?.copyWith(
+          style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -621,6 +610,11 @@ class _QuickLinks extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
+        OutlinedButton.icon(
+          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
+          icon: const Icon(Icons.dynamic_feed_outlined, size: 18),
+          label: const Text('Feed'),
+        ),
         OutlinedButton.icon(
           onPressed: () => context.go(AppRoutes.leagueStats(leagueId)),
           icon: const Icon(Icons.bar_chart_outlined, size: 18),

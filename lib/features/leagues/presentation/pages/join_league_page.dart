@@ -101,7 +101,7 @@ class _JoinLeaguePageState extends ConsumerState<JoinLeaguePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Willkommen in der Liga!')),
       );
-      context.go(AppRoutes.leagueDashboard(leagueId));
+      context.go(AppRoutes.leagueFeed(leagueId));
     } on LeagueFailure catch (failure) {
       _setError(LeagueMessages.forFailure(failure));
     } catch (_) {
