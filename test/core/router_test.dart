@@ -10,11 +10,14 @@ import 'package:sunday_madness_official/features/dashboard/presentation/provider
 import 'package:sunday_madness_official/features/feed/presentation/providers/feed_providers.dart';
 import 'package:sunday_madness_official/features/feed/presentation/utils/feed_messages.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/features/trades/presentation/providers/trades_providers.dart';
+import 'package:sunday_madness_official/features/trades/presentation/utils/trade_messages.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_dashboard_repository.dart';
 import '../helpers/fake_feed_repository.dart';
 import '../helpers/fake_leagues_repository.dart';
+import '../helpers/fake_trade_tribunal_repository.dart';
 
 const _signedInUser = AppUser(
   id: 'u1',
@@ -35,6 +38,9 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
       leaguesRepositoryProvider.overrideWithValue(FakeLeaguesRepository()),
       dashboardRepositoryProvider.overrideWithValue(FakeDashboardRepository()),
       feedRepositoryProvider.overrideWithValue(FakeFeedRepository()),
+      tradeTribunalRepositoryProvider.overrideWithValue(
+        FakeTradeTribunalRepository(),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -84,6 +90,15 @@ void main() {
 
     await harness.go(tester, AppRoutes.leagueTrades('42'));
     expect(find.widgetWithText(AppBar, 'Trades'), findsOneWidget);
+
+    await harness.go(
+      tester,
+      AppRoutes.leagueTradeTribunal('42', 'trade-1'),
+    );
+    expect(
+      find.widgetWithText(AppBar, TradeMessages.tribunalTitle),
+      findsOneWidget,
+    );
 
     await harness.go(tester, AppRoutes.manager('7'));
     expect(find.widgetWithText(AppBar, 'Manager-Profil'), findsOneWidget);

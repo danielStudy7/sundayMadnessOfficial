@@ -190,9 +190,21 @@ class _FeedPageState extends ConsumerState<FeedPage> {
                             _toggleReaction(entry.id, emoji),
                         onOpenComments: () =>
                             _openComments(entry.id, entry.title),
-                        onVoteTrade: () => context.push(
-                          AppRoutes.leagueTrades(widget.leagueId),
-                        ),
+                        onVoteTrade: () {
+                          final tradeId = entry.ref_id;
+                          if (tradeId == null || tradeId.isEmpty) {
+                            context.push(
+                              AppRoutes.leagueTrades(widget.leagueId),
+                            );
+                            return;
+                          }
+                          context.push(
+                            AppRoutes.leagueTradeTribunal(
+                              widget.leagueId,
+                              tradeId,
+                            ),
+                          );
+                        },
                       );
                     },
                   );

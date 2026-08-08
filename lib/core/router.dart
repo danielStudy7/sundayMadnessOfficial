@@ -18,6 +18,7 @@ import 'package:sunday_madness_official/features/leagues/presentation/pages/leag
 import 'package:sunday_madness_official/features/leagues/presentation/pages/leagues_page.dart';
 import 'package:sunday_madness_official/features/manager/presentation/pages/manager_profile_page.dart';
 import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
+import 'package:sunday_madness_official/features/trades/presentation/pages/trade_tribunal_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
 
 abstract final class AppRoutes {
@@ -36,6 +37,7 @@ abstract final class AppRoutes {
   static const leagueStatsPattern = '/league/:id/stats';
   static const leagueHeadToHeadPattern = '/league/:id/h2h';
   static const leagueTradesPattern = '/league/:id/trades';
+  static const leagueTradeTribunalPattern = '/league/:id/trades/:tradeId';
   static const managerPattern = '/manager/:id';
 
   /// Query-Parameter, unter dem [joinLeague] einen Einladungstoken erwartet.
@@ -51,6 +53,8 @@ abstract final class AppRoutes {
   static String leagueStats(String leagueId) => '/league/$leagueId/stats';
   static String leagueHeadToHead(String leagueId) => '/league/$leagueId/h2h';
   static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
+  static String leagueTradeTribunal(String leagueId, String tradeId) =>
+      '/league/$leagueId/trades/$tradeId';
   static String manager(String managerId) => '/manager/$managerId';
 }
 
@@ -152,6 +156,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: HeadToHeadPage.routeName,
         builder: (context, state) => HeadToHeadPage(
           leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueTradeTribunalPattern,
+        name: TradeTribunalPage.routeName,
+        builder: (context, state) => TradeTribunalPage(
+          leagueId: state.pathParameters['id']!,
+          tradeId: state.pathParameters['tradeId']!,
         ),
       ),
       GoRoute(

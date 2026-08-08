@@ -323,6 +323,7 @@ class _TradesBody extends ConsumerWidget {
                 ref.invalidate(seasonTradesProvider(selected.id)),
           ),
           data: (trades) => _TradesList(
+            leagueId: leagueId,
             trades: trades,
             onEditPoints: canManage
                 ? (trade) => _editPoints(context, ref, trade)
@@ -339,11 +340,13 @@ class _TradesBody extends ConsumerWidget {
 
 class _TradesList extends StatelessWidget {
   const _TradesList({
+    required this.leagueId,
     required this.trades,
     this.onEditPoints,
     this.onDelete,
   });
 
+  final String leagueId;
   final List<SeasonTrade> trades;
   final ValueChanged<SeasonTrade>? onEditPoints;
   final ValueChanged<SeasonTrade>? onDelete;
@@ -366,6 +369,9 @@ class _TradesList extends StatelessWidget {
           if (i > 0) const SizedBox(height: 12),
           TradeCard(
             trade: trades[i],
+            onOpenTribunal: () => context.push(
+              AppRoutes.leagueTradeTribunal(leagueId, trades[i].id),
+            ),
             onEditPoints: onEditPoints == null
                 ? null
                 : () => onEditPoints!(trades[i]),

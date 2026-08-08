@@ -76,4 +76,24 @@ class TradeVoteRepository with SupabaseRepositoryBase {
         .map(TradeVoteSummary.fromJson)
         .toList(growable: false);
   }
+
+  /// Upsert: Stimme ist änderbar (unique `trade_id, voter_manager_id`).
+  /// [winnerManagerId] `null` = „Fairer Deal“.
+  Future<void> upsertVote({
+    required String tradeId,
+    required String voterManagerId,
+    String? winnerManagerId,
+    String? comment,
+  }) async {
+    final trimmed = comment?.trim();
+    await client.from('trade_votes').upsert(
+      {
+        'trade_id': tradeId,
+        'voter_manager_id': voterManagerId,
+        'winner_manager_id': winnerManagerId,
+        'comment': (trimmed == null || trimmed.isEmpty) ? null : trimmed,
+      },
+      onConflict: 'trade_id,voter_manager_id',
+    );
+  }
 }
