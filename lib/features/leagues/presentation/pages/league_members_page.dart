@@ -14,6 +14,7 @@ import 'package:sunday_madness_official/features/leagues/presentation/utils/leag
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/invitation_tile.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/league_error_view.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/member_tile.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Mitglieder einer Liga mit Rollenanzeige. Owner und Admins können zusätzlich
 /// Rollen ändern, Mitglieder entfernen und Einladungen erstellen.
@@ -203,7 +204,7 @@ class _LeagueMembersPageState extends ConsumerState<LeagueMembersPage> {
             final league = leagueAsync.valueOrNull;
             final members = membersAsync.valueOrNull;
             if (league == null || members == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const AppLoadingView();
             }
 
             return RefreshIndicator(

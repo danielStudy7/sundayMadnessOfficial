@@ -9,6 +9,11 @@ abstract final class ImportMessages {
       'invalidFile' =>
         'Die Datei konnte nicht gelesen werden. Bitte eine gültige '
             '.xlsx im Privat2-Format wählen.',
+      'missingExternalId' =>
+        'Für den Sleeper-Sync fehlt die external_id (Sleeper league_id) '
+            'an der Liga.',
+      'sleeper' =>
+        'Sleeper-Sync fehlgeschlagen. Bitte external_id und Verbindung prüfen.',
       'network' =>
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       _ => 'Import fehlgeschlagen. Bitte später erneut versuchen.',
@@ -23,5 +28,14 @@ abstract final class ImportMessages {
 
   static String success(int seasonCount, int managerCount) {
     return '$seasonCount Saisons und $managerCount Manager importiert.';
+  }
+
+  static String sleeperSuccess({
+    required int seasonCount,
+    required int matchupCount,
+    required int managerCount,
+  }) {
+    return 'Sleeper-Sync: $seasonCount Saisons, $matchupCount Matchups, '
+        '$managerCount Manager.';
   }
 }

@@ -50,3 +50,6 @@ enable_confirmations = true
 
 [functions.delete_user_account]
 verify_jwt = true
+
+[functions.import_sleeper]
+verify_jwt = true

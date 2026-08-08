@@ -9,6 +9,7 @@ import 'package:sunday_madness_official/features/stats/presentation/widgets/luck
 import 'package:sunday_madness_official/features/stats/presentation/widgets/rivalries_list.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/stats_error_view.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/toilet_bowl_list.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Liga-Statistiken: GOAT, Luck Index, Toilet Bowl, Rivalitäten.
 class LeagueStatsPage extends ConsumerWidget {
@@ -57,7 +58,7 @@ class LeagueStatsPage extends ConsumerWidget {
               }
             },
             child: statsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const AppLoadingView(),
               error: (error, _) => StatsErrorView(
                 error: error,
                 onRetry: () => ref.invalidate(leagueStatsProvider(leagueId)),

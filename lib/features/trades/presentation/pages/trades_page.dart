@@ -15,6 +15,7 @@ import 'package:sunday_madness_official/features/trades/presentation/widgets/edi
 import 'package:sunday_madness_official/features/trades/presentation/widgets/trade_card.dart';
 import 'package:sunday_madness_official/features/trades/presentation/widgets/trade_empty_state.dart';
 import 'package:sunday_madness_official/features/trades/presentation/widgets/trade_error_view.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Trade-Historie je Saison mit Sieger aus `v_trade_evaluation`.
 class TradesPage extends ConsumerWidget {
@@ -62,7 +63,7 @@ class TradesPage extends ConsumerWidget {
             }
           },
           child: seasonsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoadingView(),
             error: (error, _) => TradeErrorView(
               error: error,
               onRetry: () => ref.invalidate(tradeSeasonsProvider(leagueId)),
@@ -314,7 +315,7 @@ class _TradesBody extends ConsumerWidget {
         tradesAsync.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoadingView(),
           ),
           error: (error, _) => TradeErrorView(
             error: error,

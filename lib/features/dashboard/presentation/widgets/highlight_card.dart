@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/features/dashboard/domain/entities/dashboard_highlight.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/utils/dashboard_messages.dart';
 
@@ -93,7 +94,7 @@ class HighlightCardsRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final useRow = constraints.maxWidth >= 480;
+        final useRow = constraints.maxWidth >= AppBreakpoints.compact * 0.8;
 
         if (useRow) {
           return SizedBox(

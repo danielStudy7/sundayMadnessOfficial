@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/head_to_head/domain/entities/head_to_head_manager.dart';
@@ -9,6 +10,7 @@ import 'package:sunday_madness_official/features/head_to_head/presentation/widge
 import 'package:sunday_madness_official/features/head_to_head/presentation/widgets/head_to_head_empty_state.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/widgets/head_to_head_error_view.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/widgets/manager_picker_dropdown.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Head-to-Head: zwei Manager wählen → Bilanz aus `v_head_to_head`.
 class HeadToHeadPage extends ConsumerWidget {
@@ -38,7 +40,7 @@ class HeadToHeadPage extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () => _refresh(ref, managerAId, managerBId),
           child: managersAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoadingView(),
             error: (error, _) => HeadToHeadErrorView(
               error: error,
               onRetry: () => ref.invalidate(h2hManagersProvider(leagueId)),
@@ -111,38 +113,62 @@ class _HeadToHeadBody extends ConsumerWidget {
       );
     }
 
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-      children: [
-        ManagerPickerDropdown(
-          label: 'Manager A',
-          managers: managers,
-          value: managerAId,
-          excludeId: managerBId,
-          onChanged: (value) {
-            ref.read(selectedH2hManagerAProvider(leagueId).notifier).state =
-                value;
-          },
-        ),
-        const SizedBox(height: 12),
-        ManagerPickerDropdown(
-          label: 'Manager B',
-          managers: managers,
-          value: managerBId,
-          excludeId: managerAId,
-          onChanged: (value) {
-            ref.read(selectedH2hManagerBProvider(leagueId).notifier).state =
-                value;
-          },
-        ),
-        const SizedBox(height: 24),
-        _ComparisonSection(
-          leagueId: leagueId,
-          managerAId: managerAId,
-          managerBId: managerBId,
-        ),
-      ],
+    final pickerA = ManagerPickerDropdown(
+      label: 'Manager A',
+      managers: managers,
+      value: managerAId,
+      excludeId: managerBId,
+      onChanged: (value) {
+        ref.read(selectedH2hManagerAProvider(leagueId).notifier).state = value;
+      },
+    );
+    final pickerB = ManagerPickerDropdown(
+      label: 'Manager B',
+      managers: managers,
+      value: managerBId,
+      excludeId: managerAId,
+      onChanged: (value) {
+        ref.read(selectedH2hManagerBProvider(leagueId).notifier).state = value;
+      },
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = AppBreakpoints.isMediumOrUp(constraints.maxWidth);
+        final padding = EdgeInsets.fromLTRB(
+          wide ? 24 : 16,
+          16,
+          wide ? 24 : 16,
+          32,
+        );
+
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          children: [
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: pickerA),
+                  const SizedBox(width: 16),
+                  Expanded(child: pickerB),
+                ],
+              )
+            else ...[
+              pickerA,
+              const SizedBox(height: 12),
+              pickerB,
+            ],
+            const SizedBox(height: 24),
+            _ComparisonSection(
+              leagueId: leagueId,
+              managerAId: managerAId,
+              managerBId: managerBId,
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -191,7 +217,7 @@ class _ComparisonSection extends ConsumerWidget {
     return recordAsync.when(
       loading: () => const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+        child: AppLoadingView(),
       ),
       error: (error, _) => HeadToHeadErrorView(
         error: error,

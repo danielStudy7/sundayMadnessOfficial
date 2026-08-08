@@ -23,6 +23,15 @@ final class ImportNetworkFailure extends ImportFailure {
   const ImportNetworkFailure({super.detail}) : super('network');
 }
 
+final class ImportMissingExternalIdFailure extends ImportFailure {
+  const ImportMissingExternalIdFailure({super.detail})
+      : super('missingExternalId');
+}
+
+final class ImportSleeperFailure extends ImportFailure {
+  const ImportSleeperFailure({super.detail}) : super('sleeper');
+}
+
 final class ImportUnknownFailure extends ImportFailure {
   const ImportUnknownFailure({super.detail}) : super('unknown');
 }

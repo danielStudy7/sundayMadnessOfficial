@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/core/theme.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/season_trade.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/trade_item_detail.dart';
@@ -93,7 +94,7 @@ class TradeCard extends StatelessWidget {
             else
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 520;
+                  final wide = constraints.maxWidth >= AppBreakpoints.compact * 0.85;
                   final sideCards = [
                     for (final side in trade.sides)
                       _SideColumn(

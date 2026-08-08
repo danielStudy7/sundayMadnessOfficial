@@ -22,6 +22,7 @@ import 'package:sunday_madness_official/features/manager/presentation/widgets/ca
 import 'package:sunday_madness_official/features/manager/presentation/widgets/manager_error_view.dart';
 import 'package:sunday_madness_official/features/manager/presentation/widgets/manager_profile_header.dart';
 import 'package:sunday_madness_official/features/manager/presentation/widgets/trophy_room_section.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Manager-Profil: Avatar, Trophy Room, Rangverlauf, All-Time-Stats.
 class ManagerProfilePage extends ConsumerStatefulWidget {
@@ -250,7 +251,7 @@ class _ManagerProfilePageState extends ConsumerState<ManagerProfilePage> {
             }
           },
           child: profileAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoadingView(),
             error: (error, _) => ManagerErrorView(
               error: error,
               onRetry: () =>
@@ -315,7 +316,7 @@ class _ManagerProfileBody extends StatelessWidget {
         if (badgesLoading && badges.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoadingView(),
           )
         else
           BadgeGridSection(

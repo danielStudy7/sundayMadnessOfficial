@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/dashboard/domain/entities/dashboard_season.dart';
@@ -16,7 +17,9 @@ import 'package:sunday_madness_official/features/import/data/io/read_path_bytes_
 import 'package:sunday_madness_official/features/import/domain/failures/import_failure.dart';
 import 'package:sunday_madness_official/features/import/presentation/providers/import_providers.dart';
 import 'package:sunday_madness_official/features/import/presentation/utils/import_messages.dart';
+import 'package:sunday_madness_official/features/leagues/domain/entities/league_platform.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Liga-Übersicht: All-Time- + Saison-Highlights, Tabelle, Saison-Wechsler.
 class LeagueDashboardPage extends ConsumerStatefulWidget {
@@ -33,6 +36,7 @@ class LeagueDashboardPage extends ConsumerStatefulWidget {
 
 class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
   var _isImporting = false;
+  var _isSleeperSyncing = false;
 
   Future<List<int>?> _readPickedBytes(PlatformFile file) async {
     if (file.bytes != null && file.bytes!.isNotEmpty) {
@@ -55,7 +59,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
   }
 
   Future<void> _importExcel() async {
-    if (_isImporting) {
+    if (_isImporting || _isSleeperSyncing) {
       return;
     }
 
@@ -83,14 +87,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
             bytes: bytes,
           );
 
-      ref.read(selectedSeasonIdProvider(widget.leagueId).notifier).state = null;
-      ref.invalidate(dashboardProvider(widget.leagueId));
-      try {
-        await ref.read(dashboardProvider(widget.leagueId).future);
-      } on Object {
-        // Fehler steckt im AsyncValue.
-      }
-
+      await _refreshDashboard();
       _showMessage(
         ImportMessages.success(result.seasonCount, result.managerCount),
       );
@@ -104,6 +101,47 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
       if (mounted) {
         setState(() => _isImporting = false);
       }
+    }
+  }
+
+  Future<void> _syncSleeper() async {
+    if (_isImporting || _isSleeperSyncing) {
+      return;
+    }
+
+    setState(() => _isSleeperSyncing = true);
+    try {
+      final result =
+          await ref.read(sleeperImportRepositoryProvider).syncFromSleeper(
+                leagueId: widget.leagueId,
+              );
+
+      await _refreshDashboard();
+      _showMessage(
+        ImportMessages.sleeperSuccess(
+          seasonCount: result.seasonCount,
+          matchupCount: result.matchupCount,
+          managerCount: result.managerCount,
+        ),
+      );
+    } on ImportFailure catch (failure) {
+      _showMessage(ImportMessages.forFailure(failure));
+    } catch (_) {
+      _showMessage(ImportMessages.forFailure(const ImportUnknownFailure()));
+    } finally {
+      if (mounted) {
+        setState(() => _isSleeperSyncing = false);
+      }
+    }
+  }
+
+  Future<void> _refreshDashboard() async {
+    ref.read(selectedSeasonIdProvider(widget.leagueId).notifier).state = null;
+    ref.invalidate(dashboardProvider(widget.leagueId));
+    try {
+      await ref.read(dashboardProvider(widget.leagueId).future);
+    } on Object {
+      // Fehler steckt im AsyncValue.
     }
   }
 
@@ -129,6 +167,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
   Widget build(BuildContext context) {
     final dashboardAsync = ref.watch(dashboardProvider(widget.leagueId));
     final canImport = _canImport(ref, widget.leagueId);
+    final canSleeperSync = _canSleeperSync(ref, widget.leagueId);
 
     return Scaffold(
       appBar: AppBar(
@@ -139,16 +178,20 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
           icon: const Icon(Icons.arrow_back),
         ),
         actions: [
+          if (canSleeperSync)
+            IconButton(
+              tooltip: 'Sleeper-Sync',
+              onPressed: _isSleeperSyncing || _isImporting ? null : _syncSleeper,
+              icon: _isSleeperSyncing
+                  ? const AppLoadingIndicator.small()
+                  : const Icon(Icons.sync_outlined),
+            ),
           if (canImport)
             IconButton(
               tooltip: 'Saisons importieren',
-              onPressed: _isImporting ? null : _importExcel,
+              onPressed: _isImporting || _isSleeperSyncing ? null : _importExcel,
               icon: _isImporting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const AppLoadingIndicator.small()
                   : const Icon(Icons.upload_file_outlined),
             ),
           IconButton(
@@ -176,14 +219,17 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
             }
           },
           child: dashboardAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoadingView(),
             error: (error, _) => DashboardErrorView(
               error: error,
               onRetry: () =>
                   ref.invalidate(dashboardProvider(widget.leagueId)),
             ),
             data: (dashboard) => dashboard.isEmpty
-                ? _EmptyDashboardView(canImport: canImport)
+                ? _EmptyDashboardView(
+                    canImport: canImport,
+                    canSleeperSync: canSleeperSync,
+                  )
                 : _DashboardBody(
                     dashboard: dashboard,
                     onSeasonSelected: _selectSeason,
@@ -213,6 +259,27 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
     }
     return roleAsync.asData?.value?.canManageLeague ?? true;
   }
+
+  /// Owner/Admin + Sleeper-Plattform mit gesetzter external_id.
+  static bool _canSleeperSync(WidgetRef ref, String leagueId) {
+    if (!_canImport(ref, leagueId)) {
+      return false;
+    }
+
+    final memberships = ref.watch(myLeaguesProvider).asData?.value;
+    if (memberships == null) {
+      return false;
+    }
+    for (final membership in memberships) {
+      if (membership.league.id == leagueId) {
+        final league = membership.league;
+        return league.platform == LeaguePlatform.sleeper &&
+            league.externalId != null &&
+            league.externalId!.trim().isNotEmpty;
+      }
+    }
+    return false;
+  }
 }
 
 class _DashboardBody extends StatelessWidget {
@@ -226,11 +293,83 @@ class _DashboardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = AppBreakpoints.isMediumOrUp(constraints.maxWidth);
+        final padding = EdgeInsets.fromLTRB(
+          wide ? 24 : 16,
+          16,
+          wide ? 24 : 16,
+          32,
+        );
+
+        if (!wide) {
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: padding,
+            children: [
+              _AllTimeSection(dashboard: dashboard),
+              const SizedBox(height: 28),
+              _SeasonSection(
+                dashboard: dashboard,
+                onSeasonSelected: onSeasonSelected,
+              ),
+              const SizedBox(height: 24),
+              _QuickLinks(leagueId: dashboard.leagueId),
+            ],
+          );
+        }
+
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1280),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: padding,
+              children: [
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: _AllTimeSection(dashboard: dashboard),
+                      ),
+                      const SizedBox(width: 28),
+                      Expanded(
+                        flex: 7,
+                        child: _SeasonSection(
+                          dashboard: dashboard,
+                          onSeasonSelected: onSeasonSelected,
+                          compactHighlights: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _QuickLinks(leagueId: dashboard.leagueId),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AllTimeSection extends StatelessWidget {
+  const _AllTimeSection({required this.dashboard});
+
+  final LeagueDashboard dashboard;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           'All-Time',
@@ -262,7 +401,29 @@ class _DashboardBody extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 28),
+      ],
+    );
+  }
+}
+
+class _SeasonSection extends StatelessWidget {
+  const _SeasonSection({
+    required this.dashboard,
+    required this.onSeasonSelected,
+    this.compactHighlights = false,
+  });
+
+  final LeagueDashboard dashboard;
+  final ValueChanged<String> onSeasonSelected;
+  final bool compactHighlights;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Row(
           children: [
             Expanded(
@@ -309,7 +470,7 @@ class _DashboardBody extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: compactHighlights ? 16 : 20),
         Text(
           'Tabelle',
           style: theme.textTheme.titleSmall?.copyWith(
@@ -328,8 +489,6 @@ class _DashboardBody extends StatelessWidget {
           const _EmptyStandingsCard()
         else
           StandingsTable(standings: dashboard.standings),
-        const SizedBox(height: 24),
-        _QuickLinks(leagueId: dashboard.leagueId),
       ],
     );
   }
@@ -400,13 +559,26 @@ class _EmptyStandingsCard extends StatelessWidget {
 }
 
 class _EmptyDashboardView extends StatelessWidget {
-  const _EmptyDashboardView({required this.canImport});
+  const _EmptyDashboardView({
+    required this.canImport,
+    required this.canSleeperSync,
+  });
 
   final bool canImport;
+  final bool canSleeperSync;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    final body = canSleeperSync
+        ? 'Über das Sync-Symbol oben rechts kannst du die Sleeper-Liga '
+            'importieren (optional zusätzlich Excel).'
+        : canImport
+            ? 'Über das Upload-Symbol oben rechts kannst du historische '
+                'Saisons per Excel (.xlsx) importieren.'
+            : 'Sobald Owner oder Admins Saisons importiert haben, '
+                'erscheinen Tabelle und Highlights hier.';
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -427,11 +599,7 @@ class _EmptyDashboardView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          canImport
-              ? 'Über das Upload-Symbol oben rechts kannst du historische '
-                  'Saisons per Excel (.xlsx) importieren.'
-              : 'Sobald Owner oder Admins Saisons importiert haben, '
-                  'erscheinen Tabelle und Highlights hier.',
+          body,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

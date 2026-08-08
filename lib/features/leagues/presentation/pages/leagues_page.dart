@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_membership.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/league_card.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/league_error_view.dart';
+import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Übersicht der Ligen, in denen der eingeloggte User Mitglied ist.
 class LeaguesPage extends ConsumerWidget {
@@ -47,7 +49,7 @@ class LeaguesPage extends ConsumerWidget {
             }
           },
           child: leaguesAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoadingView(),
             error: (error, _) => LeagueErrorView(
               error: error,
               onRetry: () => ref.invalidate(myLeaguesProvider),
@@ -69,22 +71,50 @@ class _LeaguesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      itemCount: memberships.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final membership = memberships[index];
-        return LeagueCard(
-          membership: membership,
-          onOpen: () => context.go(
-            AppRoutes.leagueDashboard(membership.league.id),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoCol = AppBreakpoints.isMediumOrUp(constraints.maxWidth);
+        final padding = EdgeInsets.fromLTRB(
+          twoCol ? 24 : 16,
+          16,
+          twoCol ? 24 : 16,
+          96,
+        );
+
+        if (!twoCol) {
+          return ListView.separated(
+            padding: padding,
+            itemCount: memberships.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) => _leagueCard(context, index),
+          );
+        }
+
+        return GridView.builder(
+          padding: padding,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisExtent: 156,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
           ),
-          onOpenMembers: () => context.push(
-            AppRoutes.leagueMembers(membership.league.id),
-          ),
+          itemCount: memberships.length,
+          itemBuilder: (context, index) => _leagueCard(context, index),
         );
       },
+    );
+  }
+
+  Widget _leagueCard(BuildContext context, int index) {
+    final membership = memberships[index];
+    return LeagueCard(
+      membership: membership,
+      onOpen: () => context.go(
+        AppRoutes.leagueDashboard(membership.league.id),
+      ),
+      onOpenMembers: () => context.push(
+        AppRoutes.leagueMembers(membership.league.id),
+      ),
     );
   }
 }
