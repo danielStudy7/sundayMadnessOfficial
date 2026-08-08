@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Matchup {
 
- String get id; String get season_id;@NumIntConverter() int get week; bool get is_playoff; bool get is_consolation; String get home_manager_id; String get away_manager_id;@NumDoubleConverter() double get home_points;@NumDoubleConverter() double get away_points; DateTime? get created_at; DateTime? get updated_at;
+ String get id; String get season_id;@NumIntConverter() int get week; bool get is_playoff; bool get is_consolation; bool get is_final; String get home_manager_id; String get away_manager_id;@NumDoubleConverter() double get home_points;@NumDoubleConverter() double get away_points; DateTime? get created_at; DateTime? get updated_at;
 /// Create a copy of Matchup
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $MatchupCopyWith<Matchup> get copyWith => _$MatchupCopyWithImpl<Matchup>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Matchup&&(identical(other.id, id) || other.id == id)&&(identical(other.season_id, season_id) || other.season_id == season_id)&&(identical(other.week, week) || other.week == week)&&(identical(other.is_playoff, is_playoff) || other.is_playoff == is_playoff)&&(identical(other.is_consolation, is_consolation) || other.is_consolation == is_consolation)&&(identical(other.home_manager_id, home_manager_id) || other.home_manager_id == home_manager_id)&&(identical(other.away_manager_id, away_manager_id) || other.away_manager_id == away_manager_id)&&(identical(other.home_points, home_points) || other.home_points == home_points)&&(identical(other.away_points, away_points) || other.away_points == away_points)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Matchup&&(identical(other.id, id) || other.id == id)&&(identical(other.season_id, season_id) || other.season_id == season_id)&&(identical(other.week, week) || other.week == week)&&(identical(other.is_playoff, is_playoff) || other.is_playoff == is_playoff)&&(identical(other.is_consolation, is_consolation) || other.is_consolation == is_consolation)&&(identical(other.is_final, is_final) || other.is_final == is_final)&&(identical(other.home_manager_id, home_manager_id) || other.home_manager_id == home_manager_id)&&(identical(other.away_manager_id, away_manager_id) || other.away_manager_id == away_manager_id)&&(identical(other.home_points, home_points) || other.home_points == home_points)&&(identical(other.away_points, away_points) || other.away_points == away_points)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,season_id,week,is_playoff,is_consolation,home_manager_id,away_manager_id,home_points,away_points,created_at,updated_at);
+int get hashCode => Object.hash(runtimeType,id,season_id,week,is_playoff,is_consolation,is_final,home_manager_id,away_manager_id,home_points,away_points,created_at,updated_at);
 
 @override
 String toString() {
-  return 'Matchup(id: $id, season_id: $season_id, week: $week, is_playoff: $is_playoff, is_consolation: $is_consolation, home_manager_id: $home_manager_id, away_manager_id: $away_manager_id, home_points: $home_points, away_points: $away_points, created_at: $created_at, updated_at: $updated_at)';
+  return 'Matchup(id: $id, season_id: $season_id, week: $week, is_playoff: $is_playoff, is_consolation: $is_consolation, is_final: $is_final, home_manager_id: $home_manager_id, away_manager_id: $away_manager_id, home_points: $home_points, away_points: $away_points, created_at: $created_at, updated_at: $updated_at)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $MatchupCopyWith<$Res>  {
   factory $MatchupCopyWith(Matchup value, $Res Function(Matchup) _then) = _$MatchupCopyWithImpl;
 @useResult
 $Res call({
- String id, String season_id,@NumIntConverter() int week, bool is_playoff, bool is_consolation, String home_manager_id, String away_manager_id,@NumDoubleConverter() double home_points,@NumDoubleConverter() double away_points, DateTime? created_at, DateTime? updated_at
+ String id, String season_id,@NumIntConverter() int week, bool is_playoff, bool is_consolation, bool is_final, String home_manager_id, String away_manager_id,@NumDoubleConverter() double home_points,@NumDoubleConverter() double away_points, DateTime? created_at, DateTime? updated_at
 });
 
 
@@ -65,13 +65,14 @@ class _$MatchupCopyWithImpl<$Res>
 
 /// Create a copy of Matchup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? season_id = null,Object? week = null,Object? is_playoff = null,Object? is_consolation = null,Object? home_manager_id = null,Object? away_manager_id = null,Object? home_points = null,Object? away_points = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? season_id = null,Object? week = null,Object? is_playoff = null,Object? is_consolation = null,Object? is_final = null,Object? home_manager_id = null,Object? away_manager_id = null,Object? home_points = null,Object? away_points = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,season_id: null == season_id ? _self.season_id : season_id // ignore: cast_nullable_to_non_nullable
 as String,week: null == week ? _self.week : week // ignore: cast_nullable_to_non_nullable
 as int,is_playoff: null == is_playoff ? _self.is_playoff : is_playoff // ignore: cast_nullable_to_non_nullable
 as bool,is_consolation: null == is_consolation ? _self.is_consolation : is_consolation // ignore: cast_nullable_to_non_nullable
+as bool,is_final: null == is_final ? _self.is_final : is_final // ignore: cast_nullable_to_non_nullable
 as bool,home_manager_id: null == home_manager_id ? _self.home_manager_id : home_manager_id // ignore: cast_nullable_to_non_nullable
 as String,away_manager_id: null == away_manager_id ? _self.away_manager_id : away_manager_id // ignore: cast_nullable_to_non_nullable
 as String,home_points: null == home_points ? _self.home_points : home_points // ignore: cast_nullable_to_non_nullable
@@ -163,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String season_id, @NumIntConverter()  int week,  bool is_playoff,  bool is_consolation,  String home_manager_id,  String away_manager_id, @NumDoubleConverter()  double home_points, @NumDoubleConverter()  double away_points,  DateTime? created_at,  DateTime? updated_at)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String season_id, @NumIntConverter()  int week,  bool is_playoff,  bool is_consolation,  bool is_final,  String home_manager_id,  String away_manager_id, @NumDoubleConverter()  double home_points, @NumDoubleConverter()  double away_points,  DateTime? created_at,  DateTime? updated_at)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Matchup() when $default != null:
-return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_consolation,_that.home_manager_id,_that.away_manager_id,_that.home_points,_that.away_points,_that.created_at,_that.updated_at);case _:
+return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_consolation,_that.is_final,_that.home_manager_id,_that.away_manager_id,_that.home_points,_that.away_points,_that.created_at,_that.updated_at);case _:
   return orElse();
 
 }
@@ -184,10 +185,10 @@ return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_co
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String season_id, @NumIntConverter()  int week,  bool is_playoff,  bool is_consolation,  String home_manager_id,  String away_manager_id, @NumDoubleConverter()  double home_points, @NumDoubleConverter()  double away_points,  DateTime? created_at,  DateTime? updated_at)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String season_id, @NumIntConverter()  int week,  bool is_playoff,  bool is_consolation,  bool is_final,  String home_manager_id,  String away_manager_id, @NumDoubleConverter()  double home_points, @NumDoubleConverter()  double away_points,  DateTime? created_at,  DateTime? updated_at)  $default,) {final _that = this;
 switch (_that) {
 case _Matchup():
-return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_consolation,_that.home_manager_id,_that.away_manager_id,_that.home_points,_that.away_points,_that.created_at,_that.updated_at);case _:
+return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_consolation,_that.is_final,_that.home_manager_id,_that.away_manager_id,_that.home_points,_that.away_points,_that.created_at,_that.updated_at);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +205,10 @@ return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_co
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String season_id, @NumIntConverter()  int week,  bool is_playoff,  bool is_consolation,  String home_manager_id,  String away_manager_id, @NumDoubleConverter()  double home_points, @NumDoubleConverter()  double away_points,  DateTime? created_at,  DateTime? updated_at)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String season_id, @NumIntConverter()  int week,  bool is_playoff,  bool is_consolation,  bool is_final,  String home_manager_id,  String away_manager_id, @NumDoubleConverter()  double home_points, @NumDoubleConverter()  double away_points,  DateTime? created_at,  DateTime? updated_at)?  $default,) {final _that = this;
 switch (_that) {
 case _Matchup() when $default != null:
-return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_consolation,_that.home_manager_id,_that.away_manager_id,_that.home_points,_that.away_points,_that.created_at,_that.updated_at);case _:
+return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_consolation,_that.is_final,_that.home_manager_id,_that.away_manager_id,_that.home_points,_that.away_points,_that.created_at,_that.updated_at);case _:
   return null;
 
 }
@@ -219,7 +220,7 @@ return $default(_that.id,_that.season_id,_that.week,_that.is_playoff,_that.is_co
 @JsonSerializable()
 
 class _Matchup implements Matchup {
-  const _Matchup({required this.id, required this.season_id, @NumIntConverter() required this.week, this.is_playoff = false, this.is_consolation = false, required this.home_manager_id, required this.away_manager_id, @NumDoubleConverter() required this.home_points, @NumDoubleConverter() required this.away_points, this.created_at, this.updated_at});
+  const _Matchup({required this.id, required this.season_id, @NumIntConverter() required this.week, this.is_playoff = false, this.is_consolation = false, this.is_final = true, required this.home_manager_id, required this.away_manager_id, @NumDoubleConverter() required this.home_points, @NumDoubleConverter() required this.away_points, this.created_at, this.updated_at});
   factory _Matchup.fromJson(Map<String, dynamic> json) => _$MatchupFromJson(json);
 
 @override final  String id;
@@ -227,6 +228,7 @@ class _Matchup implements Matchup {
 @override@NumIntConverter() final  int week;
 @override@JsonKey() final  bool is_playoff;
 @override@JsonKey() final  bool is_consolation;
+@override@JsonKey() final  bool is_final;
 @override final  String home_manager_id;
 @override final  String away_manager_id;
 @override@NumDoubleConverter() final  double home_points;
@@ -247,16 +249,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Matchup&&(identical(other.id, id) || other.id == id)&&(identical(other.season_id, season_id) || other.season_id == season_id)&&(identical(other.week, week) || other.week == week)&&(identical(other.is_playoff, is_playoff) || other.is_playoff == is_playoff)&&(identical(other.is_consolation, is_consolation) || other.is_consolation == is_consolation)&&(identical(other.home_manager_id, home_manager_id) || other.home_manager_id == home_manager_id)&&(identical(other.away_manager_id, away_manager_id) || other.away_manager_id == away_manager_id)&&(identical(other.home_points, home_points) || other.home_points == home_points)&&(identical(other.away_points, away_points) || other.away_points == away_points)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Matchup&&(identical(other.id, id) || other.id == id)&&(identical(other.season_id, season_id) || other.season_id == season_id)&&(identical(other.week, week) || other.week == week)&&(identical(other.is_playoff, is_playoff) || other.is_playoff == is_playoff)&&(identical(other.is_consolation, is_consolation) || other.is_consolation == is_consolation)&&(identical(other.is_final, is_final) || other.is_final == is_final)&&(identical(other.home_manager_id, home_manager_id) || other.home_manager_id == home_manager_id)&&(identical(other.away_manager_id, away_manager_id) || other.away_manager_id == away_manager_id)&&(identical(other.home_points, home_points) || other.home_points == home_points)&&(identical(other.away_points, away_points) || other.away_points == away_points)&&(identical(other.created_at, created_at) || other.created_at == created_at)&&(identical(other.updated_at, updated_at) || other.updated_at == updated_at));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,season_id,week,is_playoff,is_consolation,home_manager_id,away_manager_id,home_points,away_points,created_at,updated_at);
+int get hashCode => Object.hash(runtimeType,id,season_id,week,is_playoff,is_consolation,is_final,home_manager_id,away_manager_id,home_points,away_points,created_at,updated_at);
 
 @override
 String toString() {
-  return 'Matchup(id: $id, season_id: $season_id, week: $week, is_playoff: $is_playoff, is_consolation: $is_consolation, home_manager_id: $home_manager_id, away_manager_id: $away_manager_id, home_points: $home_points, away_points: $away_points, created_at: $created_at, updated_at: $updated_at)';
+  return 'Matchup(id: $id, season_id: $season_id, week: $week, is_playoff: $is_playoff, is_consolation: $is_consolation, is_final: $is_final, home_manager_id: $home_manager_id, away_manager_id: $away_manager_id, home_points: $home_points, away_points: $away_points, created_at: $created_at, updated_at: $updated_at)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$MatchupCopyWith<$Res> implements $MatchupCopyWith<$Res> {
   factory _$MatchupCopyWith(_Matchup value, $Res Function(_Matchup) _then) = __$MatchupCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String season_id,@NumIntConverter() int week, bool is_playoff, bool is_consolation, String home_manager_id, String away_manager_id,@NumDoubleConverter() double home_points,@NumDoubleConverter() double away_points, DateTime? created_at, DateTime? updated_at
+ String id, String season_id,@NumIntConverter() int week, bool is_playoff, bool is_consolation, bool is_final, String home_manager_id, String away_manager_id,@NumDoubleConverter() double home_points,@NumDoubleConverter() double away_points, DateTime? created_at, DateTime? updated_at
 });
 
 
@@ -284,13 +286,14 @@ class __$MatchupCopyWithImpl<$Res>
 
 /// Create a copy of Matchup
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? season_id = null,Object? week = null,Object? is_playoff = null,Object? is_consolation = null,Object? home_manager_id = null,Object? away_manager_id = null,Object? home_points = null,Object? away_points = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? season_id = null,Object? week = null,Object? is_playoff = null,Object? is_consolation = null,Object? is_final = null,Object? home_manager_id = null,Object? away_manager_id = null,Object? home_points = null,Object? away_points = null,Object? created_at = freezed,Object? updated_at = freezed,}) {
   return _then(_Matchup(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,season_id: null == season_id ? _self.season_id : season_id // ignore: cast_nullable_to_non_nullable
 as String,week: null == week ? _self.week : week // ignore: cast_nullable_to_non_nullable
 as int,is_playoff: null == is_playoff ? _self.is_playoff : is_playoff // ignore: cast_nullable_to_non_nullable
 as bool,is_consolation: null == is_consolation ? _self.is_consolation : is_consolation // ignore: cast_nullable_to_non_nullable
+as bool,is_final: null == is_final ? _self.is_final : is_final // ignore: cast_nullable_to_non_nullable
 as bool,home_manager_id: null == home_manager_id ? _self.home_manager_id : home_manager_id // ignore: cast_nullable_to_non_nullable
 as String,away_manager_id: null == away_manager_id ? _self.away_manager_id : away_manager_id // ignore: cast_nullable_to_non_nullable
 as String,home_points: null == home_points ? _self.home_points : home_points // ignore: cast_nullable_to_non_nullable

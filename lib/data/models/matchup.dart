@@ -14,6 +14,7 @@ abstract class Matchup with _$Matchup {
     @NumIntConverter() required int week,
     @Default(false) bool is_playoff,
     @Default(false) bool is_consolation,
+    @Default(true) bool is_final,
     required String home_manager_id,
     required String away_manager_id,
     @NumDoubleConverter() required double home_points,
