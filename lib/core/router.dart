@@ -19,6 +19,7 @@ import 'package:sunday_madness_official/features/leagues/presentation/pages/leag
 import 'package:sunday_madness_official/features/manager/presentation/pages/manager_profile_page.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/pages/matchup_detail_page.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/pages/matchups_page.dart';
+import 'package:sunday_madness_official/features/pickem/presentation/pages/pickem_page.dart';
 import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trade_tribunal_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
@@ -40,6 +41,7 @@ abstract final class AppRoutes {
   static const leagueHeadToHeadPattern = '/league/:id/h2h';
   static const leagueMatchupsPattern = '/league/:id/matchups';
   static const leagueMatchupDetailPattern = '/league/:id/matchups/:matchupId';
+  static const leaguePickemPattern = '/league/:id/pickem';
   static const leagueTradesPattern = '/league/:id/trades';
   static const leagueTradeTribunalPattern = '/league/:id/trades/:tradeId';
   static const managerPattern = '/manager/:id';
@@ -59,6 +61,7 @@ abstract final class AppRoutes {
   static String leagueMatchups(String leagueId) => '/league/$leagueId/matchups';
   static String leagueMatchup(String leagueId, String matchupId) =>
       '/league/$leagueId/matchups/$matchupId';
+  static String leaguePickem(String leagueId) => '/league/$leagueId/pickem';
   static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
   static String leagueTradeTribunal(String leagueId, String tradeId) =>
       '/league/$leagueId/trades/$tradeId';
@@ -177,6 +180,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.leagueMatchupsPattern,
         name: MatchupsPage.routeName,
         builder: (context, state) => MatchupsPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leaguePickemPattern,
+        name: PickemPage.routeName,
+        builder: (context, state) => PickemPage(
           leagueId: state.pathParameters['id']!,
         ),
       ),

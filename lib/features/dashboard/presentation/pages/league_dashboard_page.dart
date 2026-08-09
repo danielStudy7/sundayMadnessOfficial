@@ -631,6 +631,11 @@ class _QuickLinks extends StatelessWidget {
           label: const Text('Spieltage'),
         ),
         OutlinedButton.icon(
+          onPressed: () => context.go(AppRoutes.leaguePickem(leagueId)),
+          icon: const Icon(Icons.sports_score_outlined, size: 18),
+          label: const Text('Wochentipps'),
+        ),
+        OutlinedButton.icon(
           onPressed: () => context.go(AppRoutes.leagueTrades(leagueId)),
           icon: const Icon(Icons.swap_horiz, size: 18),
           label: const Text('Trades'),

@@ -293,6 +293,11 @@ class SupabaseMatchupsRepository implements MatchupsRepository {
       if (_mapRows(deleted).isEmpty) {
         throw const MatchupNotFoundFailure();
       }
+      await _client
+          .from('season_weeks')
+          .delete()
+          .eq('season_id', seasonId)
+          .eq('week', week);
     });
   }
 

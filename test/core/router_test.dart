@@ -13,6 +13,8 @@ import 'package:sunday_madness_official/features/leagues/presentation/providers/
 import 'package:sunday_madness_official/features/head_to_head/presentation/providers/head_to_head_providers.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/providers/matchups_providers.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/utils/matchup_messages.dart';
+import 'package:sunday_madness_official/features/pickem/presentation/providers/pickem_providers.dart';
+import 'package:sunday_madness_official/features/pickem/presentation/utils/pickem_messages.dart';
 import 'package:sunday_madness_official/features/trades/presentation/providers/trades_providers.dart';
 import 'package:sunday_madness_official/features/trades/presentation/utils/trade_messages.dart';
 
@@ -22,6 +24,7 @@ import '../helpers/fake_feed_repository.dart';
 import '../helpers/fake_head_to_head_repository.dart';
 import '../helpers/fake_leagues_repository.dart';
 import '../helpers/fake_matchups_repository.dart';
+import '../helpers/fake_pickem_repository.dart';
 import '../helpers/fake_trade_tribunal_repository.dart';
 
 const _signedInUser = AppUser(
@@ -47,6 +50,7 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
         FakeTradeTribunalRepository(),
       ),
       matchupsRepositoryProvider.overrideWithValue(FakeMatchupsRepository()),
+      pickemRepositoryProvider.overrideWithValue(FakePickemRepository()),
       headToHeadRepositoryProvider.overrideWithValue(
         FakeHeadToHeadRepository(),
       ),
@@ -102,6 +106,9 @@ void main() {
 
     await harness.go(tester, AppRoutes.leagueMatchup('42', 'matchup-1'));
     expect(find.widgetWithText(AppBar, 'Matchup'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leaguePickem('42'));
+    expect(find.widgetWithText(AppBar, PickemMessages.title), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueTrades('42'));
     expect(find.widgetWithText(AppBar, 'Trades'), findsOneWidget);
