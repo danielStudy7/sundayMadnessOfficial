@@ -636,6 +636,11 @@ class _QuickLinks extends StatelessWidget {
           label: const Text('Wochentipps'),
         ),
         OutlinedButton.icon(
+          onPressed: () => context.go(AppRoutes.leagueWhatIf(leagueId)),
+          icon: const Icon(Icons.alt_route_outlined, size: 18),
+          label: const Text('Was-wäre-wenn'),
+        ),
+        OutlinedButton.icon(
           onPressed: () => context.go(AppRoutes.leagueTrades(leagueId)),
           icon: const Icon(Icons.swap_horiz, size: 18),
           label: const Text('Trades'),

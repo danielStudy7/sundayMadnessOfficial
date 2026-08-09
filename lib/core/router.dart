@@ -23,6 +23,7 @@ import 'package:sunday_madness_official/features/pickem/presentation/pages/picke
 import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trade_tribunal_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
+import 'package:sunday_madness_official/features/what_if/presentation/pages/what_if_page.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -42,6 +43,7 @@ abstract final class AppRoutes {
   static const leagueMatchupsPattern = '/league/:id/matchups';
   static const leagueMatchupDetailPattern = '/league/:id/matchups/:matchupId';
   static const leaguePickemPattern = '/league/:id/pickem';
+  static const leagueWhatIfPattern = '/league/:id/what-if';
   static const leagueTradesPattern = '/league/:id/trades';
   static const leagueTradeTribunalPattern = '/league/:id/trades/:tradeId';
   static const managerPattern = '/manager/:id';
@@ -62,6 +64,7 @@ abstract final class AppRoutes {
   static String leagueMatchup(String leagueId, String matchupId) =>
       '/league/$leagueId/matchups/$matchupId';
   static String leaguePickem(String leagueId) => '/league/$leagueId/pickem';
+  static String leagueWhatIf(String leagueId) => '/league/$leagueId/what-if';
   static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
   static String leagueTradeTribunal(String leagueId, String tradeId) =>
       '/league/$leagueId/trades/$tradeId';
@@ -187,6 +190,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.leaguePickemPattern,
         name: PickemPage.routeName,
         builder: (context, state) => PickemPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueWhatIfPattern,
+        name: WhatIfPage.routeName,
+        builder: (context, state) => WhatIfPage(
           leagueId: state.pathParameters['id']!,
         ),
       ),
