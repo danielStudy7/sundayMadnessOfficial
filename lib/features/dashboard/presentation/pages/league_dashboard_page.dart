@@ -626,6 +626,11 @@ class _QuickLinks extends StatelessWidget {
           label: const Text('Head-to-Head'),
         ),
         OutlinedButton.icon(
+          onPressed: () => context.go(AppRoutes.leagueMatchups(leagueId)),
+          icon: const Icon(Icons.event_available_outlined, size: 18),
+          label: const Text('Spieltage'),
+        ),
+        OutlinedButton.icon(
           onPressed: () => context.go(AppRoutes.leagueTrades(leagueId)),
           icon: const Icon(Icons.swap_horiz, size: 18),
           label: const Text('Trades'),

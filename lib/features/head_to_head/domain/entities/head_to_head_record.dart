@@ -12,6 +12,8 @@ class HeadToHeadRecord {
     this.avgPf,
     this.avgPa,
     this.biggestWinMargin,
+    this.biggestWinWinnerId,
+    this.biggestWinWinnerName,
   });
 
   final String managerId;
@@ -24,9 +26,26 @@ class HeadToHeadRecord {
   final int ties;
   final double? avgPf;
   final double? avgPa;
+
+  /// Größte Sieg-Differenz im Duell (über beide Richtungen).
   final double? biggestWinMargin;
 
+  /// Wer diesen größten Sieg erzielt hat.
+  final String? biggestWinWinnerId;
+  final String? biggestWinWinnerName;
+
+  /// Siege des Gegners (= eigene Niederlagen).
+  int get opponentWins => losses;
+
+  /// Niederlagen des Gegners (= eigene Siege).
+  int get opponentLosses => wins;
+
   bool get hasGames => games > 0;
+
+  bool get hasBiggestWin =>
+      biggestWinMargin != null &&
+      biggestWinMargin! > 0 &&
+      biggestWinWinnerName != null;
 
   /// Anteil Siege an entschiedenen Spielen (ohne Unentschieden); 0 wenn keines.
   double get winShare {

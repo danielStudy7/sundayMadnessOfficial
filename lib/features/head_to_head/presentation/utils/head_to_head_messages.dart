@@ -30,6 +30,16 @@ abstract final class HeadToHeadMessages {
     return '$sign${value.toStringAsFixed(1)}';
   }
 
+  static String formatBiggestWin({
+    required String? winnerName,
+    required double? margin,
+  }) {
+    if (winnerName == null || margin == null || margin <= 0) {
+      return '–';
+    }
+    return '$winnerName (${formatMargin(margin)})';
+  }
+
   static String recordLine({
     required int wins,
     required int losses,

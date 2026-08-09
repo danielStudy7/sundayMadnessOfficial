@@ -56,7 +56,30 @@ void main() {
       expect(record.avgPf, 112.5);
       expect(record.avgPa, 98.25);
       expect(record.biggestWinMargin, 42.0);
+      expect(record.biggestWinWinnerId, 'm1');
+      expect(record.biggestWinWinnerName, 'Alice');
       expect(record.winShare, closeTo(6 / 9, 0.0001));
+    });
+
+    test('wählt größeren Sieg aus Gegenrichtung', () {
+      final record = HeadToHeadMappers.record(
+        {
+          'games': 4,
+          'wins': 1,
+          'losses': 3,
+          'ties': 0,
+          'biggest_win_margin': 10.0,
+        },
+        managerId: 'm1',
+        opponentId: 'm2',
+        managerName: 'Alice',
+        opponentName: 'Bob',
+        reverseBiggestWinMargin: 35.5,
+      );
+
+      expect(record!.biggestWinMargin, 35.5);
+      expect(record.biggestWinWinnerId, 'm2');
+      expect(record.biggestWinWinnerName, 'Bob');
     });
 
     test('parst num-Werte (PostgREST liefert oft num statt int)', () {

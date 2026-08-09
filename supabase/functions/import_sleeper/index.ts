@@ -307,12 +307,12 @@ async function importOneSleeperSeason(
 
       const homePts = matchupPoints(a);
       const awayPts = matchupPoints(b);
-      if (homePts == null || awayPts == null) continue;
+      const hasScores = homePts != null && awayPts != null;
 
       // Deterministic home/away so re-sync hits the same unique key.
       const [homeId, awayId, hp, ap] = homeManagerId < awayManagerId
-        ? [homeManagerId, awayManagerId, homePts, awayPts]
-        : [awayManagerId, homeManagerId, awayPts, homePts];
+        ? [homeManagerId, awayManagerId, homePts ?? 0, awayPts ?? 0]
+        : [awayManagerId, homeManagerId, awayPts ?? 0, homePts ?? 0];
 
       const isPlayoff = week >= playoffWeekStart;
       const isConsolation = isPlayoff &&
@@ -323,6 +323,7 @@ async function importOneSleeperSeason(
         week,
         is_playoff: isPlayoff,
         is_consolation: isConsolation,
+        is_final: hasScores,
         home_manager_id: homeId,
         away_manager_id: awayId,
         home_points: hp,

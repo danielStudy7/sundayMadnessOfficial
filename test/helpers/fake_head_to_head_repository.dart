@@ -24,6 +24,8 @@ class FakeHeadToHeadRepository implements HeadToHeadRepository {
               avgPf: 110.2,
               avgPa: 101.5,
               biggestWinMargin: 28.0,
+              biggestWinWinnerId: 'm1',
+              biggestWinWinnerName: 'Alice',
             );
 
   List<HeadToHeadManager> _managers;

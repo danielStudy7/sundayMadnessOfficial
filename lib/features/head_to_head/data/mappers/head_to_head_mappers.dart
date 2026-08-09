@@ -32,6 +32,7 @@ abstract final class HeadToHeadMappers {
     required String opponentId,
     required String managerName,
     required String opponentName,
+    double? reverseBiggestWinMargin,
   }) {
     if (row == null) {
       return null;
@@ -40,6 +41,17 @@ abstract final class HeadToHeadMappers {
     if (games <= 0) {
       return null;
     }
+
+    final forwardMargin = asDoubleOrNull(row['biggest_win_margin']);
+    final biggest = _resolveBiggestWin(
+      managerId: managerId,
+      opponentId: opponentId,
+      managerName: managerName,
+      opponentName: opponentName,
+      forwardMargin: forwardMargin,
+      reverseMargin: reverseBiggestWinMargin,
+    );
+
     return HeadToHeadRecord(
       managerId: managerId,
       opponentId: opponentId,
@@ -51,7 +63,41 @@ abstract final class HeadToHeadMappers {
       ties: asInt(row['ties']),
       avgPf: asDoubleOrNull(row['avg_pf']),
       avgPa: asDoubleOrNull(row['avg_pa']),
-      biggestWinMargin: asDoubleOrNull(row['biggest_win_margin']),
+      biggestWinMargin: biggest.margin,
+      biggestWinWinnerId: biggest.winnerId,
+      biggestWinWinnerName: biggest.winnerName,
+    );
+  }
+
+  /// Wählt den größeren positiven Sieg aus beiden Perspektiven.
+  static ({double? margin, String? winnerId, String? winnerName})
+      _resolveBiggestWin({
+    required String managerId,
+    required String opponentId,
+    required String managerName,
+    required String opponentName,
+    required double? forwardMargin,
+    required double? reverseMargin,
+  }) {
+    final forward =
+        forwardMargin != null && forwardMargin > 0 ? forwardMargin : null;
+    final reverse =
+        reverseMargin != null && reverseMargin > 0 ? reverseMargin : null;
+
+    if (forward == null && reverse == null) {
+      return (margin: null, winnerId: null, winnerName: null);
+    }
+    if (reverse == null || (forward != null && forward >= reverse)) {
+      return (
+        margin: forward,
+        winnerId: managerId,
+        winnerName: managerName,
+      );
+    }
+    return (
+      margin: reverse,
+      winnerId: opponentId,
+      winnerName: opponentName,
     );
   }
 

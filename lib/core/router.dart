@@ -17,6 +17,8 @@ import 'package:sunday_madness_official/features/leagues/presentation/pages/join
 import 'package:sunday_madness_official/features/leagues/presentation/pages/league_members_page.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/pages/leagues_page.dart';
 import 'package:sunday_madness_official/features/manager/presentation/pages/manager_profile_page.dart';
+import 'package:sunday_madness_official/features/matchups/presentation/pages/matchup_detail_page.dart';
+import 'package:sunday_madness_official/features/matchups/presentation/pages/matchups_page.dart';
 import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trade_tribunal_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
@@ -36,6 +38,8 @@ abstract final class AppRoutes {
   static const leagueMembersPattern = '/league/:id/members';
   static const leagueStatsPattern = '/league/:id/stats';
   static const leagueHeadToHeadPattern = '/league/:id/h2h';
+  static const leagueMatchupsPattern = '/league/:id/matchups';
+  static const leagueMatchupDetailPattern = '/league/:id/matchups/:matchupId';
   static const leagueTradesPattern = '/league/:id/trades';
   static const leagueTradeTribunalPattern = '/league/:id/trades/:tradeId';
   static const managerPattern = '/manager/:id';
@@ -52,6 +56,9 @@ abstract final class AppRoutes {
   static String leagueMembers(String leagueId) => '/league/$leagueId/members';
   static String leagueStats(String leagueId) => '/league/$leagueId/stats';
   static String leagueHeadToHead(String leagueId) => '/league/$leagueId/h2h';
+  static String leagueMatchups(String leagueId) => '/league/$leagueId/matchups';
+  static String leagueMatchup(String leagueId, String matchupId) =>
+      '/league/$leagueId/matchups/$matchupId';
   static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
   static String leagueTradeTribunal(String leagueId, String tradeId) =>
       '/league/$leagueId/trades/$tradeId';
@@ -155,6 +162,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.leagueHeadToHeadPattern,
         name: HeadToHeadPage.routeName,
         builder: (context, state) => HeadToHeadPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueMatchupDetailPattern,
+        name: MatchupDetailPage.routeName,
+        builder: (context, state) => MatchupDetailPage(
+          leagueId: state.pathParameters['id']!,
+          matchupId: state.pathParameters['matchupId']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueMatchupsPattern,
+        name: MatchupsPage.routeName,
+        builder: (context, state) => MatchupsPage(
           leagueId: state.pathParameters['id']!,
         ),
       ),

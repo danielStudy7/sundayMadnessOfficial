@@ -52,22 +52,37 @@ class SupabaseHeadToHeadRepository implements HeadToHeadRepository {
 
       final names = await _managerNames({managerId, opponentId});
 
-      final row = await _client
-          .from('v_head_to_head')
-          .select(
-            'manager_id, opponent_id, games, wins, losses, ties, '
-            'avg_pf, avg_pa, biggest_win_margin',
-          )
-          .eq('manager_id', managerId)
-          .eq('opponent_id', opponentId)
-          .maybeSingle();
+      final results = await (
+        _client
+            .from('v_head_to_head')
+            .select(
+              'manager_id, opponent_id, games, wins, losses, ties, '
+              'avg_pf, avg_pa, biggest_win_margin',
+            )
+            .eq('manager_id', managerId)
+            .eq('opponent_id', opponentId)
+            .maybeSingle(),
+        _client
+            .from('v_head_to_head')
+            .select('biggest_win_margin')
+            .eq('manager_id', opponentId)
+            .eq('opponent_id', managerId)
+            .maybeSingle(),
+      ).wait;
+
+      final forward = results.$1;
+      final reverse = results.$2;
+      final reverseMargin = reverse == null
+          ? null
+          : HeadToHeadMappers.asDoubleOrNull(reverse['biggest_win_margin']);
 
       return HeadToHeadMappers.record(
-        row == null ? null : Map<String, dynamic>.from(row),
+        forward == null ? null : Map<String, dynamic>.from(forward),
         managerId: managerId,
         opponentId: opponentId,
         managerName: names[managerId] ?? 'Unbekannt',
         opponentName: names[opponentId] ?? 'Unbekannt',
+        reverseBiggestWinMargin: reverseMargin,
       );
     });
   }

@@ -10,13 +10,18 @@ import 'package:sunday_madness_official/features/dashboard/presentation/provider
 import 'package:sunday_madness_official/features/feed/presentation/providers/feed_providers.dart';
 import 'package:sunday_madness_official/features/feed/presentation/utils/feed_messages.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/features/head_to_head/presentation/providers/head_to_head_providers.dart';
+import 'package:sunday_madness_official/features/matchups/presentation/providers/matchups_providers.dart';
+import 'package:sunday_madness_official/features/matchups/presentation/utils/matchup_messages.dart';
 import 'package:sunday_madness_official/features/trades/presentation/providers/trades_providers.dart';
 import 'package:sunday_madness_official/features/trades/presentation/utils/trade_messages.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_dashboard_repository.dart';
 import '../helpers/fake_feed_repository.dart';
+import '../helpers/fake_head_to_head_repository.dart';
 import '../helpers/fake_leagues_repository.dart';
+import '../helpers/fake_matchups_repository.dart';
 import '../helpers/fake_trade_tribunal_repository.dart';
 
 const _signedInUser = AppUser(
@@ -40,6 +45,10 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
       feedRepositoryProvider.overrideWithValue(FakeFeedRepository()),
       tradeTribunalRepositoryProvider.overrideWithValue(
         FakeTradeTribunalRepository(),
+      ),
+      matchupsRepositoryProvider.overrideWithValue(FakeMatchupsRepository()),
+      headToHeadRepositoryProvider.overrideWithValue(
+        FakeHeadToHeadRepository(),
       ),
     ],
   );
@@ -87,6 +96,12 @@ void main() {
 
     await harness.go(tester, AppRoutes.leagueHeadToHead('42'));
     expect(find.widgetWithText(AppBar, 'Head-to-Head'), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueMatchups('42'));
+    expect(find.widgetWithText(AppBar, MatchupMessages.title), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueMatchup('42', 'matchup-1'));
+    expect(find.widgetWithText(AppBar, 'Matchup'), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueTrades('42'));
     expect(find.widgetWithText(AppBar, 'Trades'), findsOneWidget);
