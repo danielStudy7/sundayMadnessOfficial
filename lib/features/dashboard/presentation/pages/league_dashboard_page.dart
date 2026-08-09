@@ -17,9 +17,12 @@ import 'package:sunday_madness_official/features/import/data/io/read_path_bytes_
 import 'package:sunday_madness_official/features/import/domain/failures/import_failure.dart';
 import 'package:sunday_madness_official/features/import/presentation/providers/import_providers.dart';
 import 'package:sunday_madness_official/features/import/presentation/utils/import_messages.dart';
+import 'package:sunday_madness_official/features/interactions/presentation/providers/interactions_providers.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_platform.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
+import 'package:sunday_madness_official/shared/widgets/fact_of_the_day.dart';
+import 'package:sunday_madness_official/shared/widgets/rivalry_banner.dart';
 
 /// Liga-Übersicht: All-Time- + Saison-Highlights, Tabelle, Saison-Wechsler.
 class LeagueDashboardPage extends ConsumerStatefulWidget {
@@ -212,8 +215,14 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(dashboardProvider(widget.leagueId));
+            ref.invalidate(rivalryBannerProvider(widget.leagueId));
+            ref.invalidate(dailyFactProvider(widget.leagueId));
             try {
-              await ref.read(dashboardProvider(widget.leagueId).future);
+              await Future.wait([
+                ref.read(dashboardProvider(widget.leagueId).future),
+                ref.read(rivalryBannerProvider(widget.leagueId).future),
+                ref.read(dailyFactProvider(widget.leagueId).future),
+              ]);
             } on Object {
               // Fehler steckt im AsyncValue.
             }
@@ -307,6 +316,10 @@ class _DashboardBody extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: padding,
           children: [
+            RivalryBanner(leagueId: dashboard.leagueId),
+            const SizedBox(height: 16),
+            FactOfTheDay(leagueId: dashboard.leagueId),
+            const SizedBox(height: 28),
             _AllTimeSection(dashboard: dashboard),
             const SizedBox(height: 28),
             _SeasonSection(
