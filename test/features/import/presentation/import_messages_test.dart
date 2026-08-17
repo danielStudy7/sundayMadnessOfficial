@@ -20,6 +20,17 @@ void main() {
       expect(message, contains('2 Saisons'));
       expect(message, contains('40 Matchups'));
       expect(message, contains('12 Manager'));
+      expect(message, isNot(contains('Trades')));
+    });
+
+    test('formats sleeper success with trades', () {
+      final message = ImportMessages.sleeperSuccess(
+        seasonCount: 1,
+        matchupCount: 12,
+        managerCount: 10,
+        tradeCount: 4,
+      );
+      expect(message, contains('4 Trades'));
     });
   });
 }

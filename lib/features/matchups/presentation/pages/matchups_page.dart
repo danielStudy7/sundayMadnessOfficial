@@ -7,6 +7,7 @@ import 'package:sunday_madness_official/features/dashboard/presentation/provider
 import 'package:sunday_madness_official/features/import/domain/failures/import_failure.dart';
 import 'package:sunday_madness_official/features/import/presentation/providers/import_providers.dart';
 import 'package:sunday_madness_official/features/import/presentation/utils/import_messages.dart';
+import 'package:sunday_madness_official/features/import/presentation/widgets/sleeper_year_picker_dialog.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_platform.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/features/matchups/domain/entities/matchup_season_option.dart';
@@ -143,11 +144,20 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
   }
 
   Future<void> _syncSleeper(String leagueId) async {
+    final years = await SleeperYearPickerDialog.show(
+      context,
+      leagueId: leagueId,
+    );
+    if (years == null || years.isEmpty || !mounted) {
+      return;
+    }
+
     setState(() => _isSleeperSyncing = true);
     try {
       final result =
           await ref.read(sleeperImportRepositoryProvider).syncFromSleeper(
                 leagueId: leagueId,
+                years: years,
               );
       ref.invalidate(matchupSeasonsProvider(leagueId));
       final seasonId =
@@ -163,6 +173,7 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
                 seasonCount: result.seasonCount,
                 matchupCount: result.matchupCount,
                 managerCount: result.managerCount,
+                tradeCount: result.tradeCount,
               ),
             ),
           ),

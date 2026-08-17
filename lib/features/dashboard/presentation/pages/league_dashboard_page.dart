@@ -17,9 +17,14 @@ import 'package:sunday_madness_official/features/import/data/io/read_path_bytes_
 import 'package:sunday_madness_official/features/import/domain/failures/import_failure.dart';
 import 'package:sunday_madness_official/features/import/presentation/providers/import_providers.dart';
 import 'package:sunday_madness_official/features/import/presentation/utils/import_messages.dart';
+import 'package:sunday_madness_official/features/import/presentation/widgets/sleeper_year_picker_dialog.dart';
 import 'package:sunday_madness_official/features/interactions/presentation/providers/interactions_providers.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_platform.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/features/matchups/presentation/providers/matchups_providers.dart';
+import 'package:sunday_madness_official/features/pickem/presentation/providers/pickem_providers.dart';
+import 'package:sunday_madness_official/features/stats/presentation/providers/stats_providers.dart';
+import 'package:sunday_madness_official/features/trades/presentation/providers/trades_providers.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 import 'package:sunday_madness_official/shared/widgets/fact_of_the_day.dart';
 import 'package:sunday_madness_official/shared/widgets/rivalry_banner.dart';
@@ -112,11 +117,20 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
       return;
     }
 
+    final years = await SleeperYearPickerDialog.show(
+      context,
+      leagueId: widget.leagueId,
+    );
+    if (years == null || years.isEmpty || !mounted) {
+      return;
+    }
+
     setState(() => _isSleeperSyncing = true);
     try {
       final result =
           await ref.read(sleeperImportRepositoryProvider).syncFromSleeper(
                 leagueId: widget.leagueId,
+                years: years,
               );
 
       await _refreshDashboard();
@@ -125,6 +139,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
           seasonCount: result.seasonCount,
           matchupCount: result.matchupCount,
           managerCount: result.managerCount,
+          tradeCount: result.tradeCount,
         ),
       );
     } on ImportFailure catch (failure) {
@@ -141,6 +156,12 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
   Future<void> _refreshDashboard() async {
     ref.read(selectedSeasonIdProvider(widget.leagueId).notifier).state = null;
     ref.invalidate(dashboardProvider(widget.leagueId));
+    ref.invalidate(matchupSeasonsProvider(widget.leagueId));
+    ref.invalidate(tradeSeasonsProvider(widget.leagueId));
+    ref.invalidate(pickemSeasonsProvider(widget.leagueId));
+    ref.invalidate(leagueStatsProvider(widget.leagueId));
+    ref.invalidate(rivalryBannerProvider(widget.leagueId));
+    ref.invalidate(dailyFactProvider(widget.leagueId));
     try {
       await ref.read(dashboardProvider(widget.leagueId).future);
     } on Object {
@@ -181,32 +202,63 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
           icon: const Icon(Icons.arrow_back),
         ),
         actions: [
-          if (canSleeperSync)
-            IconButton(
-              tooltip: 'Sleeper-Sync',
-              onPressed: _isSleeperSyncing || _isImporting ? null : _syncSleeper,
-              icon: _isSleeperSyncing
-                  ? const AppLoadingIndicator.small()
-                  : const Icon(Icons.sync_outlined),
+          if (_isSleeperSyncing || _isImporting)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Center(child: AppLoadingIndicator.small()),
             ),
-          if (canImport)
-            IconButton(
-              tooltip: 'Saisons importieren',
-              onPressed: _isImporting || _isSleeperSyncing ? null : _importExcel,
-              icon: _isImporting
-                  ? const AppLoadingIndicator.small()
-                  : const Icon(Icons.upload_file_outlined),
-            ),
-          IconButton(
-            tooltip: 'Mitglieder',
-            onPressed: () =>
-                context.push(AppRoutes.leagueMembers(widget.leagueId)),
-            icon: const Icon(Icons.group_outlined),
-          ),
-          IconButton(
-            tooltip: 'Statistiken',
-            onPressed: () => context.go(AppRoutes.leagueStats(widget.leagueId)),
-            icon: const Icon(Icons.bar_chart_outlined),
+          PopupMenuButton<_DashboardMenuAction>(
+            tooltip: 'Mehr',
+            onSelected: (action) {
+              switch (action) {
+                case _DashboardMenuAction.sleeperSync:
+                  _syncSleeper();
+                case _DashboardMenuAction.importExcel:
+                  _importExcel();
+                case _DashboardMenuAction.members:
+                  context.push(AppRoutes.leagueMembers(widget.leagueId));
+                case _DashboardMenuAction.stats:
+                  context.go(AppRoutes.leagueStats(widget.leagueId));
+              }
+            },
+            itemBuilder: (context) => [
+              if (canSleeperSync)
+                PopupMenuItem(
+                  value: _DashboardMenuAction.sleeperSync,
+                  enabled: !_isSleeperSyncing && !_isImporting,
+                  child: const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.sync_outlined),
+                    title: Text('Sleeper-Sync'),
+                  ),
+                ),
+              if (canImport)
+                PopupMenuItem(
+                  value: _DashboardMenuAction.importExcel,
+                  enabled: !_isImporting && !_isSleeperSyncing,
+                  child: const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.upload_file_outlined),
+                    title: Text('Saisons importieren'),
+                  ),
+                ),
+              const PopupMenuItem(
+                value: _DashboardMenuAction.members,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.group_outlined),
+                  title: Text('Mitglieder'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: _DashboardMenuAction.stats,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.bar_chart_outlined),
+                  title: Text('Statistiken'),
+                ),
+              ),
+            ],
           ),
           const AccountMenuButton(),
         ],
@@ -289,6 +341,13 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
     }
     return false;
   }
+}
+
+enum _DashboardMenuAction {
+  sleeperSync,
+  importExcel,
+  members,
+  stats,
 }
 
 class _DashboardBody extends StatelessWidget {

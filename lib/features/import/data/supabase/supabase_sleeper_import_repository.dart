@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sunday_madness_official/features/import/domain/entities/sleeper_available_season.dart';
 import 'package:sunday_madness_official/features/import/domain/failures/import_failure.dart';
 import 'package:sunday_madness_official/features/import/domain/repositories/sleeper_import_repository.dart';
 
@@ -12,17 +13,57 @@ class SupabaseSleeperImportRepository implements SleeperImportRepository {
   SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
   @override
-  Future<SleeperSyncResult> syncFromSleeper({
+  Future<List<SleeperAvailableSeason>> listAvailableSeasons({
     required String leagueId,
-    bool importHistory = true,
   }) {
     return _guard(() async {
       final response = await _client.functions.invoke(
         'import_sleeper',
         body: {
           'league_id': leagueId,
-          'import_history': importHistory,
+          'action': 'list_seasons',
         },
+      );
+
+      final data = _asMap(response.data);
+      final raw = data['seasons'];
+      if (raw is! List) {
+        return const [];
+      }
+
+      return raw
+          .map(_asMap)
+          .map(
+            (row) => SleeperAvailableSeason(
+              year: _asInt(row['year']),
+              sleeperLeagueId: row['sleeper_league_id']?.toString() ?? '',
+              status: row['status']?.toString(),
+            ),
+          )
+          .where((s) => s.year > 0 && s.sleeperLeagueId.isNotEmpty)
+          .toList(growable: false);
+    });
+  }
+
+  @override
+  Future<SleeperSyncResult> syncFromSleeper({
+    required String leagueId,
+    List<int>? years,
+    bool importHistory = true,
+  }) {
+    return _guard(() async {
+      final body = <String, dynamic>{
+        'league_id': leagueId,
+        'action': 'import',
+        'import_history': importHistory,
+      };
+      if (years != null) {
+        body['years'] = years;
+      }
+
+      final response = await _client.functions.invoke(
+        'import_sleeper',
+        body: body,
       );
 
       final data = _asMap(response.data);
@@ -30,15 +71,18 @@ class SupabaseSleeperImportRepository implements SleeperImportRepository {
         seasonCount: _asInt(data['season_count']),
         matchupCount: _asInt(data['matchup_count']),
         managerCount: _asInt(data['manager_count']),
+        tradeCount: _asInt(data['trade_count']),
         years: _asIntList(data['years']),
       );
     });
   }
 
   ImportFailure _mapStatus(int status, Map<String, dynamic> data) {
-    final detail = data['error']?.toString();
+    final detail = data['error']?.toString() ?? data['message']?.toString();
+    final code = data['code']?.toString();
     return switch (status) {
       401 || 403 => ImportPermissionFailure(detail: detail),
+      404 => ImportSleeperNotDeployedFailure(detail: detail ?? code),
       400 => () {
           final lower = (detail ?? '').toLowerCase();
           if (lower.contains('external_id')) {

@@ -14,6 +14,9 @@ abstract final class ImportMessages {
             'an der Liga.',
       'sleeper' =>
         'Sleeper-Sync fehlgeschlagen. Bitte external_id und Verbindung prüfen.',
+      'sleeperNotDeployed' =>
+        'Die Edge Function import_sleeper ist nicht deployed. '
+            'Bitte einmal deployen: supabase functions deploy import_sleeper',
       'network' =>
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       _ => 'Import fehlgeschlagen. Bitte später erneut versuchen.',
@@ -34,8 +37,10 @@ abstract final class ImportMessages {
     required int seasonCount,
     required int matchupCount,
     required int managerCount,
+    int tradeCount = 0,
   }) {
+    final trades = tradeCount > 0 ? ', $tradeCount Trades' : '';
     return 'Sleeper-Sync: $seasonCount Saisons, $matchupCount Matchups, '
-        '$managerCount Manager.';
+        '$managerCount Manager$trades.';
   }
 }

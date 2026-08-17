@@ -32,6 +32,11 @@ final class ImportSleeperFailure extends ImportFailure {
   const ImportSleeperFailure({super.detail}) : super('sleeper');
 }
 
+final class ImportSleeperNotDeployedFailure extends ImportFailure {
+  const ImportSleeperNotDeployedFailure({super.detail})
+      : super('sleeperNotDeployed');
+}
+
 final class ImportUnknownFailure extends ImportFailure {
   const ImportUnknownFailure({super.detail}) : super('unknown');
 }

@@ -1,14 +1,39 @@
-// Edge Function: Importiert eine Sleeper-Liga (Rosters, Matchups, Users)
-// in seasons / season_entries / matchups. Manager-Mapping über
-// sleeper_manager_map, Fallback display_name.
+// Edge Function: Importiert eine Sleeper-Liga in seasons / season_entries /
+// matchups / trades. Manager-Mapping über sleeper_manager_map.
 //
-// Body: { league_id: string, import_history?: boolean }
+// Nur dokumentierte Sleeper-Endpoints (https://docs.sleeper.com/):
+//   GET /league/{id}
+//   GET /league/{id}/users
+//   GET /league/{id}/rosters
+//   GET /league/{id}/matchups/{week}
+//   GET /league/{id}/winners_bracket
+//   GET /league/{id}/losers_bracket
+//   GET /league/{id}/transactions/{round}
+//   GET /state/nfl
+//   GET /players/nfl
+// Avatare: https://sleepercdn.com/avatars/{avatar_id}
+//
+// Nicht angebunden (keine App-Oberfläche): User-Leagues, Drafts,
+// traded_picks, Trending Players.
+//
+// Body:
+//   { league_id, action: "list_seasons" }
+//     → { seasons: [{ year, sleeper_league_id, status }] }
+//   { league_id, years?: number[], import_history?: boolean }
+//     → import selected / all seasons
+//
+// Sleeper hat keinen eigenen „Jahre“-Endpoint: verfügbare Saisons kommen
+// aus GET /league/{id} (Feld season) + Walk über previous_league_id.
+//
 // Deploy: supabase functions deploy import_sleeper
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const SLEEPER_BASE = "https://api.sleeper.app/v1";
+const SLEEPER_AVATAR_BASE = "https://sleepercdn.com/avatars";
 const MAX_HISTORY_SEASONS = 15;
+const SLEEPER_CONCURRENCY = 5;
+const SLEEPER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,6 +72,8 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null) as {
       league_id?: string;
+      action?: string;
+      years?: unknown;
       import_history?: boolean;
     } | null;
 
@@ -55,11 +82,24 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "league_id is required" }, 400);
     }
 
+    const action = body?.action?.trim() || "import";
+    let requestedYears: number[] | null = null;
+    try {
+      requestedYears = parseYears(body?.years);
+    } catch (parseError) {
+      const message = parseError instanceof Error
+        ? parseError.message
+        : String(parseError);
+      return jsonResponse({ error: message }, 400);
+    }
     const importHistory = body?.import_history !== false;
 
     const { data: league, error: leagueError } = await admin
       .from("leagues")
-      .select("id, platform, external_id")
+      .select(
+        "id, platform, external_id, pickem_pick_deadline_dow, " +
+          "pickem_pick_deadline_time, pickem_close_dow, pickem_close_time",
+      )
       .eq("id", leagueId)
       .maybeSingle();
 
@@ -81,24 +121,56 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Only owner/admin may sync Sleeper" }, 403);
     }
 
-    const sleeperIds = await collectSleeperLeagueIds(
-      String(league.external_id),
-      importHistory,
+    const available = await collectSleeperSeasons(
+      requireSleeperId(league.external_id, "external_id"),
     );
+
+    if (action === "list_seasons") {
+      return jsonResponse({
+        seasons: available.map((s) => ({
+          year: s.year,
+          sleeper_league_id: s.sleeperLeagueId,
+          status: s.status,
+        })),
+      }, 200);
+    }
+
+    if (action !== "import") {
+      return jsonResponse({ error: `Unknown action: ${action}` }, 400);
+    }
+
+    if (requestedYears != null && requestedYears.length === 0) {
+      return jsonResponse({ error: "years must not be empty" }, 400);
+    }
+
+    const toImport = selectSeasons(available, requestedYears, importHistory);
+    if (toImport.length === 0) {
+      return jsonResponse(
+        { error: "No matching Sleeper seasons for the selected years" },
+        400,
+      );
+    }
+
+    const nflState = await fetchNflState();
+    const players = createPlayerCatalog();
+    const pickem = pickemSettingsFromLeague(league);
 
     let seasonCount = 0;
     let matchupCount = 0;
     let managerCount = 0;
+    let tradeCount = 0;
     const years: number[] = [];
 
-    for (const sleeperLeagueId of sleeperIds) {
+    for (const season of toImport) {
       const result = await importOneSleeperSeason(
         admin,
         leagueId,
-        sleeperLeagueId,
+        season.sleeperLeagueId,
+        { nflState, players, pickem },
       );
       seasonCount += 1;
       matchupCount += result.matchupCount;
+      tradeCount += result.tradeCount;
       managerCount = Math.max(managerCount, result.managerCount);
       years.push(result.year);
     }
@@ -108,6 +180,7 @@ Deno.serve(async (req) => {
       season_count: seasonCount,
       matchup_count: matchupCount,
       manager_count: managerCount,
+      trade_count: tradeCount,
       years,
     }, 200);
   } catch (error) {
@@ -141,30 +214,98 @@ async function callerIsLeagueAdmin(
   return membership != null;
 }
 
-/** Walk previous_league_id chain (newest first). */
-async function collectSleeperLeagueIds(
-  startId: string,
-  importHistory: boolean,
-): Promise<string[]> {
-  const ids: string[] = [];
-  let current: string | null = startId;
+interface SleeperSeasonRef {
+  year: number;
+  sleeperLeagueId: string;
+  status: string | null;
+}
 
-  while (current && ids.length < (importHistory ? MAX_HISTORY_SEASONS : 1)) {
-    ids.push(current);
-    if (!importHistory) break;
+interface ImportContext {
+  nflState: NflState | null;
+  players: PlayerCatalog;
+  pickem: PickemSettings;
+}
+
+interface PickemSettings {
+  pickDeadlineDow: number;
+  pickDeadlineTime: string;
+  closeDow: number;
+  closeTime: string;
+}
+
+/** Walk previous_league_id chain (newest first) and collect year + league id. */
+async function collectSleeperSeasons(
+  startId: string,
+): Promise<SleeperSeasonRef[]> {
+  const seasons: SleeperSeasonRef[] = [];
+  let current: string | null = startId;
+  const visited = new Set<string>();
+
+  while (current && seasons.length < MAX_HISTORY_SEASONS) {
+    if (visited.has(current)) break;
+    visited.add(current);
 
     const league = await sleeperFetch<SleeperLeague>(`/league/${current}`);
-    current = league.previous_league_id || null;
+    const year = Number.parseInt(String(league.season), 10);
+    if (Number.isFinite(year)) {
+      seasons.push({
+        year,
+        sleeperLeagueId: current,
+        status: league.status ?? null,
+      });
+    }
+
+    current = asSleeperId(league.previous_league_id);
   }
 
-  return ids;
+  return seasons;
+}
+
+function selectSeasons(
+  available: SleeperSeasonRef[],
+  requestedYears: number[] | null,
+  importHistory: boolean,
+): SleeperSeasonRef[] {
+  if (requestedYears != null) {
+    const wanted = new Set(requestedYears);
+    return available.filter((s) => wanted.has(s.year));
+  }
+  if (!importHistory) {
+    return available.slice(0, 1);
+  }
+  return available;
+}
+
+function parseYears(value: unknown): number[] | null {
+  if (value == null) return null;
+  if (!Array.isArray(value)) {
+    throw new Error("years must be an array of numbers");
+  }
+  const years: number[] = [];
+  for (const item of value) {
+    const year = typeof item === "number"
+      ? item
+      : Number.parseInt(String(item), 10);
+    if (!Number.isFinite(year) || year < 2000 || year > 2100) {
+      throw new Error(`Invalid year: ${String(item)}`);
+    }
+    years.push(Math.trunc(year));
+  }
+  return [...new Set(years)];
 }
 
 async function importOneSleeperSeason(
   admin: SupabaseClient,
   appLeagueId: string,
   sleeperLeagueId: string,
-): Promise<{ year: number; matchupCount: number; managerCount: number }> {
+  ctx: ImportContext,
+): Promise<{
+  year: number;
+  matchupCount: number;
+  managerCount: number;
+  tradeCount: number;
+}> {
+  requireSleeperId(sleeperLeagueId, "league_id");
   const [league, users, rosters] = await Promise.all([
     sleeperFetch<SleeperLeague>(`/league/${sleeperLeagueId}`),
     sleeperFetch<SleeperUser[]>(`/league/${sleeperLeagueId}/users`),
@@ -180,6 +321,7 @@ async function importOneSleeperSeason(
   const regularSeasonGames = Math.max(1, playoffWeekStart - 1);
   const numTeams = Math.max(1, league.total_rosters ?? rosters.length);
   const isComplete = league.status === "complete";
+  const lastScored = Number(league.settings?.last_scored_leg ?? 0);
 
   const userById = new Map(users.map((u) => [u.user_id, u]));
   const rosterToManager = await resolveManagers(
@@ -264,6 +406,7 @@ async function importOneSleeperSeason(
         roster.roster_id,
         winnersBracket,
         losersBracket,
+        numTeams,
       );
 
       return {
@@ -289,15 +432,19 @@ async function importOneSleeperSeason(
     }
   }
 
-  const lastWeek = await resolveLastWeek(league, playoffWeekStart);
+  const lastWeek = resolveLastWeek(
+    league,
+    playoffWeekStart,
+    ctx.nflState,
+  );
   const consolationPairs = consolationRosterPairs(losersBracket);
-  let matchupCount = 0;
+  const weekPayloads = await fetchWeekPayloads(sleeperLeagueId, lastWeek);
 
-  for (let week = 1; week <= lastWeek; week++) {
-    const weekMatchups = await sleeperFetch<SleeperMatchup[]>(
-      `/league/${sleeperLeagueId}/matchups/${week}`,
-    );
-    const pairs = pairMatchups(weekMatchups);
+  let matchupCount = 0;
+  let tradeCount = 0;
+
+  for (const payload of weekPayloads) {
+    const pairs = pairMatchups(payload.matchups);
     const rows = [];
 
     for (const [a, b] of pairs) {
@@ -308,22 +455,24 @@ async function importOneSleeperSeason(
       const homePts = matchupPoints(a);
       const awayPts = matchupPoints(b);
       const hasScores = homePts != null && awayPts != null;
+      const isFinal = hasScores &&
+        weekIsScored(payload.week, lastScored, isComplete);
 
       // Deterministic home/away so re-sync hits the same unique key.
       const [homeId, awayId, hp, ap] = homeManagerId < awayManagerId
         ? [homeManagerId, awayManagerId, homePts ?? 0, awayPts ?? 0]
         : [awayManagerId, homeManagerId, awayPts ?? 0, homePts ?? 0];
 
-      const isPlayoff = week >= playoffWeekStart;
+      const isPlayoff = payload.week >= playoffWeekStart;
       const isConsolation = isPlayoff &&
         consolationPairs.has(pairKey(a.roster_id, b.roster_id));
 
       rows.push({
         season_id: seasonId,
-        week,
+        week: payload.week,
         is_playoff: isPlayoff,
         is_consolation: isConsolation,
-        is_final: hasScores,
+        is_final: isFinal,
         home_manager_id: homeId,
         away_manager_id: awayId,
         home_points: hp,
@@ -342,13 +491,281 @@ async function importOneSleeperSeason(
       }
       matchupCount += rows.length;
     }
+
+    tradeCount += await importWeekTrades(
+      admin,
+      seasonId,
+      payload.week,
+      payload.transactions,
+      rosterToManager,
+      ctx.players,
+    );
   }
+
+  await seedSeasonWeeks(
+    admin,
+    seasonId,
+    year,
+    lastWeek,
+    ctx.nflState,
+    ctx.pickem,
+  );
 
   return {
     year,
     matchupCount,
     managerCount: rosterToManager.size,
+    tradeCount,
   };
+}
+
+async function fetchWeekPayloads(
+  sleeperLeagueId: string,
+  lastWeek: number,
+): Promise<WeekPayload[]> {
+  const weeks = Array.from({ length: lastWeek }, (_, i) => i + 1);
+  return mapPool(weeks, SLEEPER_CONCURRENCY, async (week) => {
+    const [matchups, transactions] = await Promise.all([
+      sleeperFetch<SleeperMatchup[]>(
+        `/league/${sleeperLeagueId}/matchups/${week}`,
+      ),
+      sleeperFetch<SleeperTransaction[]>(
+        `/league/${sleeperLeagueId}/transactions/${week}`,
+      ).catch(() => [] as SleeperTransaction[]),
+    ]);
+    return {
+      week,
+      matchups: Array.isArray(matchups) ? matchups : [],
+      transactions: Array.isArray(transactions) ? transactions : [],
+    };
+  });
+}
+
+async function importWeekTrades(
+  admin: SupabaseClient,
+  seasonId: string,
+  week: number,
+  transactions: SleeperTransaction[],
+  rosterToManager: Map<number, string>,
+  players: PlayerCatalog,
+): Promise<number> {
+  const trades = transactions.filter((tx) =>
+    tx.type === "trade" && tx.status === "complete" && tx.transaction_id
+  );
+  if (trades.length === 0) return 0;
+
+  let imported = 0;
+  for (const tx of trades) {
+    const didImport = await importOneTrade(
+      admin,
+      seasonId,
+      week,
+      tx,
+      rosterToManager,
+      players,
+    );
+    if (didImport) imported += 1;
+  }
+  return imported;
+}
+
+async function importOneTrade(
+  admin: SupabaseClient,
+  seasonId: string,
+  week: number,
+  tx: SleeperTransaction,
+  rosterToManager: Map<number, string>,
+  players: PlayerCatalog,
+): Promise<boolean> {
+  const rosterIds = (tx.roster_ids ?? []).filter((id) =>
+    typeof id === "number"
+  );
+  const adds = tx.adds ?? {};
+  const drops = tx.drops ?? {};
+  const items: Array<{
+    fromManagerId: string;
+    toManagerId: string;
+    sleeperPlayerId: string;
+    name: string;
+    position: string | null;
+    nflTeam: string | null;
+  }> = [];
+
+  for (const [playerId, toRosterRaw] of Object.entries(adds)) {
+    const toRosterId = Number(toRosterRaw);
+    const toManagerId = rosterToManager.get(toRosterId);
+    if (!toManagerId) continue;
+
+    const fromRosterId = senderRosterForAdd(
+      playerId,
+      toRosterId,
+      drops,
+      rosterIds,
+    );
+    const fromManagerId = fromRosterId != null
+      ? rosterToManager.get(fromRosterId)
+      : undefined;
+    if (!fromManagerId || fromManagerId === toManagerId) continue;
+
+    const info = await players.lookup(playerId);
+    items.push({
+      fromManagerId,
+      toManagerId,
+      sleeperPlayerId: playerId,
+      name: info.name,
+      position: info.position,
+      nflTeam: info.team,
+    });
+  }
+
+  for (const pick of tx.draft_picks ?? []) {
+    const fromRoster = Number(pick.previous_owner_id ?? pick.roster_id);
+    const toRoster = Number(pick.owner_id);
+    const fromManagerId = rosterToManager.get(fromRoster);
+    const toManagerId = rosterToManager.get(toRoster);
+    if (!fromManagerId || !toManagerId || fromManagerId === toManagerId) {
+      continue;
+    }
+    const seasonLabel = String(pick.season ?? "");
+    const round = Number(pick.round ?? 0);
+    const original = Number(pick.roster_id ?? fromRoster);
+    items.push({
+      fromManagerId,
+      toManagerId,
+      sleeperPlayerId: `pick:${seasonLabel}:R${round}:${original}`,
+      name: `Draftpick ${seasonLabel} Runde ${round}`.trim(),
+      position: "PICK",
+      nflTeam: null,
+    });
+  }
+
+  const note = tradeNote(tx);
+  if (items.length === 0 && !note) return false;
+
+  const executedAt = tx.created
+    ? new Date(tx.created).toISOString().slice(0, 10)
+    : null;
+
+  const { data: tradeRow, error: tradeError } = await admin
+    .from("trades")
+    .upsert(
+      {
+        season_id: seasonId,
+        week: tx.leg ?? week,
+        executed_at: executedAt,
+        note,
+        sleeper_transaction_id: tx.transaction_id,
+      },
+      { onConflict: "sleeper_transaction_id" },
+    )
+    .select("id")
+    .single();
+
+  if (tradeError || !tradeRow) {
+    throw new Error(tradeError?.message ?? "Failed to upsert trade");
+  }
+  const tradeId = tradeRow.id as string;
+
+  const { error: deleteError } = await admin
+    .from("trade_items")
+    .delete()
+    .eq("trade_id", tradeId);
+  if (deleteError) {
+    throw new Error(deleteError.message);
+  }
+
+  if (items.length === 0) return true;
+
+  const playerIds = await upsertSleeperPlayers(admin, items);
+  const itemRows = items
+    .map((item) => {
+      const playerId = playerIds.get(item.sleeperPlayerId);
+      if (!playerId) return null;
+      return {
+        trade_id: tradeId,
+        from_manager_id: item.fromManagerId,
+        to_manager_id: item.toManagerId,
+        player_id: playerId,
+      };
+    })
+    .filter((row): row is NonNullable<typeof row> => row != null);
+
+  if (itemRows.length > 0) {
+    const { error: itemError } = await admin.from("trade_items").insert(
+      itemRows,
+    );
+    if (itemError) {
+      throw new Error(itemError.message);
+    }
+  }
+
+  return true;
+}
+
+function senderRosterForAdd(
+  playerId: string,
+  toRosterId: number,
+  drops: Record<string, number>,
+  rosterIds: number[],
+): number | null {
+  const droppedBy = drops[playerId];
+  if (typeof droppedBy === "number" && droppedBy !== toRosterId) {
+    return droppedBy;
+  }
+  const others = rosterIds.filter((id) => id !== toRosterId);
+  return others.length === 1 ? others[0] : null;
+}
+
+function tradeNote(tx: SleeperTransaction): string | null {
+  const parts: string[] = [];
+  for (const move of tx.waiver_budget ?? []) {
+    if (move.amount == null) continue;
+    parts.push(
+      `FAAB ${move.amount}: Roster ${move.sender} → Roster ${move.receiver}`,
+    );
+  }
+  return parts.length > 0 ? parts.join("; ") : null;
+}
+
+async function upsertSleeperPlayers(
+  admin: SupabaseClient,
+  items: Array<{
+    sleeperPlayerId: string;
+    name: string;
+    position: string | null;
+    nflTeam: string | null;
+  }>,
+): Promise<Map<string, string>> {
+  const unique = new Map<string, (typeof items)[number]>();
+  for (const item of items) {
+    if (!unique.has(item.sleeperPlayerId)) {
+      unique.set(item.sleeperPlayerId, item);
+    }
+  }
+
+  const result = new Map<string, string>();
+  const rows = [...unique.values()].map((item) => ({
+    sleeper_id: item.sleeperPlayerId,
+    name: item.name.slice(0, 120),
+    position: item.position,
+    nfl_team: item.nflTeam,
+  }));
+
+  if (rows.length === 0) return result;
+
+  const { data, error } = await admin
+    .from("nfl_players")
+    .upsert(rows, { onConflict: "sleeper_id" })
+    .select("id, sleeper_id");
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  for (const row of data ?? []) {
+    const sleeperId = row.sleeper_id as string | null;
+    if (sleeperId) result.set(sleeperId, row.id as string);
+  }
+  return result;
 }
 
 async function resolveManagers(
@@ -379,29 +796,34 @@ async function resolveManagers(
     const displayName = (user?.display_name?.trim() ||
       user?.username?.trim() ||
       `Sleeper ${ownerId.slice(-6)}`).slice(0, 80);
+    const avatar = sleeperAvatarUrl(user?.avatar);
 
     let managerId = mapBySleeper.get(ownerId);
 
     if (!managerId) {
       const { data: byName } = await admin
         .from("managers")
-        .select("id")
+        .select("id, avatar_url")
         .eq("display_name", displayName)
         .maybeSingle();
 
       if (byName?.id) {
         managerId = byName.id as string;
+        await maybeSetAvatar(admin, managerId, byName.avatar_url, avatar);
       } else {
         const { data: inserted, error: insertError } = await admin
           .from("managers")
-          .insert({ display_name: displayName, is_active: true })
+          .insert({
+            display_name: displayName,
+            is_active: true,
+            avatar_url: avatar,
+          })
           .select("id")
           .single();
         if (insertError || !inserted) {
-          // Race on unique display_name — re-select.
           const { data: retry } = await admin
             .from("managers")
-            .select("id")
+            .select("id, avatar_url")
             .eq("display_name", displayName)
             .single();
           if (!retry) {
@@ -411,6 +833,7 @@ async function resolveManagers(
             );
           }
           managerId = retry.id as string;
+          await maybeSetAvatar(admin, managerId, retry.avatar_url, avatar);
         } else {
           managerId = inserted.id as string;
         }
@@ -428,12 +851,59 @@ async function resolveManagers(
         throw new Error(mapError.message);
       }
       mapBySleeper.set(ownerId, managerId);
+    } else if (avatar) {
+      const { data: existing } = await admin
+        .from("managers")
+        .select("avatar_url")
+        .eq("id", managerId)
+        .maybeSingle();
+      await maybeSetAvatar(admin, managerId, existing?.avatar_url, avatar);
     }
 
     result.set(roster.roster_id, managerId);
   }
 
   return result;
+}
+
+async function maybeSetAvatar(
+  admin: SupabaseClient,
+  managerId: string,
+  current: unknown,
+  next: string | null,
+): Promise<void> {
+  if (!next) return;
+  const currentUrl = typeof current === "string" ? current.trim() : "";
+  if (currentUrl.length > 0) return;
+  const { error } = await admin
+    .from("managers")
+    .update({ avatar_url: next })
+    .eq("id", managerId);
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+function sleeperAvatarUrl(avatar?: string | null): string | null {
+  const id = avatar?.trim();
+  if (!id || !SLEEPER_ID_RE.test(id)) return null;
+  return `${SLEEPER_AVATAR_BASE}/${id}`;
+}
+
+function asSleeperId(value: unknown): string | null {
+  if (value == null) return null;
+  const id = String(value).trim();
+  if (!id || id === "0") return null;
+  if (!SLEEPER_ID_RE.test(id)) return null;
+  return id;
+}
+
+function requireSleeperId(value: unknown, label: string): string {
+  const id = asSleeperId(value);
+  if (!id) {
+    throw new Error(`Invalid Sleeper ${label}`);
+  }
+  return id;
 }
 
 function buildStandings(rosters: SleeperRoster[]): Map<number, number> {
@@ -459,6 +929,7 @@ function finalRankForRoster(
   rosterId: number,
   winners: SleeperBracketMatch[],
   losers: SleeperBracketMatch[],
+  numTeams: number,
 ): number | null {
   for (const match of winners) {
     if (match.p == null) continue;
@@ -468,13 +939,10 @@ function finalRankForRoster(
       return match.p + 1;
     }
   }
-  for (const match of losers) {
-    if (match.p == null) continue;
-    if (match.w === rosterId) {
-      // Toilet bowl "winner" is last place among consolation.
-      // Leave null unless p marks a known placement.
-      return null;
-    }
+  const toilet = losers.find((m) => m.p === 1);
+  if (toilet) {
+    if (toilet.w === rosterId) return numTeams;
+    if (toilet.l === rosterId) return Math.max(1, numTeams - 1);
   }
   return null;
 }
@@ -530,33 +998,195 @@ function sleeperPoints(
   return (whole ?? 0) + (decimal ?? 0) / 100;
 }
 
-async function resolveLastWeek(
+function weekIsScored(
+  week: number,
+  lastScored: number,
+  isComplete: boolean,
+): boolean {
+  if (isComplete) return true;
+  if (lastScored > 0) return week <= lastScored;
+  return false;
+}
+
+function resolveLastWeek(
   league: SleeperLeague,
   playoffWeekStart: number,
-): Promise<number> {
+  nflState: NflState | null,
+): number {
   const lastScored = Number(league.settings?.last_scored_leg ?? 0);
   if (league.status === "complete") {
     return Math.max(playoffWeekStart + 2, lastScored, 17);
   }
-  if (lastScored > 0) return lastScored;
-
-  try {
-    const state = await sleeperFetch<{ week?: number }>("/state/nfl");
-    if (state.week && state.week > 0) return state.week;
-  } catch {
-    // fall through
+  if (lastScored > 0) {
+    const liveWeek = nflState?.week && nflState.week > 0 ? nflState.week : 0;
+    return Math.max(lastScored, liveWeek);
   }
+  if (nflState?.week && nflState.week > 0) return nflState.week;
   return Math.max(playoffWeekStart - 1, 1);
 }
 
-async function sleeperFetch<T>(path: string): Promise<T> {
-  const res = await fetch(`${SLEEPER_BASE}${path}`, {
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) {
-    throw new Error(`Sleeper API ${path} failed: ${res.status}`);
+async function fetchNflState(): Promise<NflState | null> {
+  try {
+    return await sleeperFetch<NflState>("/state/nfl");
+  } catch {
+    return null;
   }
-  return await res.json() as T;
+}
+
+async function seedSeasonWeeks(
+  admin: SupabaseClient,
+  seasonId: string,
+  year: number,
+  lastWeek: number,
+  nflState: NflState | null,
+  pickem: PickemSettings,
+): Promise<void> {
+  if (!nflState?.season || Number.parseInt(nflState.season, 10) !== year) {
+    return;
+  }
+  if (!nflState.season_start_date) return;
+
+  const { data: existing } = await admin
+    .from("season_weeks")
+    .select("week")
+    .eq("season_id", seasonId);
+  const have = new Set((existing ?? []).map((row) => row.week as number));
+
+  const rows = [];
+  for (let week = 1; week <= lastWeek; week++) {
+    if (have.has(week)) continue;
+    rows.push({
+      season_id: seasonId,
+      week,
+      pick_deadline_at: weekTimestamp(
+        nflState.season_start_date,
+        week,
+        pickem.pickDeadlineDow,
+        pickem.pickDeadlineTime,
+      ),
+      closes_at: weekTimestamp(
+        nflState.season_start_date,
+        week,
+        pickem.closeDow,
+        pickem.closeTime,
+      ),
+    });
+  }
+
+  if (rows.length === 0) return;
+  const { error } = await admin.from("season_weeks").insert(rows);
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+function pickemSettingsFromLeague(league: {
+  pickem_pick_deadline_dow?: unknown;
+  pickem_pick_deadline_time?: unknown;
+  pickem_close_dow?: unknown;
+  pickem_close_time?: unknown;
+}): PickemSettings {
+  return {
+    pickDeadlineDow: Number(league.pickem_pick_deadline_dow ?? 4),
+    pickDeadlineTime: String(league.pickem_pick_deadline_time ?? "23:59:00"),
+    closeDow: Number(league.pickem_close_dow ?? 2),
+    closeTime: String(league.pickem_close_time ?? "09:00:00"),
+  };
+}
+
+/** ISO-Wochentag 1=Mo … 7=So, ausgehend von season_start_date (Woche 1). */
+function weekTimestamp(
+  seasonStartDate: string,
+  week: number,
+  isoDow: number,
+  time: string,
+): string {
+  const start = new Date(`${seasonStartDate}T12:00:00Z`);
+  if (Number.isNaN(start.getTime())) {
+    throw new Error(`Invalid season_start_date: ${seasonStartDate}`);
+  }
+  const weekDate = new Date(start.getTime() + (week - 1) * 7 * 86_400_000);
+  const utcDow = weekDate.getUTCDay() === 0 ? 7 : weekDate.getUTCDay();
+  weekDate.setUTCDate(weekDate.getUTCDate() + (isoDow - utcDow));
+  const [hours, minutes] = time.split(":");
+  weekDate.setUTCHours(
+    Number.parseInt(hours ?? "0", 10) || 0,
+    Number.parseInt(minutes ?? "0", 10) || 0,
+    0,
+    0,
+  );
+  return weekDate.toISOString();
+}
+
+function createPlayerCatalog(): PlayerCatalog {
+  let cache: Record<string, SleeperPlayer> | null = null;
+  let loading: Promise<Record<string, SleeperPlayer>> | null = null;
+
+  return {
+    async lookup(playerId: string) {
+      if (!cache) {
+        loading ??= sleeperFetch<Record<string, SleeperPlayer>>("/players/nfl")
+          .catch(() => ({}));
+        cache = await loading;
+      }
+      const player = cache[playerId];
+      if (!player) {
+        return { name: playerId, position: null, team: null };
+      }
+      const name = [player.first_name, player.last_name]
+        .filter((part) => !!part && part.trim().length > 0)
+        .join(" ")
+        .trim();
+      return {
+        name: name || playerId,
+        position: player.position ?? player.fantasy_positions?.[0] ?? null,
+        team: player.team ?? null,
+      };
+    },
+  };
+}
+
+async function mapPool<T, R>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workerCount = Math.max(1, Math.min(concurrency, items.length));
+
+  async function worker() {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await fn(items[index]);
+    }
+  }
+
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  return results;
+}
+
+async function sleeperFetch<T>(path: string): Promise<T> {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await fetch(`${SLEEPER_BASE}${path}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (res.status === 429) {
+      lastError = new Error(`Sleeper API ${path} failed: 429`);
+      await sleep(500 * (attempt + 1));
+      continue;
+    }
+    if (!res.ok) {
+      throw new Error(`Sleeper API ${path} failed: ${res.status}`);
+    }
+    return await res.json() as T;
+  }
+  throw lastError ?? new Error(`Sleeper API ${path} failed`);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function jsonResponse(body: Record<string, unknown>, status: number) {
@@ -566,13 +1196,13 @@ function jsonResponse(body: Record<string, unknown>, status: number) {
   });
 }
 
-// ---------- Sleeper types ----------
+// ---------- Sleeper types (documented fields only) ----------
 
 interface SleeperLeague {
   season: string;
   status?: string;
   total_rosters?: number;
-  previous_league_id?: string | null;
+  previous_league_id?: string | number | null;
   settings?: {
     playoff_week_start?: number;
     last_scored_leg?: number;
@@ -583,6 +1213,7 @@ interface SleeperUser {
   user_id: string;
   username?: string;
   display_name?: string;
+  avatar?: string | null;
 }
 
 interface SleeperRoster {
@@ -614,4 +1245,62 @@ interface SleeperBracketMatch {
   w?: number | null;
   l?: number | null;
   p?: number | null;
+}
+
+interface SleeperTransaction {
+  type?: string;
+  transaction_id?: string;
+  status?: string;
+  roster_ids?: number[];
+  adds?: Record<string, number> | null;
+  drops?: Record<string, number> | null;
+  draft_picks?: SleeperDraftPick[];
+  waiver_budget?: SleeperWaiverBudget[];
+  creator?: string;
+  created?: number;
+  leg?: number;
+}
+
+interface SleeperDraftPick {
+  season?: string;
+  round?: number;
+  roster_id?: number;
+  previous_owner_id?: number;
+  owner_id?: number;
+}
+
+interface SleeperWaiverBudget {
+  sender?: number;
+  receiver?: number;
+  amount?: number;
+}
+
+interface SleeperPlayer {
+  player_id?: string;
+  first_name?: string;
+  last_name?: string;
+  position?: string;
+  team?: string;
+  fantasy_positions?: string[];
+}
+
+interface NflState {
+  week?: number;
+  season_type?: string;
+  season_start_date?: string;
+  season?: string;
+  display_week?: number;
+  leg?: number;
+}
+
+interface WeekPayload {
+  week: number;
+  matchups: SleeperMatchup[];
+  transactions: SleeperTransaction[];
+}
+
+interface PlayerCatalog {
+  lookup(
+    playerId: string,
+  ): Promise<{ name: string; position: string | null; team: string | null }>;
 }
