@@ -20,6 +20,8 @@ import 'package:sunday_madness_official/features/manager/presentation/pages/mana
 import 'package:sunday_madness_official/features/matchups/presentation/pages/matchup_detail_page.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/pages/matchups_page.dart';
 import 'package:sunday_madness_official/features/pickem/presentation/pages/pickem_page.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/pages/league_seasons_page.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/pages/season_detail_page.dart';
 import 'package:sunday_madness_official/features/stats/presentation/pages/league_stats_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trade_tribunal_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
@@ -38,6 +40,8 @@ abstract final class AppRoutes {
   static const leagueFeedPattern = '/league/:id/feed';
   static const leagueDashboardPattern = '/league/:id/dashboard';
   static const leagueMembersPattern = '/league/:id/members';
+  static const leagueSeasonsPattern = '/league/:id/seasons';
+  static const leagueSeasonDetailPattern = '/league/:id/seasons/:seasonId';
   static const leagueStatsPattern = '/league/:id/stats';
   static const leagueHeadToHeadPattern = '/league/:id/h2h';
   static const leagueMatchupsPattern = '/league/:id/matchups';
@@ -58,6 +62,9 @@ abstract final class AppRoutes {
   static String leagueFeed(String leagueId) => '/league/$leagueId/feed';
   static String leagueDashboard(String leagueId) => '/league/$leagueId/dashboard';
   static String leagueMembers(String leagueId) => '/league/$leagueId/members';
+  static String leagueSeasons(String leagueId) => '/league/$leagueId/seasons';
+  static String leagueSeason(String leagueId, String seasonId) =>
+      '/league/$leagueId/seasons/$seasonId';
   static String leagueStats(String leagueId) => '/league/$leagueId/stats';
   static String leagueHeadToHead(String leagueId) => '/league/$leagueId/h2h';
   static String leagueMatchups(String leagueId) => '/league/$leagueId/matchups';
@@ -154,6 +161,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.leagueMembersPattern,
         name: LeagueMembersPage.routeName,
         builder: (context, state) => LeagueMembersPage(
+          leagueId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueSeasonDetailPattern,
+        name: SeasonDetailPage.routeName,
+        builder: (context, state) => SeasonDetailPage(
+          leagueId: state.pathParameters['id']!,
+          seasonId: state.pathParameters['seasonId']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.leagueSeasonsPattern,
+        name: LeagueSeasonsPage.routeName,
+        builder: (context, state) => LeagueSeasonsPage(
           leagueId: state.pathParameters['id']!,
         ),
       ),

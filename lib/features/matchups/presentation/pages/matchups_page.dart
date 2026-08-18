@@ -19,6 +19,7 @@ import 'package:sunday_madness_official/features/matchups/presentation/widgets/c
 import 'package:sunday_madness_official/features/matchups/presentation/widgets/matchup_card.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/widgets/matchup_empty_state.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/widgets/matchup_error_view.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/utils/season_messages.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Matchups je Spieltag mit manueller Anlage und optionalem Sleeper-Sync.
@@ -103,13 +104,20 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
                 return ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                  children: const [
+                  children: [
                     MatchupEmptyState(
                       icon: Icons.calendar_month_outlined,
                       title: 'Keine Saisons',
                       body:
-                          'Importiere oder erstelle zuerst eine Saison, '
-                          'bevor du Spieltage anlegen kannst.',
+                          'Lege zuerst eine Saison an, bevor du Spieltage '
+                          'erstellen kannst.',
+                      actionLabel:
+                          canManage ? SeasonMessages.createSeasonCta : null,
+                      onAction: canManage
+                          ? () => context.push(
+                                AppRoutes.leagueSeasons(leagueId),
+                              )
+                          : null,
                     ),
                   ],
                 );
@@ -200,6 +208,10 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
         ref.read(matchupSeasonsProvider(widget.leagueId)).valueOrNull ??
             const [];
     if (seasons.isEmpty) {
+      if (_canManage(ref, widget.leagueId)) {
+        context.push(AppRoutes.leagueSeasons(widget.leagueId));
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Keine Saison zum Anlegen vorhanden.')),
       );
@@ -215,6 +227,20 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
     );
     final weeks =
         ref.read(matchupWeeksProvider(season.id)).valueOrNull ?? const <int>[];
+    final managers =
+        ref.read(matchupSeasonManagersProvider(season.id)).valueOrNull;
+    if (managers != null && managers.length < 2) {
+      if (_canManage(ref, widget.leagueId)) {
+        context.push(AppRoutes.leagueSeason(widget.leagueId, season.id));
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Mindestens zwei Teilnehmer werden benötigt.'),
+        ),
+      );
+      return;
+    }
     final week = ref
             .read(effectiveMatchupWeekProvider(widget.leagueId))
             .valueOrNull ??
@@ -418,6 +444,12 @@ class _MatchupsBody extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 16),
+            _ParticipantsHint(
+              leagueId: leagueId,
+              seasonId: selected.id,
+              canManage: canManage,
+            ),
+            const SizedBox(height: 8),
             if (weeks.isEmpty)
               const MatchupEmptyState(
                 icon: Icons.sports_football_outlined,
@@ -531,3 +563,36 @@ class _MatchupsBody extends ConsumerWidget {
     );
   }
 }
+
+class _ParticipantsHint extends ConsumerWidget {
+  const _ParticipantsHint({
+    required this.leagueId,
+    required this.seasonId,
+    required this.canManage,
+  });
+
+  final String leagueId;
+  final String seasonId;
+  final bool canManage;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final managersAsync = ref.watch(matchupSeasonManagersProvider(seasonId));
+    final managers = managersAsync.valueOrNull;
+    if (managers == null || managers.length >= 2) {
+      return const SizedBox.shrink();
+    }
+    return MatchupEmptyState(
+      icon: Icons.group_outlined,
+      title: 'Zu wenige Teilnehmer',
+      body:
+          'Für Spieltage braucht die Saison mindestens zwei Manager. '
+          'Lege sie in den Saison-Stammdaten an.',
+      actionLabel: canManage ? SeasonMessages.addParticipantsCta : null,
+      onAction: canManage
+          ? () => context.push(AppRoutes.leagueSeason(leagueId, seasonId))
+          : null,
+    );
+  }
+}
+

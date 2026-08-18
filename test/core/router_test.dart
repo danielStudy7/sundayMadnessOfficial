@@ -15,6 +15,8 @@ import 'package:sunday_madness_official/features/matchups/presentation/providers
 import 'package:sunday_madness_official/features/matchups/presentation/utils/matchup_messages.dart';
 import 'package:sunday_madness_official/features/pickem/presentation/providers/pickem_providers.dart';
 import 'package:sunday_madness_official/features/pickem/presentation/utils/pickem_messages.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/providers/seasons_providers.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/utils/season_messages.dart';
 import 'package:sunday_madness_official/features/trades/presentation/providers/trades_providers.dart';
 import 'package:sunday_madness_official/features/trades/presentation/utils/trade_messages.dart';
 import 'package:sunday_madness_official/features/what_if/presentation/providers/what_if_providers.dart';
@@ -27,6 +29,7 @@ import '../helpers/fake_head_to_head_repository.dart';
 import '../helpers/fake_leagues_repository.dart';
 import '../helpers/fake_matchups_repository.dart';
 import '../helpers/fake_pickem_repository.dart';
+import '../helpers/fake_seasons_repository.dart';
 import '../helpers/fake_trade_tribunal_repository.dart';
 import '../helpers/fake_what_if_repository.dart';
 
@@ -53,6 +56,7 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
         FakeTradeTribunalRepository(),
       ),
       matchupsRepositoryProvider.overrideWithValue(FakeMatchupsRepository()),
+      seasonsRepositoryProvider.overrideWithValue(FakeSeasonsRepository()),
       pickemRepositoryProvider.overrideWithValue(FakePickemRepository()),
       whatIfRepositoryProvider.overrideWithValue(FakeWhatIfRepository()),
       headToHeadRepositoryProvider.overrideWithValue(
@@ -98,6 +102,15 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Liga-Dashboard'), findsOneWidget);
     expect(find.text('All-Time'), findsOneWidget);
     expect(find.text('Alice'), findsWidgets);
+
+    await harness.go(tester, AppRoutes.leagueSeasons('42'));
+    expect(find.widgetWithText(AppBar, SeasonMessages.title), findsOneWidget);
+
+    await harness.go(tester, AppRoutes.leagueSeason('42', 'season-1'));
+    expect(
+      find.widgetWithText(AppBar, SeasonMessages.detailTitle),
+      findsOneWidget,
+    );
 
     await harness.go(tester, AppRoutes.leagueStats('42'));
     expect(find.widgetWithText(AppBar, 'Statistiken'), findsOneWidget);

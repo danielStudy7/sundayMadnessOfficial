@@ -23,6 +23,8 @@ import 'package:sunday_madness_official/features/leagues/domain/entities/league_
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/providers/matchups_providers.dart';
 import 'package:sunday_madness_official/features/pickem/presentation/providers/pickem_providers.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/providers/seasons_providers.dart';
+import 'package:sunday_madness_official/features/seasons/presentation/utils/season_messages.dart';
 import 'package:sunday_madness_official/features/stats/presentation/providers/stats_providers.dart';
 import 'package:sunday_madness_official/features/trades/presentation/providers/trades_providers.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
@@ -156,6 +158,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
   Future<void> _refreshDashboard() async {
     ref.read(selectedSeasonIdProvider(widget.leagueId).notifier).state = null;
     ref.invalidate(dashboardProvider(widget.leagueId));
+    ref.invalidate(leagueSeasonsProvider(widget.leagueId));
     ref.invalidate(matchupSeasonsProvider(widget.leagueId));
     ref.invalidate(tradeSeasonsProvider(widget.leagueId));
     ref.invalidate(pickemSeasonsProvider(widget.leagueId));
@@ -215,6 +218,8 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
                   _syncSleeper();
                 case _DashboardMenuAction.importExcel:
                   _importExcel();
+                case _DashboardMenuAction.seasons:
+                  context.push(AppRoutes.leagueSeasons(widget.leagueId));
                 case _DashboardMenuAction.members:
                   context.push(AppRoutes.leagueMembers(widget.leagueId));
                 case _DashboardMenuAction.stats:
@@ -230,6 +235,15 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.sync_outlined),
                     title: Text('Sleeper-Sync'),
+                  ),
+                ),
+              if (canImport)
+                const PopupMenuItem(
+                  value: _DashboardMenuAction.seasons,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.calendar_month_outlined),
+                    title: Text(SeasonMessages.manageSeasons),
                   ),
                 ),
               if (canImport)
@@ -288,6 +302,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
             ),
             data: (dashboard) => dashboard.isEmpty
                 ? _EmptyDashboardView(
+                    leagueId: widget.leagueId,
                     canImport: canImport,
                     canSleeperSync: canSleeperSync,
                   )
@@ -346,6 +361,7 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
 enum _DashboardMenuAction {
   sleeperSync,
   importExcel,
+  seasons,
   members,
   stats,
 }
@@ -621,10 +637,12 @@ class _EmptyStandingsCard extends StatelessWidget {
 
 class _EmptyDashboardView extends StatelessWidget {
   const _EmptyDashboardView({
+    required this.leagueId,
     required this.canImport,
     required this.canSleeperSync,
   });
 
+  final String leagueId;
   final bool canImport;
   final bool canSleeperSync;
 
@@ -633,12 +651,12 @@ class _EmptyDashboardView extends StatelessWidget {
     final theme = Theme.of(context);
 
     final body = canSleeperSync
-        ? 'Über das Sync-Symbol oben rechts kannst du die Sleeper-Liga '
-            'importieren (optional zusätzlich Excel).'
+        ? 'Lege eine Saison manuell an oder synchronisiere die Sleeper-Liga '
+            'über das Menü oben rechts.'
         : canImport
-            ? 'Über das Upload-Symbol oben rechts kannst du historische '
-                'Saisons per Excel (.xlsx) importieren.'
-            : 'Sobald Owner oder Admins Saisons importiert haben, '
+            ? 'Lege eine Saison manuell an — auch für vergangene Jahre — '
+                'oder importiere historische Daten per Excel.'
+            : 'Sobald Owner oder Admins Saisons angelegt haben, '
                 'erscheinen Tabelle und Highlights hier.';
 
     return ListView(
@@ -666,6 +684,16 @@ class _EmptyDashboardView extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        if (canImport) ...[
+          const SizedBox(height: 24),
+          Center(
+            child: FilledButton.icon(
+              onPressed: () => context.push(AppRoutes.leagueSeasons(leagueId)),
+              icon: const Icon(Icons.add),
+              label: const Text(SeasonMessages.createSeasonCta),
+            ),
+          ),
+        ],
       ],
     );
   }
