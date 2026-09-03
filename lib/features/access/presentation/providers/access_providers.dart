@@ -50,16 +50,31 @@ class AccessGateNotifier extends Notifier<AccessGateState> {
 
   /// Prüft [input] und öffnet die Wand bei Erfolg. Gibt `false` zurück, wenn
   /// der Code nicht passt.
-  Future<bool> unlock(String input) async {
+  ///
+  /// [onProgress] meldet den Fortschritt der Ableitung von 0 bis 1 — sie
+  /// dauert bewusst lange, das gehört zum Schutz des Abdrucks.
+  Future<bool> unlock(
+    String input, {
+    void Function(double progress)? onProgress,
+  }) async {
     final digest = ref.read(accessCodeDigestProvider);
-    if (!AccessCodeVerifier.matches(input, digest)) {
+    final normalized = AccessCodeVerifier.normalize(input);
+    if (normalized.isEmpty) {
       return false;
     }
 
-    final derived = AccessCodeVerifier.derive(
-      AccessCodeVerifier.normalize(input),
+    // Genau eine Ableitung: ihr Ergebnis dient zugleich als Vergleichswert
+    // und als das, was gespeichert wird.
+    final derived = await AccessCodeVerifier.deriveAsync(
+      normalized,
       digest,
+      onProgress: onProgress,
     );
+
+    if (!AccessCodeVerifier.matchesDigest(derived, digest)) {
+      return false;
+    }
+
     await ref
         .read(accessGateStoreProvider)
         .writeUnlockedDigest(base64Encode(derived));

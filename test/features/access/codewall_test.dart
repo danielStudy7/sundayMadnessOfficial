@@ -109,6 +109,41 @@ void main() {
       expect(AccessCodeVerifier.matches('   ', _testDigest), isFalse);
     });
 
+    test('die zerlegte Ableitung liefert dasselbe wie die durchgehende',
+        () async {
+      final chunked = await AccessCodeVerifier.deriveAsync(
+        AccessCodeVerifier.normalize(_testCode),
+        _testDigest,
+      );
+      final direct = AccessCodeVerifier.derive(
+        AccessCodeVerifier.normalize(_testCode),
+        _testDigest,
+      );
+
+      expect(chunked, direct);
+      expect(AccessCodeVerifier.matchesDigest(chunked, _testDigest), isTrue);
+    });
+
+    test('der Fortschritt endet bei 1 und läuft nicht zurück', () async {
+      final reported = <double>[];
+      await AccessCodeVerifier.deriveAsync(
+        AccessCodeVerifier.normalize(_testCode),
+        // Genug Runden, dass mindestens eine Zeitscheibe gemeldet wird.
+        AccessCodeDigest(
+          salt: _testDigest.salt,
+          hash: _testDigest.hash,
+          iterations: 200000,
+        ),
+        onProgress: reported.add,
+      );
+
+      expect(reported.last, 1);
+      expect(reported, everyElement(inInclusiveRange(0, 1)));
+      for (var i = 1; i < reported.length; i++) {
+        expect(reported[i], greaterThanOrEqualTo(reported[i - 1]));
+      }
+    });
+
     test('der hinterlegte Abdruck ist kein Klartext-Code', () {
       // Sicherung gegen ein versehentliches Zurückfallen auf den Klartext.
       final decoded = base64Decode(AccessCode.digest.hash);

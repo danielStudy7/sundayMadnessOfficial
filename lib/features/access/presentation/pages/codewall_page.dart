@@ -19,6 +19,7 @@ class _CodewallPageState extends ConsumerState<CodewallPage> {
   final _controller = TextEditingController();
 
   bool _isChecking = false;
+  double _progress = 0;
   int _failedAttempts = 0;
   String? _error;
 
@@ -38,14 +39,17 @@ class _CodewallPageState extends ConsumerState<CodewallPage> {
       _error = null;
     });
 
-    // Die Prüfung leitet den Schlüssel über 210.000 PBKDF2-Runden ab und
-    // blockiert dabei den UI-Thread. Ein Frame Pause, damit der Spinner
-    // vorher sichtbar wird.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-
-    final unlocked = await ref
-        .read(accessGateProvider.notifier)
-        .unlock(_controller.text);
+    // Die Prüfung leitet den Schlüssel über 210.000 PBKDF2-Runden ab. Das
+    // dauert und läuft im Web auf dem Thread der Oberfläche — der Fortschritt
+    // zeigt, dass etwas passiert, statt die App hängend wirken zu lassen.
+    final unlocked = await ref.read(accessGateProvider.notifier).unlock(
+      _controller.text,
+      onProgress: (progress) {
+        if (mounted) {
+          setState(() => _progress = progress);
+        }
+      },
+    );
 
     if (!mounted) {
       return;
@@ -137,12 +141,28 @@ class _CodewallPageState extends ConsumerState<CodewallPage> {
                     FilledButton(
                       onPressed: _isChecking ? null : _submit,
                       child: _isChecking
-                          ? const SizedBox.square(
+                          ? SizedBox.square(
                               dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              // Bestimmter Fortschritt: die Prüfung braucht
+                              // ein paar Sekunden, ein endlos kreisender
+                              // Ring würde wie ein Hänger aussehen.
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                value: _progress,
+                              ),
                             )
                           : const Text('Zugang freischalten'),
                     ),
+                    if (_isChecking) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'Code wird geprüft … ${(_progress * 100).round()} %',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     TextButton(
                       onPressed: () => context.push(AppRoutes.privacy),
