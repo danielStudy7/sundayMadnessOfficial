@@ -34,8 +34,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<AppUser> signInWithEmailAndPassword({
     required String email,
     required String password,
-  }) async =>
-      _emitSignedIn(email: email, username: 'tester');
+  }) async => _emitSignedIn(email: email, username: 'tester');
 
   @override
   Future<AppUser> registerWithEmailAndPassword({
@@ -62,6 +61,14 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPasswordResetEmail({required String email}) async {}
+
+  @override
+  Future<AppUser> updatePassword({required String newPassword}) async {
+    if (_user == null) {
+      throw const AuthInvalidCredentialsFailure();
+    }
+    return _user!;
+  }
 
   @override
   Future<AppUser> signInWithGoogle() => _unsupported();

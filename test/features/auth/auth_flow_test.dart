@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sunday_madness_official/app/app.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/access/presentation/providers/access_providers.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 
+import '../../helpers/fake_access_gate_store.dart';
 import '../../helpers/fake_auth_repository.dart';
 
 const _signedInUser = AppUser(
@@ -30,7 +32,10 @@ Future<ProviderContainer> _pumpApp(
   addTearDown(tester.view.reset);
 
   final container = ProviderContainer(
-    overrides: [authRepositoryProvider.overrideWithValue(fakeAuth)],
+    overrides: [
+      accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
+      authRepositoryProvider.overrideWithValue(fakeAuth),
+    ],
   );
   addTearDown(container.dispose);
 

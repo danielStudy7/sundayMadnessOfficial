@@ -8,7 +8,7 @@ class FakeWhatIfRepository implements WhatIfRepository {
   FakeWhatIfRepository({
     List<WhatIfSeasonOption>? seasons,
     List<WhatIfManager>? managers,
-    bool hasFinalMatchups = true,
+    bool hasFinal = true,
     WhatIfSummary? summary,
     List<WhatIfScheduleRow>? schedule,
   })  : _seasons = seasons ??
@@ -21,7 +21,7 @@ class FakeWhatIfRepository implements WhatIfRepository {
               WhatIfManager(id: 'm2', displayName: 'Bob'),
               WhatIfManager(id: 'm3', displayName: 'Carol'),
             ],
-        _hasFinalMatchups = hasFinalMatchups,
+        _hasFinalMatchups = hasFinal,
         _summary = summary ??
             const WhatIfSummary(
               seasonId: 'season-1',

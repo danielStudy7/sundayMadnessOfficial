@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sunday_madness_official/app/app.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/access/presentation/providers/access_providers.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
@@ -11,6 +12,7 @@ import 'package:sunday_madness_official/features/leagues/domain/entities/league_
 import 'package:sunday_madness_official/features/leagues/domain/entities/member_role.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 
+import '../../helpers/fake_access_gate_store.dart';
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_leagues_repository.dart';
 
@@ -36,6 +38,7 @@ Future<ProviderContainer> _pumpLeagues(
 
   final container = ProviderContainer(
     overrides: [
+      accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
       authRepositoryProvider.overrideWithValue(fakeAuth),
       leaguesRepositoryProvider.overrideWithValue(fakeLeagues),
     ],

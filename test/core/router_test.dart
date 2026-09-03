@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sunday_madness_official/app/app.dart';
 import 'package:sunday_madness_official/core/router.dart';
+import 'package:sunday_madness_official/features/access/presentation/providers/access_providers.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
@@ -22,6 +23,7 @@ import 'package:sunday_madness_official/features/trades/presentation/utils/trade
 import 'package:sunday_madness_official/features/what_if/presentation/providers/what_if_providers.dart';
 import 'package:sunday_madness_official/features/what_if/presentation/utils/what_if_messages.dart';
 
+import '../helpers/fake_access_gate_store.dart';
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_dashboard_repository.dart';
 import '../helpers/fake_feed_repository.dart';
@@ -48,6 +50,7 @@ Future<GoRouterHarness> _pumpApp(WidgetTester tester) async {
 
   final container = ProviderContainer(
     overrides: [
+      accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
       authRepositoryProvider.overrideWithValue(fakeAuth),
       leaguesRepositoryProvider.overrideWithValue(FakeLeaguesRepository()),
       dashboardRepositoryProvider.overrideWithValue(FakeDashboardRepository()),
@@ -133,10 +136,7 @@ void main() {
     await harness.go(tester, AppRoutes.leagueTrades('42'));
     expect(find.widgetWithText(AppBar, 'Trades'), findsOneWidget);
 
-    await harness.go(
-      tester,
-      AppRoutes.leagueTradeTribunal('42', 'trade-1'),
-    );
+    await harness.go(tester, AppRoutes.leagueTradeTribunal('42', 'trade-1'));
     expect(
       find.widgetWithText(AppBar, TradeMessages.tribunalTitle),
       findsOneWidget,
@@ -160,7 +160,10 @@ void main() {
     addTearDown(fakeAuth.dispose);
 
     final container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWithValue(fakeAuth)],
+      overrides: [
+        accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
+        authRepositoryProvider.overrideWithValue(fakeAuth),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -176,5 +179,87 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(FilledButton, 'Anmelden'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Einladungslink überlebt den Login-Umweg und landet danach beim Beitritt',
+    (tester) async {
+      final fakeAuth = FakeAuthRepository();
+      addTearDown(fakeAuth.dispose);
+
+      final container = ProviderContainer(
+        overrides: [
+          accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
+          authRepositoryProvider.overrideWithValue(fakeAuth),
+          leaguesRepositoryProvider.overrideWithValue(FakeLeaguesRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const SundayMadnessApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final router = container.read(goRouterProvider);
+      final invitation = AppRoutes.joinLeagueWithToken('abc123');
+      router.go(invitation);
+      await tester.pumpAndSettle();
+
+      // Ohne Session landet der Aufruf beim Login, der Einladungslink hängt
+      // aber als Redirect-Ziel in der Adresse.
+      expect(find.widgetWithText(FilledButton, 'Anmelden'), findsOneWidget);
+      expect(
+        router.state.uri.queryParameters[AppRoutes.redirectParam],
+        invitation,
+      );
+
+      fakeAuth.setUser(_signedInUser);
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoutes.joinLeague);
+      expect(
+        router.state.uri.queryParameters[AppRoutes.invitationTokenParam],
+        'abc123',
+      );
+    },
+  );
+
+  testWidgets('Reset-Passwort-Route ist ohne Session erreichbar', (
+    tester,
+  ) async {
+    final fakeAuth = FakeAuthRepository();
+    addTearDown(fakeAuth.dispose);
+
+    final container = ProviderContainer(
+      overrides: [
+        accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
+        authRepositoryProvider.overrideWithValue(fakeAuth),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SundayMadnessApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final router = container.read(goRouterProvider);
+    router.go(AppRoutes.resetPassword);
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, AppRoutes.resetPassword);
+    // Ohne gültigen Recovery-Link fehlt die Session — dann statt Formular der
+    // Weg zu einem neuen Link.
+    expect(
+      find.widgetWithText(FilledButton, 'Neuen Link anfordern'),
+      findsOneWidget,
+    );
   });
 }

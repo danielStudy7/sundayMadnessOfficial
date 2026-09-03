@@ -2,8 +2,8 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sunday_madness_official/core/constants/app_constants.dart';
-import 'package:sunday_madness_official/core/utils/open_external_url.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_messages.dart';
@@ -23,7 +23,10 @@ class AccountMenuButton extends ConsumerWidget {
     }
   }
 
-  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmDeleteAccount(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -68,9 +71,9 @@ class AccountMenuButton extends ConsumerWidget {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -79,12 +82,12 @@ class AccountMenuButton extends ConsumerWidget {
       tooltip: 'Konto',
       onSelected: (value) {
         switch (value) {
+          case 'export':
+            context.push(AppRoutes.dataExport);
           case 'privacy':
-            unawaited(openExternalUrl(context, AppConstants.privacyPolicyUrl));
-          case 'terms':
-            unawaited(
-              openExternalUrl(context, AppConstants.termsOfServiceUrl),
-            );
+            context.push(AppRoutes.privacy);
+          case 'licenses':
+            context.push(AppRoutes.licenses);
           case 'delete':
             unawaited(_confirmDeleteAccount(context, ref));
           case 'logout':
@@ -92,23 +95,13 @@ class AccountMenuButton extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: 'privacy',
-          child: Text('Datenschutz'),
-        ),
-        PopupMenuItem(
-          value: 'terms',
-          child: Text('Nutzungsbedingungen'),
-        ),
+        PopupMenuItem(value: 'export', child: Text('Meine Daten exportieren')),
         PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'delete',
-          child: Text('Konto löschen'),
-        ),
-        PopupMenuItem(
-          value: 'logout',
-          child: Text('Abmelden'),
-        ),
+        PopupMenuItem(value: 'privacy', child: Text('Datenschutz')),
+        PopupMenuItem(value: 'licenses', child: Text('Lizenzen')),
+        PopupMenuDivider(),
+        PopupMenuItem(value: 'delete', child: Text('Konto löschen')),
+        PopupMenuItem(value: 'logout', child: Text('Abmelden')),
       ],
     );
   }

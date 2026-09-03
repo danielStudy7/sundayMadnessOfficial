@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sunday_madness_official/core/app_routes.dart';
 import 'package:sunday_madness_official/core/env.dart';
 import 'package:sunday_madness_official/core/supabase_client.dart';
-import 'package:sunday_madness_official/features/auth/data/local/auth_session_store.dart';
 import 'package:sunday_madness_official/features/auth/data/mappers/auth_exception_mapper.dart';
 import 'package:sunday_madness_official/features/auth/data/mappers/supabase_user_mapper.dart';
 import 'package:sunday_madness_official/features/auth/data/supabase/supabase_profile_repository.dart';
@@ -20,28 +20,36 @@ class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository({
     SupabaseClient? client,
     GoogleSignIn? googleSignIn,
-    AuthSessionStore? sessionStore,
     ProfileRepository? profileRepository,
     Env? config,
-  })  : _clientOverride = client,
-        _sessionStore = sessionStore ?? AuthSessionStore(),
-        _profileRepository =
-            profileRepository ?? SupabaseProfileRepository(client: client),
-        _config = config ?? Env.instance,
-        _googleSignIn = googleSignIn ??
-            GoogleSignIn(
-              clientId: _nullIfEmpty(
-                (config ?? Env.instance).googleIosClientId,
-              ),
-              serverClientId: _nullIfEmpty(
-                (config ?? Env.instance).googleWebClientId,
-              ),
-              scopes: const ['email', 'profile'],
-            );
+  }) : _clientOverride = client,
+       _profileRepository =
+           profileRepository ?? SupabaseProfileRepository(client: client),
+       _config = config ?? Env.instance,
+       _googleSignIn =
+           googleSignIn ?? _defaultGoogleSignIn(config ?? Env.instance);
+
+  /// Google Sign-In unterscheidet sich zwischen Web und den nativen
+  /// Plattformen: im Browser läuft der Flow direkt gegen die Web-Client-ID,
+  /// und `serverClientId` wird dort nicht unterstützt. Native Builds brauchen
+  /// umgekehrt die plattformeigene Client-ID plus die Web-Client-ID als
+  /// `serverClientId`, damit Supabase das ID-Token verifizieren kann.
+  static GoogleSignIn _defaultGoogleSignIn(Env config) {
+    if (kIsWeb) {
+      return GoogleSignIn(
+        clientId: _nullIfEmpty(config.googleWebClientId),
+        scopes: const ['email', 'profile'],
+      );
+    }
+    return GoogleSignIn(
+      clientId: _nullIfEmpty(config.googleIosClientId),
+      serverClientId: _nullIfEmpty(config.googleWebClientId),
+      scopes: const ['email', 'profile'],
+    );
+  }
 
   final SupabaseClient? _clientOverride;
   final GoogleSignIn _googleSignIn;
-  final AuthSessionStore _sessionStore;
   final ProfileRepository _profileRepository;
   final Env _config;
 
@@ -89,7 +97,6 @@ class SupabaseAuthRepository implements AuthRepository {
       }
       final appUser = SupabaseUserMapper.fromSupabaseUser(user);
       _cachedUser = appUser;
-      await _sessionStore.rememberUserId(appUser.id);
       return appUser;
     });
   }
@@ -129,7 +136,41 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPasswordResetEmail({required String email}) {
-    return _guard(() => _auth.resetPasswordForEmail(email.trim()));
+    return _guard(
+      () => _auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: _passwordResetRedirect,
+      ),
+    );
+  }
+
+  /// Ziel des Links in der Reset-Mail.
+  ///
+  /// Im Browser wird die Adresse aus der laufenden Instanz gebaut, damit
+  /// derselbe Build unter jeder Domain funktioniert. Auf den nativen
+  /// Plattformen bleibt sie null; dort greift die im Supabase-Dashboard
+  /// hinterlegte Site-URL. Die erzeugte URL muss dort als Redirect-URL
+  /// freigegeben sein, sonst weist Supabase sie ab.
+  String? get _passwordResetRedirect {
+    if (!kIsWeb) {
+      return null;
+    }
+    return Uri.base
+        .replace(path: AppRoutes.resetPassword, query: null, fragment: null)
+        .toString();
+  }
+
+  @override
+  Future<AppUser> updatePassword({required String newPassword}) {
+    return _guard(() async {
+      // Die Session stammt beim Zurücksetzen aus dem Recovery-Link, den das
+      // Supabase-SDK beim Laden der Seite eingelöst hat.
+      _requireSignedInUser();
+      final response = await _auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      return _requireMappedUser(response.user);
+    });
   }
 
   @override
@@ -227,11 +268,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
-    await Future.wait([
-      _signOutSupabase(),
-      _googleSignIn.signOut(),
-    ]);
-    await _sessionStore.clear();
+    await Future.wait([_signOutSupabase(), _googleSignIn.signOut()]);
     _cachedUser = null;
   }
 
@@ -244,7 +281,6 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.functions.invoke('delete_user_account');
       await _googleSignIn.signOut();
       await _signOutSupabase();
-      await _sessionStore.clear();
       _cachedUser = null;
     });
   }
@@ -267,7 +303,16 @@ class SupabaseAuthRepository implements AuthRepository {
     return user;
   }
 
-  Future<({String idToken, String accessToken})> _obtainGoogleTokens() async {
+  Future<({String idToken, String? accessToken})> _obtainGoogleTokens() async {
+    // Ohne konfigurierte Client-ID scheitert der Flow tief im Plugin mit einer
+    // unverständlichen Meldung — lieber vorher als Konfigurationsfehler melden.
+    final requiredClientId = kIsWeb
+        ? _config.googleWebClientId
+        : _config.googleIosClientId;
+    if (requiredClientId.isEmpty) {
+      throw const AuthConfigurationFailure();
+    }
+
     final googleUser = await _googleSignIn.signIn();
     if (googleUser == null) {
       throw const AuthCancelledFailure();
@@ -275,15 +320,17 @@ class SupabaseAuthRepository implements AuthRepository {
 
     final googleAuth = await googleUser.authentication;
     final idToken = googleAuth.idToken;
-    final accessToken = googleAuth.accessToken;
-    if (idToken == null || accessToken == null) {
+    if (idToken == null) {
       throw const AuthUnknownFailure();
     }
-    return (idToken: idToken, accessToken: accessToken);
+    // Im Browser liefert das Plugin nur ein ID-Token; das Access-Token käme
+    // erst über einen zusätzlichen Scope-Request. Supabase verifiziert Google
+    // allein über das ID-Token, das Access-Token ist optional.
+    return (idToken: idToken, accessToken: googleAuth.accessToken);
   }
 
   Future<({String idToken, String rawNonce, String? displayName})>
-      _obtainAppleTokens() async {
+  _obtainAppleTokens() async {
     final rawNonce = _auth.generateRawNonce();
     final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
 
@@ -319,7 +366,6 @@ class SupabaseAuthRepository implements AuthRepository {
     }
     final mapped = SupabaseUserMapper.fromSupabaseUser(user);
     _cachedUser = mapped;
-    await _sessionStore.rememberUserId(mapped.id);
     await _ensureProfile(mapped);
     return mapped;
   }

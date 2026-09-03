@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sunday_madness_official/app/app.dart';
+import 'package:sunday_madness_official/features/access/presentation/providers/access_providers.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_role.dart';
 import 'package:sunday_madness_official/features/auth/domain/entities/app_user.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 
+import '../helpers/fake_access_gate_store.dart';
 import '../helpers/fake_auth_repository.dart';
 
 void main() {
@@ -25,6 +27,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
           authRepositoryProvider.overrideWithValue(fakeAuth),
         ],
         child: const SundayMadnessApp(),
@@ -44,6 +47,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          accessGateStoreProvider.overrideWithValue(FakeAccessGateStore()),
           authRepositoryProvider.overrideWithValue(fakeAuth),
         ],
         child: const SundayMadnessApp(),

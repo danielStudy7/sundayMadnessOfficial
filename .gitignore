@@ -42,6 +42,9 @@ config/env/*.json
 supabase/.branches/
 supabase/.temp/
 
+# Lokal heruntergeladene CLI-Binaries
+.tools/
+
 # Logs
 logs/
 *.log
@@ -61,6 +64,11 @@ Thumbs.db
 
 # Testing
 coverage/
+
+# Datenschutzerklärung: bleibt lokal, wird nicht versioniert.
+# ACHTUNG: lib/core/router.dart importiert diese Datei. In einem frischen
+# Klon (CI, anderer Rechner) fehlt sie und der Build bricht ab.
+lib/features/legal/presentation/pages/privacy_policy_page.dart
 
 # Misc
 *.local

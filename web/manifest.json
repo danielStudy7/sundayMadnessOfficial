@@ -5,8 +5,9 @@
     "display": "standalone",
     "background_color": "#1B1B2F",
     "theme_color": "#1B1B2F",
-    "description": "Sunday Madness Official App",
-    "orientation": "portrait-primary",
+    "description": "Tabellen, Matchups, Trades und Rekorde deiner Fantasy-Football-Liga an einem Ort.",
+    "lang": "de",
+    "scope": "/",
     "prefer_related_applications": false,
     "icons": [
         {

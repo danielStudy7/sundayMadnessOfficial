@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/app_routes.dart';
 import 'package:sunday_madness_official/core/widgets/not_found_page.dart';
+import 'package:sunday_madness_official/features/access/presentation/pages/codewall_page.dart';
+import 'package:sunday_madness_official/features/access/presentation/providers/access_providers.dart';
 import 'package:sunday_madness_official/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:sunday_madness_official/features/auth/presentation/pages/login_page.dart';
 import 'package:sunday_madness_official/features/auth/presentation/pages/register_page.dart';
+import 'package:sunday_madness_official/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/pages/league_dashboard_page.dart';
 import 'package:sunday_madness_official/features/feed/presentation/pages/feed_page.dart';
@@ -16,6 +20,9 @@ import 'package:sunday_madness_official/features/leagues/presentation/pages/crea
 import 'package:sunday_madness_official/features/leagues/presentation/pages/join_league_page.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/pages/league_members_page.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/pages/leagues_page.dart';
+import 'package:sunday_madness_official/features/legal/presentation/pages/data_export_page.dart';
+import 'package:sunday_madness_official/features/legal/presentation/pages/licenses_page.dart';
+import 'package:sunday_madness_official/features/legal/presentation/pages/privacy_policy_page.dart';
 import 'package:sunday_madness_official/features/manager/presentation/pages/manager_profile_page.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/pages/matchup_detail_page.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/pages/matchups_page.dart';
@@ -27,55 +34,38 @@ import 'package:sunday_madness_official/features/trades/presentation/pages/trade
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
 import 'package:sunday_madness_official/features/what_if/presentation/pages/what_if_page.dart';
 
-abstract final class AppRoutes {
-  static const home = '/';
-  static const login = '/login';
-  static const register = '/register';
-  static const forgotPassword = '/forgot-password';
+export 'package:sunday_madness_official/core/app_routes.dart';
 
-  static const leagues = '/leagues';
-  static const createLeague = '/leagues/new';
-  static const joinLeague = '/leagues/join';
+/// Routen, die unabhängig von Codewall und Anmeldestatus erreichbar bleiben.
+///
+/// Der Passwort-Link muss auch auf einem fremden Gerät funktionieren, auf dem
+/// die Codewall noch nicht geöffnet wurde — sonst käme niemand mehr an sein
+/// Konto, der sein Passwort vergessen hat.
+const _publicRoutes = {
+  AppRoutes.resetPassword,
+  AppRoutes.privacy,
+  AppRoutes.licenses,
+};
 
-  static const leagueFeedPattern = '/league/:id/feed';
-  static const leagueDashboardPattern = '/league/:id/dashboard';
-  static const leagueMembersPattern = '/league/:id/members';
-  static const leagueSeasonsPattern = '/league/:id/seasons';
-  static const leagueSeasonDetailPattern = '/league/:id/seasons/:seasonId';
-  static const leagueStatsPattern = '/league/:id/stats';
-  static const leagueHeadToHeadPattern = '/league/:id/h2h';
-  static const leagueMatchupsPattern = '/league/:id/matchups';
-  static const leagueMatchupDetailPattern = '/league/:id/matchups/:matchupId';
-  static const leaguePickemPattern = '/league/:id/pickem';
-  static const leagueWhatIfPattern = '/league/:id/what-if';
-  static const leagueTradesPattern = '/league/:id/trades';
-  static const leagueTradeTribunalPattern = '/league/:id/trades/:tradeId';
-  static const managerPattern = '/manager/:id';
+/// Prüft ein Redirect-Ziel aus der Query, bevor der Router dorthin springt.
+///
+/// Erlaubt sind nur app-interne Pfade. `//host` und `https://host` würden vom
+/// Browser als externe Adresse gelesen — darüber ließe sich ein Login-Link
+/// bauen, der am Ende auf einer fremden Seite landet.
+/// Routen, die nur ohne Session sinnvoll sind.
+bool _isAuthRoute(String path) =>
+    path == AppRoutes.login ||
+    path == AppRoutes.register ||
+    path == AppRoutes.forgotPassword;
 
-  /// Query-Parameter, unter dem [joinLeague] einen Einladungstoken erwartet.
-  static const invitationTokenParam = 'token';
-
-  static String joinLeagueWithToken(String token) =>
-      Uri(path: joinLeague, queryParameters: {invitationTokenParam: token})
-          .toString();
-
-  static String leagueFeed(String leagueId) => '/league/$leagueId/feed';
-  static String leagueDashboard(String leagueId) => '/league/$leagueId/dashboard';
-  static String leagueMembers(String leagueId) => '/league/$leagueId/members';
-  static String leagueSeasons(String leagueId) => '/league/$leagueId/seasons';
-  static String leagueSeason(String leagueId, String seasonId) =>
-      '/league/$leagueId/seasons/$seasonId';
-  static String leagueStats(String leagueId) => '/league/$leagueId/stats';
-  static String leagueHeadToHead(String leagueId) => '/league/$leagueId/h2h';
-  static String leagueMatchups(String leagueId) => '/league/$leagueId/matchups';
-  static String leagueMatchup(String leagueId, String matchupId) =>
-      '/league/$leagueId/matchups/$matchupId';
-  static String leaguePickem(String leagueId) => '/league/$leagueId/pickem';
-  static String leagueWhatIf(String leagueId) => '/league/$leagueId/what-if';
-  static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
-  static String leagueTradeTribunal(String leagueId, String tradeId) =>
-      '/league/$leagueId/trades/$tradeId';
-  static String manager(String managerId) => '/manager/$managerId';
+String? _safeRedirectTarget(String? target) {
+  if (target == null || target.isEmpty) {
+    return null;
+  }
+  if (!target.startsWith('/') || target.startsWith('//')) {
+    return null;
+  }
+  return target;
 }
 
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -84,6 +74,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
   ref.onDispose(refresh.dispose);
 
+  // Der Router darf beim Öffnen der Codewall nicht neu gebaut werden — das
+  // würde die Navigationshistorie verwerfen. Also nur neu bewerten.
+  ref.listen(accessGateProvider, (_, _) => refresh.notify());
+
   return GoRouter(
     initialLocation: AppRoutes.home,
     refreshListenable: refresh,
@@ -91,21 +85,71 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final user = authRepository.currentUser;
       final location = state.matchedLocation;
 
-      final isAuthRoute = location == AppRoutes.login ||
-          location == AppRoutes.register ||
-          location == AppRoutes.forgotPassword;
+      // Datenschutzerklärung, Lizenzen und der Link aus der Passwort-Mail
+      // müssen in jedem Zustand erreichbar sein — ohne Session, weil sie
+      // öffentlich sind, und mit Session, weil man sie aus der App aufruft.
+      if (_publicRoutes.contains(location)) {
+        return null;
+      }
+
+      // Die Codewall steht vor allem anderen, auch vor dem Login: Fremde
+      // sollen die App nicht einmal zu Gesicht bekommen.
+      final gate = ref.read(accessGateProvider);
+      if (!gate.isUnlocked) {
+        if (location == AppRoutes.codewall) {
+          return null;
+        }
+        final target = state.uri.toString();
+        return target == AppRoutes.home
+            ? AppRoutes.codewall
+            : AppRoutes.codewallWithRedirect(target);
+      }
+
+      // Beim Verlassen der Codewall wird die Anmeldung direkt für das Ziel
+      // geprüft. Der Umweg über die Startseite wäre die Kette
+      // /zugang → / → /login — und darin steckt die Startseite doppelt, was
+      // GoRouter als Redirect-Zyklus abbricht.
+      if (location == AppRoutes.codewall) {
+        final target =
+            _safeRedirectTarget(
+                  state.uri.queryParameters[AppRoutes.redirectParam],
+                ) ??
+                AppRoutes.home;
+
+        if (user == null && !_isAuthRoute(Uri.parse(target).path)) {
+          return target == AppRoutes.home
+              ? AppRoutes.login
+              : AppRoutes.loginWithRedirect(target);
+        }
+        return target;
+      }
+
+      final isAuthRoute = _isAuthRoute(location);
 
       if (user == null && !isAuthRoute) {
-        return AppRoutes.login;
+        // Das angefragte Ziel im Login-Link mitschleppen, sonst geht z. B.
+        // der Einladungstoken aus /leagues/join?token=… verloren.
+        final target = state.uri.toString();
+        return target == AppRoutes.home
+            ? AppRoutes.login
+            : AppRoutes.loginWithRedirect(target);
       }
 
       if (user != null && isAuthRoute) {
-        return AppRoutes.leagues;
+        return _safeRedirectTarget(
+              state.uri.queryParameters[AppRoutes.redirectParam],
+            ) ??
+            AppRoutes.leagues;
       }
 
       return null;
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.codewall,
+        name: CodewallPage.routeName,
+        builder: (context, state) => const CodewallPage(),
+      ),
       GoRoute(
         path: AppRoutes.home,
         name: LandingPage.routeName,
@@ -127,6 +171,26 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordPage(),
       ),
       GoRoute(
+        path: AppRoutes.resetPassword,
+        name: ResetPasswordPage.routeName,
+        builder: (context, state) => const ResetPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        name: PrivacyPolicyPage.routeName,
+        builder: (context, state) => const PrivacyPolicyPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.licenses,
+        name: LicensesPage.routeName,
+        builder: (context, state) => const LicensesPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.dataExport,
+        name: DataExportPage.routeName,
+        builder: (context, state) => const DataExportPage(),
+      ),
+      GoRoute(
         path: AppRoutes.leagues,
         name: LeaguesPage.routeName,
         builder: (context, state) => const LeaguesPage(),
@@ -146,23 +210,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.leagueFeedPattern,
         name: FeedPage.routeName,
-        builder: (context, state) => FeedPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            FeedPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueDashboardPattern,
         name: LeagueDashboardPage.routeName,
-        builder: (context, state) => LeagueDashboardPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            LeagueDashboardPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueMembersPattern,
         name: LeagueMembersPage.routeName,
-        builder: (context, state) => LeagueMembersPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            LeagueMembersPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueSeasonDetailPattern,
@@ -175,23 +236,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.leagueSeasonsPattern,
         name: LeagueSeasonsPage.routeName,
-        builder: (context, state) => LeagueSeasonsPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            LeagueSeasonsPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueStatsPattern,
         name: LeagueStatsPage.routeName,
-        builder: (context, state) => LeagueStatsPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            LeagueStatsPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueHeadToHeadPattern,
         name: HeadToHeadPage.routeName,
-        builder: (context, state) => HeadToHeadPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            HeadToHeadPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueMatchupDetailPattern,
@@ -204,23 +262,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.leagueMatchupsPattern,
         name: MatchupsPage.routeName,
-        builder: (context, state) => MatchupsPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            MatchupsPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leaguePickemPattern,
         name: PickemPage.routeName,
-        builder: (context, state) => PickemPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            PickemPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueWhatIfPattern,
         name: WhatIfPage.routeName,
-        builder: (context, state) => WhatIfPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            WhatIfPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueTradeTribunalPattern,
@@ -233,16 +288,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.leagueTradesPattern,
         name: TradesPage.routeName,
-        builder: (context, state) => TradesPage(
-          leagueId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            TradesPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.managerPattern,
         name: ManagerProfilePage.routeName,
-        builder: (context, state) => ManagerProfilePage(
-          managerId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            ManagerProfilePage(managerId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => NotFoundPage(uri: state.uri.toString()),
@@ -256,6 +309,10 @@ class _GoRouterRefreshStream extends ChangeNotifier {
   }
 
   late final StreamSubscription<dynamic> _subscription;
+
+  /// Lässt den Router seine Redirects neu bewerten, ohne dass der Stream
+  /// etwas geliefert hat.
+  void notify() => notifyListeners();
 
   @override
   void dispose() {

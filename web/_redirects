@@ -1,0 +1,8 @@
+# SPA-Fallback: Flutter Web nutzt pfadbasierte URLs, es existiert aber nur
+# index.html. Ohne diese Regel liefert der Server bei einem Direktaufruf oder
+# Reload von z. B. /league/<id>/dashboard einen 404.
+#
+# Diese Datei wird von `flutter build web` nach build/web kopiert und von
+# Netlify sowie Cloudflare Pages automatisch gelesen. Andere Hoster brauchen
+# eine eigene Regel — siehe SETUP_CHECKLIST.md.
+/*  /index.html  200

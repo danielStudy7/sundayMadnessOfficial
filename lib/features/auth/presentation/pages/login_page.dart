@@ -44,15 +44,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthMessages.forFailure(failure))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AuthMessages.forFailure(failure))));
     } catch (_) {
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthMessages.forFailure(const AuthUnknownFailure()))),
+        SnackBar(
+          content: Text(AuthMessages.forFailure(const AuthUnknownFailure())),
+        ),
       );
     } finally {
       if (mounted) {
@@ -77,6 +79,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Wer über einen Einladungslink kommt, soll nach der Registrierung dort
+    // weitergehen — das Ziel muss also auch am Registrieren-Link hängen.
+    // maybeOf, weil Widget-Tests die Seite ohne Router aufbauen.
+    final redirectTarget = GoRouter.maybeOf(
+      context,
+    )?.state.uri.queryParameters[AppRoutes.redirectParam];
+
     return AuthScaffold(
       title: 'Anmelden',
       subtitle: 'Melde dich an, um Sunday Madness zu nutzen.',
@@ -90,9 +99,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'E-Mail',
-              ),
+              decoration: const InputDecoration(labelText: 'E-Mail'),
               validator: EmailValidator.validate,
             ),
             const SizedBox(height: 16),
@@ -142,7 +149,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
             const SizedBox(height: 16),
             TextButton(
-              onPressed: _isLoading ? null : () => context.push(AppRoutes.register),
+              onPressed: _isLoading
+                  ? null
+                  : () => context.push(
+                      AppRoutes.registerWithRedirect(redirectTarget),
+                    ),
               child: const Text('Noch kein Konto? Registrieren'),
             ),
           ],

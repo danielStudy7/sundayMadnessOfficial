@@ -40,8 +40,19 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # config/env/prod.json ist gitignored und liegt nie im Repo. Die Werte
+      # kommen aus den Repository-Secrets; ohne diesen Schritt bricht der
+      # Build mit "file not found" ab.
+      - name: Write env file
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+        run: ./scripts/write_env.sh prod
+
       - name: Build web
-        run: flutter build web --release --dart-define-from-file=config/env/prod.json
+        run: flutter build web --release --dart-define-from-file=config/env/prod.json --base-href="/"
 
       - name: Upload web artifact
         uses: actions/upload-artifact@v4
@@ -67,6 +78,14 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Write env file
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+        run: ./scripts/write_env.sh prod
 
       - name: Build APK
         run: flutter build apk --release --dart-define-from-file=config/env/prod.json

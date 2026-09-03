@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
-import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/season_trade.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/trade_season_option.dart';
 import 'package:sunday_madness_official/features/trades/domain/failures/trade_failure.dart';
@@ -144,23 +144,7 @@ class TradesPage extends ConsumerWidget {
   }
 
   static bool _canManage(WidgetRef ref, String leagueId) {
-    final memberships = ref.watch(myLeaguesProvider).asData?.value;
-    if (memberships != null) {
-      for (final membership in memberships) {
-        if (membership.league.id == leagueId) {
-          return membership.role.canManageLeague;
-        }
-      }
-    }
-
-    final roleAsync = ref.watch(myLeagueRoleProvider(leagueId));
-    if (roleAsync.hasError) {
-      return true;
-    }
-    if (roleAsync.isLoading && memberships == null) {
-      return true;
-    }
-    return roleAsync.asData?.value?.canManageLeague ?? true;
+    return watchCanManageLeague(ref, leagueId);
   }
 }
 

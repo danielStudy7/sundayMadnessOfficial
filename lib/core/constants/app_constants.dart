@@ -1,13 +1,12 @@
+import 'package:sunday_madness_official/core/constants/legal_info.dart';
+
 class AppConstants {
   AppConstants._();
 
-  static const String supportEmail = 'support@sundaymadness.example';
+  static const String appName = 'Sunday Madness';
 
-  /// Öffentliche URLs für App-Store-Freigabe (Privacy / Terms).
-  static const String privacyPolicyUrl =
-      'https://sundaymadness.example/datenschutz';
-  static const String termsOfServiceUrl =
-      'https://sundaymadness.example/nutzungsbedingungen';
+  static String get appLegalese =>
+      '© ${LegalInfo.copyrightYear} ${LegalInfo.providerName}';
 
   static const String appTagline =
       'Dein Wochenende. Dein Match. Deine Community.';

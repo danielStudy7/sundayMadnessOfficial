@@ -5,6 +5,7 @@ import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
 import 'package:sunday_madness_official/features/matchups/domain/entities/finalize_matchup_input.dart';
 import 'package:sunday_madness_official/features/matchups/domain/entities/spieltag_matchup.dart';
 import 'package:sunday_madness_official/features/matchups/domain/failures/matchup_failure.dart';
@@ -468,23 +469,7 @@ class _PickemPageState extends ConsumerState<PickemPage>
   }
 
   static bool _canManage(WidgetRef ref, String leagueId) {
-    final memberships = ref.watch(myLeaguesProvider).asData?.value;
-    if (memberships != null) {
-      for (final membership in memberships) {
-        if (membership.league.id == leagueId) {
-          return membership.role.canManageLeague;
-        }
-      }
-    }
-
-    final roleAsync = ref.watch(myLeagueRoleProvider(leagueId));
-    if (roleAsync.hasError) {
-      return true;
-    }
-    if (roleAsync.isLoading && memberships == null) {
-      return true;
-    }
-    return roleAsync.asData?.value?.canManageLeague ?? true;
+    return watchCanManageLeague(ref, leagueId);
   }
 }
 

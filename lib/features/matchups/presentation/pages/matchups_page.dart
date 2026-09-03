@@ -10,6 +10,7 @@ import 'package:sunday_madness_official/features/import/presentation/utils/impor
 import 'package:sunday_madness_official/features/import/presentation/widgets/sleeper_year_picker_dialog.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_platform.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
 import 'package:sunday_madness_official/features/matchups/domain/entities/matchup_season_option.dart';
 import 'package:sunday_madness_official/features/matchups/domain/entities/spieltag_matchup.dart';
 import 'package:sunday_madness_official/features/matchups/domain/failures/matchup_failure.dart';
@@ -264,23 +265,7 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
   }
 
   static bool _canManage(WidgetRef ref, String leagueId) {
-    final memberships = ref.watch(myLeaguesProvider).asData?.value;
-    if (memberships != null) {
-      for (final membership in memberships) {
-        if (membership.league.id == leagueId) {
-          return membership.role.canManageLeague;
-        }
-      }
-    }
-
-    final roleAsync = ref.watch(myLeagueRoleProvider(leagueId));
-    if (roleAsync.hasError) {
-      return true;
-    }
-    if (roleAsync.isLoading && memberships == null) {
-      return true;
-    }
-    return roleAsync.asData?.value?.canManageLeague ?? true;
+    return watchCanManageLeague(ref, leagueId);
   }
 
   static bool _canSleeperSync(WidgetRef ref, String leagueId) {
@@ -425,7 +410,7 @@ class _MatchupsBody extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             DropdownButtonFormField<String>(
-              value: selected.id,
+              initialValue: selected.id,
               decoration: const InputDecoration(
                 labelText: 'Saison',
                 border: OutlineInputBorder(),

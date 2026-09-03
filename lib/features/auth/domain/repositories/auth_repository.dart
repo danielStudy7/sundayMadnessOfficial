@@ -18,6 +18,10 @@ abstract interface class AuthRepository {
 
   Future<void> sendPasswordResetEmail({required String email});
 
+  /// Setzt das Passwort des angemeldeten Users neu — auch wenn die Session
+  /// aus einem Recovery-Link stammt.
+  Future<AppUser> updatePassword({required String newPassword});
+
   Future<AppUser> signInWithGoogle();
 
   Future<AppUser> signInWithApple();

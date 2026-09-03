@@ -80,3 +80,80 @@ select to_regclass('public.feed_items'), to_regclass('public.v_feed');
 
 ## 8. Los geht's
 → `PROMPT_PLAYBOOK.md` öffnen und Prompts M1–M10 nacheinander in Cursor ausführen.
+
+## 9. Vor der Web-Veröffentlichung (Pflicht)
+
+### 9.1 Anbieterangaben
+- [ ] `lib/core/constants/legal_info.dart` ausfüllen: Name, **ladungsfähige**
+      Anschrift (kein Postfach), Kontakt-E-Mail. Solange dort `TODO:` steht,
+      zeigen Impressum und Datenschutzerklärung einen sichtbaren Warnhinweis.
+- [ ] `hostingRegion` an die tatsächliche Supabase-Region anpassen. Liegt das
+      Projekt außerhalb der EU, muss die Datenschutzerklärung den
+      Drittlandtransfer benennen.
+- [ ] Rechtstexte in `lib/features/legal/presentation/pages/` gegenlesen. Sie
+      beschreiben den Ist-Stand der App, sind aber keine Rechtsberatung.
+
+### 9.2 Migrationen nachziehen
+```sql
+-- im SQL-Editor, in dieser Reihenfolge
+\i supabase/migrations/0015_rls_hardening.sql
+\i supabase/migrations/0016_data_export.sql
+```
+- [ ] `0015` schränkt die Schreibrechte auf `nfl_players` und
+      `manager_achievements` ein und setzt `on delete set null` für die
+      Fremdschlüssel auf `auth.users` — ohne das scheitert die Kontolöschung.
+- [ ] `0016` legt `export_my_data()` an, die Grundlage der Selbstauskunft.
+- [ ] Prüfen: `select proname from pg_proc where proname in
+      ('export_my_data','is_any_league_admin','can_award_achievement');`
+      → erwartet **3** Zeilen.
+
+### 9.3 Edge Functions
+```bash
+supabase functions deploy delete_user_account
+supabase functions deploy import_sleeper
+supabase secrets set ALLOWED_ORIGINS="https://deine-domain.de"
+```
+- [ ] `ALLOWED_ORIGINS` setzen (Komma-Liste). Ohne die Variable antworten die
+      Funktionen mit `*` und jede fremde Seite kann sie im Namen eines
+      angemeldeten Users aufrufen.
+
+### 9.4 Auth-URLs
+- [ ] Authentication → URL Configuration → **Site URL** auf die Live-Domain
+      setzen.
+- [ ] Redirect URLs ergänzen: `https://deine-domain.de/reset-password` und
+      `https://deine-domain.de/leagues/join`. Fehlt der erste Eintrag, landet
+      der Link aus der Passwort-Mail im Nirgendwo.
+- [ ] Google Cloud Console → OAuth-Client (Web): Live-Domain als "Authorized
+      JavaScript origin" hinterlegen, Client-ID als `GOOGLE_WEB_CLIENT_ID` in
+      `config/env/prod.json` bzw. als GitHub-Secret setzen. Ohne die ID
+      versteckt die App den Google-Button nicht, sie meldet einen
+      Konfigurationsfehler.
+- [ ] Apple Sign-In ist im Web bewusst ausgeblendet. Soll er dort erscheinen,
+      braucht es einen Service-ID- und Return-URL-Eintrag bei Apple sowie
+      `WebAuthenticationOptions` im Repository.
+
+### 9.5 Codewall (Einladungscode)
+Die App ist hinter einer Codewall: ohne Einladungscode kommt niemand über
+`/zugang` hinaus — auch nicht zum Login.
+
+```bash
+dart run scripts/generate_access_code.dart
+```
+- [ ] Ausgabe des Skripts nach `lib/core/constants/access_code.dart` übertragen
+      (nur `salt`, `hash`, `iterations` — **niemals den Code selbst**).
+- [ ] Den Code an die Eingeladenen geben, z. B. per Nachricht.
+- [ ] Bei jedem Release wiederholen. Sobald der Abdruck wechselt, passt der auf
+      den Geräten gespeicherte Wert nicht mehr und alle müssen den neuen Code
+      eingeben.
+
+Was die Codewall leistet und was nicht: im Bundle steht nur der
+PBKDF2-Abdruck, der Code lässt sich daraus nicht zurückrechnen. Sie hält also
+Fremde von der App fern. Die Ligadaten selbst schützt sie **nicht** — das
+leisten Supabase-Auth und die RLS-Policies.
+
+### 9.6 Hosting
+- [ ] SPA-Rewrite aktiv? `web/_redirects` deckt Netlify und Cloudflare Pages
+      ab. Bei anderen Hostern eine eigene Regel anlegen, sonst liefert ein
+      Reload von `/league/<id>/dashboard` einen 404.
+- [ ] Build: `flutter build web --release --dart-define-from-file=config/env/prod.json`
+- [ ] HTTPS erzwingen.

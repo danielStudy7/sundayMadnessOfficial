@@ -1,7 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:sunday_madness_official/core/constants/app_constants.dart';
-import 'package:sunday_madness_official/core/utils/open_external_url.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sunday_madness_official/core/constants/legal_info.dart';
+import 'package:sunday_madness_official/core/router.dart';
 
 class AuthRegisterConsent extends StatelessWidget {
   const AuthRegisterConsent({
@@ -26,10 +27,7 @@ class AuthRegisterConsent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Checkbox(
-            value: value,
-            onChanged: onChanged,
-          ),
+          Checkbox(value: value, onChanged: onChanged),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -37,29 +35,18 @@ class AuthRegisterConsent extends StatelessWidget {
                 TextSpan(
                   style: theme.textTheme.bodySmall,
                   children: [
-                    const TextSpan(
-                      text: 'Ich akzeptiere die ',
-                    ),
-                    TextSpan(
-                      text: 'Nutzungsbedingungen',
-                      style: linkStyle,
-                      recognizer: TapGestureRecognizer()
-                        ..onTap = () => openExternalUrl(
-                              context,
-                              AppConstants.termsOfServiceUrl,
-                            ),
-                    ),
-                    const TextSpan(text: ' und habe die '),
+                    const TextSpan(text: 'Ich habe die '),
                     TextSpan(
                       text: 'Datenschutzerklärung',
                       style: linkStyle,
                       recognizer: TapGestureRecognizer()
-                        ..onTap = () => openExternalUrl(
-                              context,
-                              AppConstants.privacyPolicyUrl,
-                            ),
+                        ..onTap = () => context.push(AppRoutes.privacy),
                     ),
-                    const TextSpan(text: ' gelesen.'),
+                    TextSpan(
+                      text:
+                          ' gelesen und bin mindestens '
+                          '${LegalInfo.minimumAge} Jahre alt.',
+                    ),
                   ],
                 ),
               ),

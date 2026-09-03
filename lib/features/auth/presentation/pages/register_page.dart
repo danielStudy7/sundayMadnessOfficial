@@ -78,7 +78,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   void _showTermsRequired() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Bitte akzeptiere zuerst die Nutzungsbedingungen.'),
+        content: Text('Bitte bestätige zuerst die Datenschutzerklärung.'),
       ),
     );
   }
@@ -99,6 +99,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Wer über einen Einladungslink kommt, soll nach der Anmeldung dort
+    // weitergehen — das Ziel muss also auch am Anmelden-Link hängen.
+    // maybeOf, weil Widget-Tests die Seite ohne Router aufbauen.
+    final redirectTarget = GoRouter.maybeOf(
+      context,
+    )?.state.uri.queryParameters[AppRoutes.redirectParam];
+
     return AuthScaffold(
       title: 'Konto erstellen',
       subtitle: 'Registriere dich mit E-Mail oder einem Anbieter deiner Wahl.',
@@ -171,7 +178,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             ),
             const SizedBox(height: 16),
             TextButton(
-              onPressed: _isLoading ? null : () => context.go(AppRoutes.login),
+              onPressed: _isLoading
+                  ? null
+                  : () => context.go(
+                        redirectTarget == null || redirectTarget.isEmpty
+                            ? AppRoutes.login
+                            : AppRoutes.loginWithRedirect(redirectTarget),
+                      ),
               child: const Text('Bereits ein Konto? Anmelden'),
             ),
           ],

@@ -28,6 +28,7 @@
 // Deploy: supabase functions deploy import_sleeper
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { corsHeadersFor } from "../_shared/cors.ts";
 
 const SLEEPER_BASE = "https://api.sleeper.app/v1";
 const SLEEPER_AVATAR_BASE = "https://sleepercdn.com/avatars";
@@ -35,17 +36,21 @@ const MAX_HISTORY_SEASONS = 15;
 const SLEEPER_CONCURRENCY = 5;
 const SLEEPER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
-
 Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersFor(req);
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  const response = await handleRequest(req);
+  for (const [name, value] of Object.entries(corsHeaders)) {
+    response.headers.set(name, value);
+  }
+  return response;
+});
+
+async function handleRequest(req: Request): Promise<Response> {
   try {
     if (req.method !== "POST") {
       return jsonResponse({ error: "Method not allowed" }, 405);
@@ -187,7 +192,7 @@ Deno.serve(async (req) => {
     const message = error instanceof Error ? error.message : String(error);
     return jsonResponse({ error: message }, 500);
   }
-});
+}
 
 async function callerIsLeagueAdmin(
   admin: SupabaseClient,
@@ -1189,10 +1194,11 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// CORS-Header setzt der Deno.serve-Wrapper auf die fertige Response.
 function jsonResponse(body: Record<string, unknown>, status: number) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 }
 

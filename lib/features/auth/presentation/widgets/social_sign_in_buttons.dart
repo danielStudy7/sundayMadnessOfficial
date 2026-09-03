@@ -18,6 +18,9 @@ class SocialSignInButtons extends StatelessWidget {
   final String googleLabel;
   final String appleLabel;
 
+  /// Nur auf Apple-Plattformen steht der Apple-Login oben. Im Browser wird er
+  /// gar nicht angeboten (siehe [build]) — `defaultTargetPlatform` meldet dort
+  /// auf einem Mac ebenfalls `macOS`.
   bool get _isApplePlatform =>
       defaultTargetPlatform == TargetPlatform.iOS ||
       defaultTargetPlatform == TargetPlatform.macOS;
@@ -25,21 +28,6 @@ class SocialSignInButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final appleStyle = theme.brightness == Brightness.dark
-        ? SignInWithAppleButtonStyle.white
-        : SignInWithAppleButtonStyle.black;
-
-    final appleButton = Semantics(
-      button: true,
-      label: appleLabel,
-      child: SignInWithAppleButton(
-        onPressed: isLoading ? null : onApplePressed,
-        style: appleStyle,
-        borderRadius: BorderRadius.circular(12),
-        height: 48,
-        text: appleLabel,
-      ),
-    );
 
     final googleButton = Semantics(
       button: true,
@@ -59,24 +47,40 @@ class SocialSignInButtons extends StatelessWidget {
       ),
     );
 
-    // Apple HIG: Sign in with Apple neben anderen Drittanbieter-Logins anbieten.
-    if (_isApplePlatform) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          appleButton,
-          const SizedBox(height: 12),
-          googleButton,
-        ],
-      );
+    // Im Web ist Sign in with Apple nicht konfiguriert (dafür bräuchte es eine
+    // Service-ID und eine Return-URL bei Apple). Den Button dort anzuzeigen
+    // würde nur in einen Fehler laufen.
+    if (kIsWeb) {
+      return googleButton;
     }
 
+    final appleButton = Semantics(
+      button: true,
+      label: appleLabel,
+      child: SignInWithAppleButton(
+        onPressed: isLoading ? null : onApplePressed,
+        style: theme.brightness == Brightness.dark
+            ? SignInWithAppleButtonStyle.white
+            : SignInWithAppleButtonStyle.black,
+        borderRadius: BorderRadius.circular(12),
+        height: 48,
+        text: appleLabel,
+      ),
+    );
+
+    // Apple HIG: Sign in with Apple neben anderen Drittanbieter-Logins anbieten.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        googleButton,
-        const SizedBox(height: 12),
-        appleButton,
+        if (_isApplePlatform) ...[
+          appleButton,
+          const SizedBox(height: 12),
+          googleButton,
+        ] else ...[
+          googleButton,
+          const SizedBox(height: 12),
+          appleButton,
+        ],
       ],
     );
   }

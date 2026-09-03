@@ -173,7 +173,7 @@ Das Projekt existiert bereits (Name: sundayMadnessOfficial). Lege es nicht neu a
 - Elo-Rating als `elo_history` + Power-Kurve im Profil
 
 ## was noch fehlt
-- für den admin fehlt ein berech zum erstellen von daten
+- für den admin fehlt ein bereich zum erstellen von daten
   - zusätzliche rolle die kein admin ist aber erstellen darf
 - interaktion der liga mitglieder mit einem Feed wie bei insta
   - ergebnisse liken
@@ -183,6 +183,6 @@ Das Projekt existiert bereits (Name: sundayMadnessOfficial). Lege es nicht neu a
 - Profile müssen zu den vorhandenen Spielern gemappt werden können. inaktive spieler (wie Felix) dürfen nicht ausgewählt werden
 - Settings für Managers...Gründungsmitglied usw.
 - Rollen: Owner und admin haben dieselben berechtigungen
--Es soll anonym angezeigt werden, wie viel prozent auf wen getippt haben und daran quoten ermittelt werden.
+
 
 Neben den Wochentipps soll es auch season tipps geben: Welcher Manager wird Champion, wer wir letzter, wer kommt in die Playoffs (6 mögliche), welcher NFL Spieler wird Running Back 1, Wide Receiver 1, Quarterback 1, Tight End 1, Kicker 1, Defense 1, welcher Manager erzielt die meisten punkte, welcher Manager erzielt die wenigsten Punkte. 
