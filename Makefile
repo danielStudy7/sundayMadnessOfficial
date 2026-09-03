@@ -1,4 +1,4 @@
-.PHONY: get analyze test run-dev run-staging run-prod build-dev build-prod build-all clean
+.PHONY: get analyze test run-dev run-staging run-prod build-dev build-prod build-web build-all clean
 
 ENV_DEV := config/env/dev.json
 ENV_PROD := config/env/prod.json
@@ -27,6 +27,11 @@ build-dev:
 
 build-prod:
 	ENV_FILE=$(ENV_PROD) ./scripts/build.sh all
+
+# Web-Release für den Upload. Ohne die Defines aus $(ENV_PROD) startet die App
+# als "Supabase nicht konfiguriert", darum nie direkt `flutter build web` rufen.
+build-web:
+	ENV_FILE=$(ENV_PROD) ./scripts/build.sh web
 
 build-all: build-prod
 

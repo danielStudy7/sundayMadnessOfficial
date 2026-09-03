@@ -7,9 +7,9 @@ abstract final class LeagueMessages {
   static String forFailure(LeagueFailure failure) {
     return switch (failure.messageKey) {
       'configuration' =>
-        'Supabase ist nicht konfiguriert: Die App wurde ohne '
-            'SUPABASE_URL / SUPABASE_ANON_KEY gestartet. '
-            'config/env/dev.json ausfüllen und mit "make run-dev" starten.',
+        'Supabase ist nicht konfiguriert: Dieser Build enthält keine '
+            'SUPABASE_URL / SUPABASE_ANON_KEY. Lokal mit "make run-dev" '
+            'starten, für das Web-Release mit "make build-web" bauen.',
       'network' =>
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'notAuthenticated' =>

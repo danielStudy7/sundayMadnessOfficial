@@ -46,6 +46,12 @@ final class AuthConfigurationFailure extends AuthFailure {
   const AuthConfigurationFailure() : super('configuration');
 }
 
+/// Die Google-Client-ID fehlt im Build — betrifft nur den Google-Login und
+/// darf nicht als fehlende Supabase-Konfiguration gemeldet werden.
+final class AuthGoogleNotConfiguredFailure extends AuthFailure {
+  const AuthGoogleNotConfiguredFailure() : super('googleNotConfigured');
+}
+
 /// Der Anbieter ist im Supabase-Dashboard abgeschaltet (nicht in der App).
 final class AuthSignUpDisabledFailure extends AuthFailure {
   const AuthSignUpDisabledFailure() : super('signUpDisabled');

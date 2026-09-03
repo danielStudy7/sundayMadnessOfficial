@@ -310,7 +310,7 @@ class SupabaseAuthRepository implements AuthRepository {
         ? _config.googleWebClientId
         : _config.googleIosClientId;
     if (requiredClientId.isEmpty) {
-      throw const AuthConfigurationFailure();
+      throw const AuthGoogleNotConfiguredFailure();
     }
 
     final googleUser = await _googleSignIn.signIn();

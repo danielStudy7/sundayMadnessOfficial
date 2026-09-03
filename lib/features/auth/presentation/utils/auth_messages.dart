@@ -23,9 +23,12 @@ abstract final class AuthMessages {
       'network' =>
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'configuration' =>
-        'Supabase ist nicht konfiguriert: Die App wurde ohne '
-            'SUPABASE_URL / SUPABASE_ANON_KEY gestartet. '
-            'config/env/dev.json ausfüllen und mit "make run-dev" starten.',
+        'Supabase ist nicht konfiguriert: Dieser Build enthält keine '
+            'SUPABASE_URL / SUPABASE_ANON_KEY. Lokal mit "make run-dev" '
+            'starten, für das Web-Release mit "make build-web" bauen.',
+      'googleNotConfigured' =>
+        'Google-Anmeldung ist in diesem Build nicht verfügbar: '
+            'GOOGLE_WEB_CLIENT_ID fehlt. Bitte E-Mail und Passwort verwenden.',
       'signUpDisabled' =>
         'Registrierung ist im Supabase-Projekt deaktiviert. '
             'Dashboard → Authentication → Providers → Email aktivieren.',
