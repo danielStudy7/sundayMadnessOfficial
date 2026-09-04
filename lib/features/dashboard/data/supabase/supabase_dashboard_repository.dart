@@ -10,8 +10,9 @@ import 'package:sunday_madness_official/features/dashboard/domain/repositories/d
 
 /// Lädt Saison-Tabelle und Highlights für eine Liga.
 ///
-/// Views (`v_all_time_stats`, `v_goat_ranking`) sind global — die Liga-
-/// Zugehörigkeit wird über Manager-IDs aus `season_entries` der Liga gefiltert.
+/// Die Highlights kommen aus den liga-genauen Views (`v_league_all_time_stats`,
+/// `v_league_goat_ranking`), damit PPG und GOAT-Score nur Saisons dieser Liga
+/// enthalten.
 class SupabaseDashboardRepository implements DashboardRepository {
   SupabaseDashboardRepository({SupabaseClient? client})
       : _clientOverride = client;
@@ -48,15 +49,14 @@ class SupabaseDashboardRepository implements DashboardRepository {
       final seasonComplete = (selectedRow['is_complete'] as bool?) ?? false;
 
       final standings = await _fetchStandings(selectedId);
-      final leagueManagerIds = await _leagueManagerIds(leagueId);
 
       // Highlights sind nice-to-have — View-Fehler dürfen die Tabelle
       // nicht komplett ausblenden.
       final allTimeTopScorer = await _tryFetch(
-        () => _fetchTopScorer(leagueManagerIds),
+        () => _fetchTopScorer(leagueId),
       );
       final goat = await _tryFetch(
-        () => _fetchGoat(leagueManagerIds),
+        () => _fetchGoat(leagueId),
       );
       final seasonChampion = await _tryFetch(
         () => _resolveSeasonChampion(selectedRow),
@@ -122,16 +122,6 @@ class SupabaseDashboardRepository implements DashboardRepository {
     return DashboardMappers.sortStandings(mapped);
   }
 
-  Future<Set<String>> _leagueManagerIds(String leagueId) async {
-    final rows = await _client
-        .from('season_entries')
-        .select('manager_id, seasons!inner(league_id)')
-        .eq('seasons.league_id', leagueId);
-    return {
-      for (final row in _mapRows(rows)) row['manager_id'] as String,
-    };
-  }
-
   Future<DashboardHighlight?> _resolveSeasonChampion(
     Map<String, dynamic> season,
   ) async {
@@ -154,24 +144,22 @@ class SupabaseDashboardRepository implements DashboardRepository {
     );
   }
 
-  Future<DashboardHighlight?> _fetchTopScorer(Set<String> managerIds) async {
-    if (managerIds.isEmpty) {
-      return null;
-    }
+  Future<DashboardHighlight?> _fetchTopScorer(String leagueId) async {
     final rows = await _client
-        .from('v_all_time_stats')
-        .select('manager_id, display_name, ppg');
-    return DashboardMappers.topScorerFromStats(_mapRows(rows), managerIds);
+        .from('v_league_all_time_stats')
+        .select('manager_id, display_name, ppg')
+        .eq('league_id', leagueId);
+    return DashboardMappers.topScorerFromStats(_mapRows(rows));
   }
 
-  Future<DashboardHighlight?> _fetchGoat(Set<String> managerIds) async {
-    if (managerIds.isEmpty) {
-      return null;
-    }
+  Future<DashboardHighlight?> _fetchGoat(String leagueId) async {
     final rows = await _client
-        .from('v_goat_ranking')
-        .select('manager_id, display_name, goat_score');
-    return DashboardMappers.goatFromRanking(_mapRows(rows), managerIds);
+        .from('v_league_goat_ranking')
+        .select('manager_id, display_name, goat_score')
+        .eq('league_id', leagueId)
+        .order('goat_score', ascending: false)
+        .limit(1);
+    return DashboardMappers.goatFromRanking(_mapRows(rows));
   }
 
   List<Map<String, dynamic>> _mapRows(List<dynamic> rows) {

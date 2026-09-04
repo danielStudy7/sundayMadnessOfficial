@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sunday_madness_official/features/stats/data/mappers/stats_exception_mapper.dart';
 import 'package:sunday_madness_official/features/stats/data/mappers/stats_mappers.dart';
+import 'package:sunday_madness_official/features/stats/domain/entities/all_time_stats_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/goat_ranking_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/league_stats.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/luck_index_row.dart';
@@ -8,10 +9,12 @@ import 'package:sunday_madness_official/features/stats/domain/entities/rivalry_p
 import 'package:sunday_madness_official/features/stats/domain/failures/stats_failure.dart';
 import 'package:sunday_madness_official/features/stats/domain/repositories/stats_repository.dart';
 
-/// Lädt All-Time-Stats-Views und filtert auf Manager der Liga.
+/// Lädt die liga-genauen Stats-Views (`v_league_*` aus 0017).
 ///
-/// Views (`v_goat_ranking`, `v_luck_index`, …) sind global — die Liga-
-/// Zugehörigkeit wird über Manager-IDs aus `season_entries` gefiltert.
+/// Die Views aggregieren pro Liga, deshalb reicht `league_id` als Filter:
+/// Saisons anderer Ligen fließen nicht in Bilanz, PPG, Score oder Luck ein.
+/// Die View-Reihenfolge wird explizit mitgeschickt, weil PostgREST das
+/// `order by` einer View bei gefilterten Abfragen nicht garantiert.
 class SupabaseStatsRepository implements StatsRepository {
   SupabaseStatsRepository({SupabaseClient? client}) : _clientOverride = client;
 
@@ -22,17 +25,11 @@ class SupabaseStatsRepository implements StatsRepository {
   @override
   Future<LeagueStats> fetchLeagueStats(String leagueId) {
     return _guard(() async {
-      final managerIds = await _leagueManagerIds(leagueId);
-      if (managerIds.isEmpty) {
-        return LeagueStats.empty(leagueId);
-      }
-
-      final names = await _managerNames(managerIds);
-
       final views = await (
-        _fetchGoat(managerIds),
-        _fetchLuck(managerIds),
-        _fetchRivalries(managerIds, names),
+        _fetchGoat(leagueId),
+        _fetchLuck(leagueId),
+        _fetchRivalries(leagueId),
+        _fetchAllTime(leagueId),
       ).wait;
 
       return LeagueStats(
@@ -40,58 +37,57 @@ class SupabaseStatsRepository implements StatsRepository {
         goatRanking: views.$1,
         luckIndex: views.$2,
         rivalries: views.$3,
+        allTime: views.$4,
       );
     });
   }
 
-  Future<Set<String>> _leagueManagerIds(String leagueId) async {
+  Future<List<GoatRankingRow>> _fetchGoat(String leagueId) async {
     final rows = await _client
-        .from('season_entries')
-        .select('manager_id, seasons!inner(league_id)')
-        .eq('seasons.league_id', leagueId);
-    return {
-      for (final row in _mapRows(rows)) row['manager_id'] as String,
-    };
-  }
-
-  Future<Map<String, String>> _managerNames(Set<String> managerIds) async {
-    if (managerIds.isEmpty) {
-      return const {};
-    }
-    final rows = await _client
-        .from('managers')
-        .select('id, display_name')
-        .inFilter('id', managerIds.toList(growable: false));
-    return {
-      for (final row in _mapRows(rows))
-        row['id'] as String:
-            (row['display_name'] as String?) ?? 'Unbekannt',
-    };
-  }
-
-  Future<List<GoatRankingRow>> _fetchGoat(Set<String> managerIds) async {
-    final rows = await _client.from('v_goat_ranking').select(
+        .from('v_league_goat_ranking')
+        .select(
           'manager_id, display_name, championships, win_pct, ppg, '
           'playoff_appearances, goat_score',
-        );
-    return StatsMappers.goatRanking(_mapRows(rows), managerIds);
+        )
+        .eq('league_id', leagueId)
+        .order('goat_score', ascending: false);
+    return StatsMappers.goatRanking(_mapRows(rows));
   }
 
-  Future<List<LuckIndexRow>> _fetchLuck(Set<String> managerIds) async {
-    final rows = await _client.from('v_luck_index').select(
-          'manager_id, display_name, actual_win_pct, expected_win_pct, luck',
-        );
-    return StatsMappers.luckIndex(_mapRows(rows), managerIds);
-  }
-
-  Future<List<RivalryPair>> _fetchRivalries(
-    Set<String> managerIds,
-    Map<String, String> names,
-  ) async {
+  Future<List<LuckIndexRow>> _fetchLuck(String leagueId) async {
     final rows = await _client
-        .from('v_rivalries')
-        .select('manager_a, manager_b, total_games, balance');
-    return StatsMappers.rivalries(_mapRows(rows), managerIds, names);
+        .from('v_league_luck_index')
+        .select(
+          'manager_id, display_name, actual_win_pct, expected_win_pct, luck',
+        )
+        .eq('league_id', leagueId)
+        .order('luck', ascending: false);
+    return StatsMappers.luckIndex(_mapRows(rows));
+  }
+
+  Future<List<AllTimeStatsRow>> _fetchAllTime(String leagueId) async {
+    final rows = await _client
+        .from('v_league_all_time_stats')
+        .select(
+          'manager_id, display_name, seasons, total_pf, total_pa, '
+          'wins, losses, ties, games, ppg, papg, win_pct, '
+          'playoff_appearances',
+        )
+        .eq('league_id', leagueId);
+    return StatsMappers.allTime(_mapRows(rows));
+  }
+
+  Future<List<RivalryPair>> _fetchRivalries(String leagueId) async {
+    final rows = await _client
+        .from('v_league_rivalries')
+        .select(
+          'manager_a, manager_b, manager_a_name, manager_b_name, '
+          'total_games, balance',
+        )
+        .eq('league_id', leagueId)
+        .order('total_games', ascending: false)
+        .order('balance', ascending: true);
+    return StatsMappers.rivalries(_mapRows(rows));
   }
 
   List<Map<String, dynamic>> _mapRows(List<dynamic> rows) {

@@ -1,3 +1,4 @@
+import 'package:sunday_madness_official/features/stats/domain/entities/all_time_stats_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/goat_ranking_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/league_stats.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/luck_index_row.dart';
@@ -39,6 +40,23 @@ class FakeStatsRepository implements StatsRepository {
                   balance: 2,
                 ),
               ],
+              allTime: [
+                AllTimeStatsRow(
+                  managerId: 'm1',
+                  displayName: 'Alice',
+                  seasons: 4,
+                  totalPf: 5304.5,
+                  totalPa: 4980.0,
+                  wins: 31,
+                  losses: 17,
+                  ties: 0,
+                  games: 48,
+                  playoffAppearances: 3,
+                  ppg: 110.5,
+                  papg: 103.8,
+                  winPct: 0.646,
+                ),
+              ],
             );
 
   LeagueStats _stats;
@@ -52,6 +70,7 @@ class FakeStatsRepository implements StatsRepository {
       goatRanking: _stats.goatRanking,
       luckIndex: _stats.luckIndex,
       rivalries: _stats.rivalries,
+      allTime: _stats.allTime,
     );
   }
 }

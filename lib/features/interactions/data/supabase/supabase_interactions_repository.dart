@@ -8,7 +8,7 @@ import 'package:sunday_madness_official/features/interactions/domain/failures/in
 import 'package:sunday_madness_official/features/interactions/domain/repositories/interactions_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Rivalen-Banner (`v_rivalry_banner` / `v_rivalries`) und Liga-Fakten.
+/// Rivalen-Banner (`v_rivalry_banner` / `v_league_rivalries`) und Liga-Fakten.
 class SupabaseInteractionsRepository implements InteractionsRepository {
   SupabaseInteractionsRepository({SupabaseClient? client})
       : _clientOverride = client;
@@ -87,14 +87,10 @@ class SupabaseInteractionsRepository implements InteractionsRepository {
     required String leagueId,
     required String managerId,
   }) async {
-    final leagueManagerIds = await _leagueManagerIds(leagueId);
-    if (!leagueManagerIds.contains(managerId)) {
-      return null;
-    }
-
     final rivalryRows = await _client
-        .from('v_rivalries')
-        .select('manager_a, manager_b, total_games, balance');
+        .from('v_league_rivalries')
+        .select('manager_a, manager_b, total_games, balance')
+        .eq('league_id', leagueId);
     final candidates = <({String opponentId, num totalGames, num balance})>[];
 
     for (final row in _mapRows(rivalryRows)) {
@@ -107,12 +103,8 @@ class SupabaseInteractionsRepository implements InteractionsRepository {
       if (!involvesMe) {
         continue;
       }
-      final opponentId = a == managerId ? b : a;
-      if (!leagueManagerIds.contains(opponentId)) {
-        continue;
-      }
       candidates.add((
-        opponentId: opponentId,
+        opponentId: a == managerId ? b : a,
         totalGames: row['total_games'] as num? ?? 0,
         balance: row['balance'] as num? ?? 0,
       ));
@@ -133,8 +125,9 @@ class SupabaseInteractionsRepository implements InteractionsRepository {
     final opponentId = candidates.first.opponentId;
     final results = await (
       _client
-          .from('v_head_to_head')
+          .from('v_league_head_to_head')
           .select('games, wins, losses, ties, avg_pf, avg_pa')
+          .eq('league_id', leagueId)
           .eq('manager_id', managerId)
           .eq('opponent_id', opponentId)
           .maybeSingle(),
@@ -218,16 +211,6 @@ class SupabaseInteractionsRepository implements InteractionsRepository {
       }
     }
     return best;
-  }
-
-  Future<Set<String>> _leagueManagerIds(String leagueId) async {
-    final rows = await _client
-        .from('season_entries')
-        .select('manager_id, seasons!inner(league_id)')
-        .eq('seasons.league_id', leagueId);
-    return {
-      for (final row in _mapRows(rows)) row['manager_id'] as String,
-    };
   }
 
   Future<String?> _fetchAvatarUrl(String managerId) async {

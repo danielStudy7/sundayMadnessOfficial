@@ -31,4 +31,21 @@ abstract final class StatsMessages {
   static String formatPpg(double value) {
     return value.toStringAsFixed(1);
   }
+
+  static String formatPoints(double value) {
+    return value.toStringAsFixed(1);
+  }
+
+  static String formatOptionalPct(double? value) {
+    return value == null ? '–' : formatPct(value);
+  }
+
+  static String formatOptionalPpg(double? value) {
+    return value == null ? '–' : formatPpg(value);
+  }
+
+  static String formatDiff(double value) {
+    final sign = value > 0 ? '+' : '';
+    return '$sign${value.toStringAsFixed(1)}';
+  }
 }

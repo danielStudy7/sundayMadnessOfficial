@@ -1,17 +1,19 @@
+import 'package:sunday_madness_official/features/stats/domain/entities/all_time_stats_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/goat_ranking_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/luck_index_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/rivalry_pair.dart';
 
-/// Übersetzt PostgREST-Rows der Stats-Views und filtert auf Liga-Manager.
+/// Übersetzt PostgREST-Rows der liga-genauen Stats-Views.
+///
+/// Die Views (`v_league_goat_ranking`, …) tragen `league_id` und werden
+/// bereits in der Abfrage auf die Liga eingegrenzt — hier wird nicht mehr
+/// nachgefiltert.
 abstract final class StatsMappers {
-  static List<GoatRankingRow> goatRanking(
-    List<Map<String, dynamic>> rows,
-    Set<String> leagueManagerIds,
-  ) {
+  static List<GoatRankingRow> goatRanking(List<Map<String, dynamic>> rows) {
     final result = <GoatRankingRow>[];
     for (final row in rows) {
       final managerId = row['manager_id'] as String?;
-      if (managerId == null || !leagueManagerIds.contains(managerId)) {
+      if (managerId == null) {
         continue;
       }
       result.add(
@@ -29,14 +31,11 @@ abstract final class StatsMappers {
     return result;
   }
 
-  static List<LuckIndexRow> luckIndex(
-    List<Map<String, dynamic>> rows,
-    Set<String> leagueManagerIds,
-  ) {
+  static List<LuckIndexRow> luckIndex(List<Map<String, dynamic>> rows) {
     final result = <LuckIndexRow>[];
     for (final row in rows) {
       final managerId = row['manager_id'] as String?;
-      if (managerId == null || !leagueManagerIds.contains(managerId)) {
+      if (managerId == null) {
         continue;
       }
       result.add(
@@ -52,13 +51,38 @@ abstract final class StatsMappers {
     return result;
   }
 
-  /// Filtert Rivalitäten, bei denen beide Manager zur Liga gehören, und
-  /// löst Namen über [nameById] auf.
-  static List<RivalryPair> rivalries(
-    List<Map<String, dynamic>> rows,
-    Set<String> leagueManagerIds,
-    Map<String, String> nameById,
-  ) {
+  /// Karriere-Werte je Manager, alphabetisch nach Anzeigename sortiert.
+  static List<AllTimeStatsRow> allTime(List<Map<String, dynamic>> rows) {
+    final result = <AllTimeStatsRow>[];
+    for (final row in rows) {
+      final managerId = row['manager_id'] as String?;
+      if (managerId == null) {
+        continue;
+      }
+      result.add(
+        AllTimeStatsRow(
+          managerId: managerId,
+          displayName: (row['display_name'] as String?) ?? 'Unbekannt',
+          seasons: asInt(row['seasons']),
+          totalPf: asDouble(row['total_pf']),
+          totalPa: asDouble(row['total_pa']),
+          wins: asInt(row['wins']),
+          losses: asInt(row['losses']),
+          ties: asInt(row['ties']),
+          games: asInt(row['games']),
+          playoffAppearances: asInt(row['playoff_appearances']),
+          ppg: asDoubleOrNull(row['ppg']),
+          papg: asDoubleOrNull(row['papg']),
+          winPct: asDoubleOrNull(row['win_pct']),
+        ),
+      );
+    }
+    result.sort((a, b) => compareNames(a.displayName, b.displayName));
+    return result;
+  }
+
+  /// Rivalitäten inkl. der beiden Manager-Namen aus der View.
+  static List<RivalryPair> rivalries(List<Map<String, dynamic>> rows) {
     final result = <RivalryPair>[];
     for (final row in rows) {
       final a = row['manager_a'] as String?;
@@ -66,15 +90,12 @@ abstract final class StatsMappers {
       if (a == null || b == null) {
         continue;
       }
-      if (!leagueManagerIds.contains(a) || !leagueManagerIds.contains(b)) {
-        continue;
-      }
       result.add(
         RivalryPair(
           managerAId: a,
           managerBId: b,
-          managerAName: nameById[a] ?? 'Unbekannt',
-          managerBName: nameById[b] ?? 'Unbekannt',
+          managerAName: (row['manager_a_name'] as String?) ?? 'Unbekannt',
+          managerBName: (row['manager_b_name'] as String?) ?? 'Unbekannt',
           totalGames: asInt(row['total_games']),
           balance: asInt(row['balance']),
         ),
@@ -82,6 +103,28 @@ abstract final class StatsMappers {
     }
     return result;
   }
+
+  /// Sortiert case-insensitiv; Umlaute landen bei ihrem Grundvokal statt
+  /// hinter `z`, wie es die Code-Point-Reihenfolge sonst täte.
+  static int compareNames(String a, String b) {
+    final byKey = _sortKey(a).compareTo(_sortKey(b));
+    return byKey != 0 ? byKey : a.compareTo(b);
+  }
+
+  static String _sortKey(String name) {
+    var key = name.toLowerCase();
+    for (final entry in _umlautFoldings.entries) {
+      key = key.replaceAll(entry.key, entry.value);
+    }
+    return key;
+  }
+
+  static const _umlautFoldings = {
+    'ä': 'a',
+    'ö': 'o',
+    'ü': 'u',
+    'ß': 'ss',
+  };
 
   static int asInt(Object? value) {
     if (value is int) {

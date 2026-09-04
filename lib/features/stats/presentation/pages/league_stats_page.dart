@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/stats/presentation/providers/stats_providers.dart';
+import 'package:sunday_madness_official/features/stats/presentation/widgets/all_time_stats_table.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/goat_leaderboard.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/luck_index_chart.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/rivalries_list.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/stats_error_view.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
-/// Liga-Statistiken: GOAT, Luck Index, Rivalitäten.
+/// Liga-Statistiken: All-Time, GOAT, Luck Index, Rivalitäten.
 class LeagueStatsPage extends ConsumerWidget {
   const LeagueStatsPage({required this.leagueId, super.key});
 
@@ -21,7 +22,7 @@ class LeagueStatsPage extends ConsumerWidget {
     final statsAsync = ref.watch(leagueStatsProvider(leagueId));
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Statistiken'),
@@ -29,6 +30,7 @@ class LeagueStatsPage extends ConsumerWidget {
           bottom: const TabBar(
             isScrollable: true,
             tabs: [
+              Tab(text: 'All-Time'),
               Tab(text: 'GOAT'),
               Tab(text: 'Luck'),
               Tab(text: 'Rivalitäten'),
@@ -56,6 +58,7 @@ class LeagueStatsPage extends ConsumerWidget {
               ),
               data: (stats) => TabBarView(
                 children: [
+                  AllTimeStatsTable(rows: stats.allTime),
                   GoatLeaderboard(rows: stats.goatRanking),
                   LuckIndexChart(rows: stats.luckIndex),
                   RivalriesList(rows: stats.rivalries),

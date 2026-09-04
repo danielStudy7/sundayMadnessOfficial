@@ -6,10 +6,10 @@ import 'package:sunday_madness_official/features/head_to_head/domain/entities/he
 import 'package:sunday_madness_official/features/head_to_head/domain/failures/head_to_head_failure.dart';
 import 'package:sunday_madness_official/features/head_to_head/domain/repositories/head_to_head_repository.dart';
 
-/// Lädt Manager und Bilanz aus `v_head_to_head`, gefiltert auf die Liga.
+/// Lädt Manager und Bilanz aus `v_league_head_to_head`.
 ///
-/// Die View ist global — Zugehörigkeit läuft über Manager-IDs aus
-/// `season_entries` der Liga-Seasons.
+/// Die View aggregiert je Liga, damit gemeinsame Duelle aus anderen Ligen
+/// die Bilanz nicht aufblähen.
 class SupabaseHeadToHeadRepository implements HeadToHeadRepository {
   SupabaseHeadToHeadRepository({SupabaseClient? client})
       : _clientOverride = client;
@@ -54,17 +54,19 @@ class SupabaseHeadToHeadRepository implements HeadToHeadRepository {
 
       final results = await (
         _client
-            .from('v_head_to_head')
+            .from('v_league_head_to_head')
             .select(
               'manager_id, opponent_id, games, wins, losses, ties, '
               'avg_pf, avg_pa, biggest_win_margin',
             )
+            .eq('league_id', leagueId)
             .eq('manager_id', managerId)
             .eq('opponent_id', opponentId)
             .maybeSingle(),
         _client
-            .from('v_head_to_head')
+            .from('v_league_head_to_head')
             .select('biggest_win_margin')
+            .eq('league_id', leagueId)
             .eq('manager_id', opponentId)
             .eq('opponent_id', managerId)
             .maybeSingle(),

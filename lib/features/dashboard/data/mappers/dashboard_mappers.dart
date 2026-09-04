@@ -54,14 +54,13 @@ abstract final class DashboardMappers {
   /// Höchster PPG unter den Liga-Managern; bei Gleichstand alphabetisch.
   static DashboardHighlight? topScorerFromStats(
     List<Map<String, dynamic>> rows,
-    Set<String> leagueManagerIds,
   ) {
     DashboardHighlight? best;
     double? bestPpg;
 
     for (final row in rows) {
       final managerId = row['manager_id'] as String?;
-      if (managerId == null || !leagueManagerIds.contains(managerId)) {
+      if (managerId == null) {
         continue;
       }
       final ppg = asDoubleOrNull(row['ppg']);
@@ -86,14 +85,13 @@ abstract final class DashboardMappers {
     return best;
   }
 
-  /// Platz 1 der View-Reihenfolge, gefiltert auf Liga-Manager.
+  /// Platz 1 der bereits nach `goat_score` sortierten View-Reihenfolge.
   static DashboardHighlight? goatFromRanking(
     List<Map<String, dynamic>> rows,
-    Set<String> leagueManagerIds,
   ) {
     for (final row in rows) {
       final managerId = row['manager_id'] as String?;
-      if (managerId == null || !leagueManagerIds.contains(managerId)) {
+      if (managerId == null) {
         continue;
       }
       return DashboardHighlight(

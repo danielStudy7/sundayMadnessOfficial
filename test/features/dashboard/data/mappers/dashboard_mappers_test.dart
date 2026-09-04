@@ -104,14 +104,9 @@ void main() {
   });
 
   group('DashboardMappers.topScorerFromStats', () {
-    test('wählt höchsten PPG innerhalb der Liga', () {
+    test('wählt höchsten PPG', () {
       final highlight = DashboardMappers.topScorerFromStats(
         [
-          {
-            'manager_id': 'out',
-            'display_name': 'Outsider',
-            'ppg': 200.0,
-          },
           {
             'manager_id': 'm2',
             'display_name': 'Bob',
@@ -123,7 +118,6 @@ void main() {
             'ppg': 112.3,
           },
         ],
-        {'m1', 'm2'},
       );
 
       expect(highlight?.managerId, 'm1');
@@ -133,14 +127,9 @@ void main() {
   });
 
   group('DashboardMappers.goatFromRanking', () {
-    test('nimmt den ersten Liga-Manager der View-Reihenfolge', () {
+    test('nimmt den ersten Eintrag der View-Reihenfolge', () {
       final highlight = DashboardMappers.goatFromRanking(
         [
-          {
-            'manager_id': 'out',
-            'display_name': 'Outsider',
-            'goat_score': 999.0,
-          },
           {
             'manager_id': 'm2',
             'display_name': 'Bob',
@@ -152,7 +141,6 @@ void main() {
             'goat_score': 70.0,
           },
         ],
-        {'m1', 'm2'},
       );
 
       expect(highlight?.managerId, 'm2');

@@ -35,14 +35,19 @@ read-only und schreibt nur in die Basistabellen. Datenpflege historischer Saison
 läuft am besten über ein Skript mit `service_role`-Key (umgeht RLS).
 
 ### View → Screen-Mapping
+Die `v_*`-Views aus `0003` aggregieren pro Manager über **alle** Ligen. Alles,
+was in einem Liga-Kontext angezeigt wird, liest deshalb die liga-genauen
+`v_league_*`-Views aus `0017` und filtert mit `where league_id = ?`.
+
 | View | Screen / Feature |
 |---|---|
-| `v_all_time_stats` | Liga-Dashboard, Manager-Profil |
-| `v_goat_ranking` | GOAT-Ranking (All-Time-Leaderboard) |
+| `v_league_all_time_stats` | All-Time-Tab, Top-Scorer im Liga-Dashboard |
+| `v_league_goat_ranking` | GOAT-Tab, GOAT-Highlight im Liga-Dashboard |
+| `v_league_head_to_head` | H2H-Vergleich (Manager A vs B), Rivalen-Banner |
+| `v_league_rivalries` | „Beste Rivalitäten"-Sektion |
+| `v_league_luck_index` | Luck-Tabelle |
+| `v_all_time_stats` | Manager-Profil (Karriere über alle Ligen) |
 | `v_trophy_room` | Trophy Room im Manager-Profil |
-| `v_head_to_head` | H2H-Vergleich (Manager A vs B) |
-| `v_rivalries` | „Beste Rivalitäten"-Sektion |
-| `v_luck_index` | Luck-Tabelle |
 | `v_toilet_bowl` | Toilet Bowl / Sacko-Historie |
 | `v_trade_evaluation` | Trade-Historie mit „Sieger" |
 
