@@ -5,7 +5,6 @@ import 'package:sunday_madness_official/features/stats/domain/entities/goat_rank
 import 'package:sunday_madness_official/features/stats/domain/entities/league_stats.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/luck_index_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/rivalry_pair.dart';
-import 'package:sunday_madness_official/features/stats/domain/entities/toilet_bowl_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/failures/stats_failure.dart';
 import 'package:sunday_madness_official/features/stats/domain/repositories/stats_repository.dart';
 
@@ -33,7 +32,6 @@ class SupabaseStatsRepository implements StatsRepository {
       final views = await (
         _fetchGoat(managerIds),
         _fetchLuck(managerIds),
-        _fetchToiletBowl(managerIds),
         _fetchRivalries(managerIds, names),
       ).wait;
 
@@ -41,8 +39,7 @@ class SupabaseStatsRepository implements StatsRepository {
         leagueId: leagueId,
         goatRanking: views.$1,
         luckIndex: views.$2,
-        toiletBowl: views.$3,
-        rivalries: views.$4,
+        rivalries: views.$3,
       );
     });
   }
@@ -85,13 +82,6 @@ class SupabaseStatsRepository implements StatsRepository {
           'manager_id, display_name, actual_win_pct, expected_win_pct, luck',
         );
     return StatsMappers.luckIndex(_mapRows(rows), managerIds);
-  }
-
-  Future<List<ToiletBowlRow>> _fetchToiletBowl(Set<String> managerIds) async {
-    final rows = await _client.from('v_toilet_bowl').select(
-          'manager_id, display_name, last_places, best_finish, avg_finish',
-        );
-    return StatsMappers.toiletBowl(_mapRows(rows), managerIds);
   }
 
   Future<List<RivalryPair>> _fetchRivalries(

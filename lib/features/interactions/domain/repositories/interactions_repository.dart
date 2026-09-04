@@ -9,6 +9,6 @@ abstract class InteractionsRepository {
     required String managerId,
   });
 
-  /// Ein zufälliger Fakt via RPC `random_league_fact`.
+  /// Ein zufälliger Fakt aus `v_league_facts`.
   Future<DailyLeagueFact?> fetchRandomLeagueFact(String leagueId);
 }

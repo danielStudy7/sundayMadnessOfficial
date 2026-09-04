@@ -8,10 +8,9 @@ import 'package:sunday_madness_official/features/stats/presentation/widgets/goat
 import 'package:sunday_madness_official/features/stats/presentation/widgets/luck_index_chart.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/rivalries_list.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/stats_error_view.dart';
-import 'package:sunday_madness_official/features/stats/presentation/widgets/toilet_bowl_list.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
-/// Liga-Statistiken: GOAT, Luck Index, Toilet Bowl, Rivalitäten.
+/// Liga-Statistiken: GOAT, Luck Index, Rivalitäten.
 class LeagueStatsPage extends ConsumerWidget {
   const LeagueStatsPage({required this.leagueId, super.key});
 
@@ -24,7 +23,7 @@ class LeagueStatsPage extends ConsumerWidget {
     final statsAsync = ref.watch(leagueStatsProvider(leagueId));
 
     return DefaultTabController(
-      length: 4,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Statistiken'),
@@ -39,7 +38,6 @@ class LeagueStatsPage extends ConsumerWidget {
             tabs: [
               Tab(text: 'GOAT'),
               Tab(text: 'Luck'),
-              Tab(text: 'Toilet Bowl'),
               Tab(text: 'Rivalitäten'),
             ],
           ),
@@ -67,7 +65,6 @@ class LeagueStatsPage extends ConsumerWidget {
                 children: [
                   GoatLeaderboard(rows: stats.goatRanking),
                   LuckIndexChart(rows: stats.luckIndex),
-                  ToiletBowlList(rows: stats.toiletBowl),
                   RivalriesList(rows: stats.rivalries),
                 ],
               ),

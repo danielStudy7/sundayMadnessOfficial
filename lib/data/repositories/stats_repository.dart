@@ -4,7 +4,6 @@ import 'package:sunday_madness_official/data/models/goat_ranking.dart';
 import 'package:sunday_madness_official/data/models/head_to_head.dart';
 import 'package:sunday_madness_official/data/models/luck_index.dart';
 import 'package:sunday_madness_official/data/models/rivalry.dart';
-import 'package:sunday_madness_official/data/models/toilet_bowl.dart';
 import 'package:sunday_madness_official/data/models/trade_evaluation.dart';
 import 'package:sunday_madness_official/data/models/trophy_room.dart';
 import 'package:sunday_madness_official/data/repositories/supabase_repository_base.dart';
@@ -48,11 +47,6 @@ class StatsRepository with SupabaseRepositoryBase {
   Future<List<LuckIndex>> fetchLuckIndex() async {
     final rows = await client.from('v_luck_index').select();
     return mapRows(rows).map(LuckIndex.fromJson).toList(growable: false);
-  }
-
-  Future<List<ToiletBowl>> fetchToiletBowl() async {
-    final rows = await client.from('v_toilet_bowl').select();
-    return mapRows(rows).map(ToiletBowl.fromJson).toList(growable: false);
   }
 
   Future<List<TradeEvaluation>> fetchTradeEvaluations({

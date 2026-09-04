@@ -15,6 +15,14 @@ class FeedRepository with SupabaseRepositoryBase {
 
   static const int defaultPageSize = 20;
 
+  /// Sacko ist aus der App entfernt, die DB-Trigger erzeugen die Items aber
+  /// weiter: einmal als `type = 'sacko'`, einmal als Fakt des Tages mit
+  /// `type = 'fact'` und `meta.category = 'sacko'`.
+  static const String _sacko = 'sacko';
+
+  static bool isVisible(FeedEntry entry) =>
+      entry.type != _sacko && entry.meta?['category'] != _sacko;
+
   Future<List<FeedItem>> fetchItems(
     String leagueId, {
     String? type,
@@ -55,24 +63,38 @@ class FeedRepository with SupabaseRepositoryBase {
     String leagueId, {
     String? type,
   }) async {
-    var query = client.from('v_feed').select().eq('league_id', leagueId);
+    var query = client
+        .from('v_feed')
+        .select()
+        .eq('league_id', leagueId)
+        .neq('type', _sacko);
     if (type != null) {
       query = query.eq('type', type);
     }
     final rows = await query.order('created_at', ascending: false);
-    return mapRows(rows).map(FeedEntry.fromJson).toList(growable: false);
+    return mapRows(rows)
+        .map(FeedEntry.fromJson)
+        .where(isVisible)
+        .toList(growable: false);
   }
 
   /// Chronologische Seite aus `v_feed` (neueste zuerst).
   ///
   /// [before] = Cursor: nur Einträge älter als dieser `created_at`.
+  ///
+  /// Liefert die Seite ungefiltert bis auf `type = 'sacko'`; der Aufrufer
+  /// entfernt Sacko-Fakten via [isVisible], nachdem er `hasMore` bestimmt hat.
   Future<List<FeedEntry>> fetchFeedPage(
     String leagueId, {
     DateTime? before,
     int limit = defaultPageSize,
     String? type,
   }) async {
-    var query = client.from('v_feed').select().eq('league_id', leagueId);
+    var query = client
+        .from('v_feed')
+        .select()
+        .eq('league_id', leagueId)
+        .neq('type', _sacko);
     if (type != null) {
       query = query.eq('type', type);
     }
@@ -84,11 +106,14 @@ class FeedRepository with SupabaseRepositoryBase {
     return mapRows(rows).map(FeedEntry.fromJson).toList(growable: false);
   }
 
+  /// Null auch für ausgeblendete Einträge — damit verwirft der Controller
+  /// Sacko-Items aus Realtime-Inserts und entfernt sie aus der Liste.
   Future<FeedEntry?> fetchFeedEntry(String id) async {
     final row =
         await client.from('v_feed').select().eq('id', id).maybeSingle();
     if (row == null) return null;
-    return FeedEntry.fromJson(Map<String, dynamic>.from(row));
+    final entry = FeedEntry.fromJson(Map<String, dynamic>.from(row));
+    return isVisible(entry) ? entry : null;
   }
 
   Future<List<FeedCommentView>> fetchCommentViews(String feedItemId) async {

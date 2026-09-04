@@ -80,16 +80,17 @@ class FeedController
   }
 
   Future<FeedPageState> _loadPage({DateTime? before}) async {
-    final items = await _repo.fetchFeedPage(
+    final page = await _repo.fetchFeedPage(
       _leagueId,
       before: before,
       limit: FeedRepository.defaultPageSize,
     );
+    final items = page.where(FeedRepository.isVisible).toList(growable: false);
     final myReactions = await _loadMyReactions(items);
     return FeedPageState(
       items: items,
       myReactions: myReactions,
-      hasMore: items.length >= FeedRepository.defaultPageSize,
+      hasMore: page.length >= FeedRepository.defaultPageSize,
     );
   }
 
@@ -257,11 +258,12 @@ class FeedController
 
     state = AsyncData(current.copyWith(isLoadingMore: true));
     try {
-      final more = await _repo.fetchFeedPage(
+      final page = await _repo.fetchFeedPage(
         _leagueId,
         before: cursor,
         limit: FeedRepository.defaultPageSize,
       );
+      final more = page.where(FeedRepository.isVisible).toList(growable: false);
       final extraReactions = await _loadMyReactions(more);
       final latest = state.valueOrNull ?? current;
       final seen = latest.items.map((e) => e.id).toSet();
@@ -270,7 +272,7 @@ class FeedController
         latest.copyWith(
           items: [...latest.items, ...appended],
           myReactions: {...latest.myReactions, ...extraReactions},
-          hasMore: more.length >= FeedRepository.defaultPageSize,
+          hasMore: page.length >= FeedRepository.defaultPageSize,
           isLoadingMore: false,
         ),
       );

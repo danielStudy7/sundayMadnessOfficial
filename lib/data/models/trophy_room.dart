@@ -13,7 +13,6 @@ abstract class TrophyRoom with _$TrophyRoom {
     required String display_name,
     @NumIntConverter() required int championships,
     @NumIntConverter() required int runner_ups,
-    @NumIntConverter() required int toilet_bowls,
     @NumIntConverter() required int regular_season_titles,
   }) = _TrophyRoom;
 

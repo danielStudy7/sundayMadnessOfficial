@@ -1,4 +1,4 @@
-/// Zufälliger Ligafakt aus `random_league_fact`.
+/// Zufälliger Ligafakt aus `v_league_facts`.
 class DailyLeagueFact {
   const DailyLeagueFact({
     required this.category,

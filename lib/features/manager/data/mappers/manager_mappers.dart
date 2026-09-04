@@ -25,7 +25,6 @@ abstract final class ManagerMappers {
     return TrophyRoom(
       championships: asInt(row['championships']),
       runnerUps: asInt(row['runner_ups']),
-      toiletBowls: asInt(row['toilet_bowls']),
       regularSeasonTitles: asInt(row['regular_season_titles']),
     );
   }

@@ -75,27 +75,6 @@ void main() {
     });
   });
 
-  group('StatsMappers.toiletBowl', () {
-    test('filtert und mappt Finish-Werte', () {
-      final rows = StatsMappers.toiletBowl(
-        [
-          {
-            'manager_id': 'm3',
-            'display_name': 'Charlie',
-            'last_places': 3,
-            'best_finish': 2,
-            'avg_finish': 5.5,
-          },
-        ],
-        leagueIds,
-      );
-
-      expect(rows.single.lastPlaces, 3);
-      expect(rows.single.bestFinish, 2);
-      expect(rows.single.avgFinish, 5.5);
-    });
-  });
-
   group('StatsMappers.rivalries', () {
     test('filtert Paare und löst Namen auf', () {
       final rows = StatsMappers.rivalries(

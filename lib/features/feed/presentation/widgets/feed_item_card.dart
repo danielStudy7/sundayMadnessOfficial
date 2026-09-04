@@ -133,7 +133,6 @@ class _TypeBadge extends StatelessWidget {
       'result' => ('Ergebnis', Icons.sports_score_outlined),
       'trade' => ('Trade', Icons.gavel_outlined),
       'champion' => ('Champion', Icons.emoji_events),
-      'sacko' => ('Sacko', Icons.sentiment_very_dissatisfied_outlined),
       'fact' => ('Fakt', Icons.format_quote),
       'achievement' => ('Badge', Icons.military_tech_outlined),
       'record' => ('Rekord', Icons.timeline),
@@ -186,13 +185,6 @@ class _TypeBody extends StatelessWidget {
           style: theme.textTheme.bodyLarge?.copyWith(
             color: AppTheme.trophyAmber,
             fontWeight: FontWeight.w600,
-          ),
-        ),
-      'sacko' => _TextBody(
-          entry: entry,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontStyle: FontStyle.italic,
-            color: theme.colorScheme.error.withValues(alpha: 0.95),
           ),
         ),
       'fact' => _FactBody(entry: entry),
@@ -401,12 +393,6 @@ class _CardStyle {
           border: AppTheme.trophyAmber.withValues(alpha: 0.55),
           accent: AppTheme.trophyAmber,
           titleColor: AppTheme.trophyAmber,
-        ),
-      'sacko' => _CardStyle(
-          background: scheme.error.withValues(alpha: 0.10),
-          border: scheme.error.withValues(alpha: 0.45),
-          accent: scheme.error,
-          titleColor: scheme.error,
         ),
       'trade' => _CardStyle(
           background: scheme.primary.withValues(alpha: 0.08),

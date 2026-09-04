@@ -12,7 +12,7 @@ abstract final class AppTheme {
   /// Stadion-Nachtblau — Hintergrund abseits der Material-Surfaces.
   static const Color midnightField = Color(0xFF0C1116);
 
-  /// Penalty-Rot — Fehler, Sacko, Toilet Bowl.
+  /// Penalty-Rot — Fehler und Negativ-Akzente.
   static const Color penaltyRed = Color(0xFFD84343);
 
   static ColorScheme get _darkScheme => ColorScheme.fromSeed(

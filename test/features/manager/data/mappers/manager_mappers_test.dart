@@ -49,13 +49,11 @@ void main() {
       final room = ManagerMappers.trophyRoom({
         'championships': 2,
         'runner_ups': 1,
-        'toilet_bowls': 0,
         'regular_season_titles': 3,
       });
 
       expect(room.championships, 2);
       expect(room.runnerUps, 1);
-      expect(room.toiletBowls, 0);
       expect(room.regularSeasonTitles, 3);
       expect(room.hasAny, isTrue);
     });
@@ -64,12 +62,11 @@ void main() {
       final room = ManagerMappers.trophyRoom({
         'championships': 1.0,
         'runner_ups': 0.0,
-        'toilet_bowls': 2.0,
-        'regular_season_titles': 0.0,
+        'regular_season_titles': 2.0,
       });
 
       expect(room.championships, 1);
-      expect(room.toiletBowls, 2);
+      expect(room.regularSeasonTitles, 2);
       expect(ManagerMappers.trophyRoom(null).hasAny, isFalse);
     });
   });

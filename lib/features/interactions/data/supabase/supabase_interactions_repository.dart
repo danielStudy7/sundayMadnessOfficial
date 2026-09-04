@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:sunday_madness_official/features/interactions/data/mappers/interactions_exception_mapper.dart';
 import 'package:sunday_madness_official/features/interactions/data/mappers/interactions_mappers.dart';
 import 'package:sunday_madness_official/features/interactions/domain/entities/daily_league_fact.dart';
@@ -6,12 +8,18 @@ import 'package:sunday_madness_official/features/interactions/domain/failures/in
 import 'package:sunday_madness_official/features/interactions/domain/repositories/interactions_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Rivalen-Banner (`v_rivalry_banner` / `v_rivalries`) und Fakt-RPC.
+/// Rivalen-Banner (`v_rivalry_banner` / `v_rivalries`) und Liga-Fakten.
 class SupabaseInteractionsRepository implements InteractionsRepository {
   SupabaseInteractionsRepository({SupabaseClient? client})
       : _clientOverride = client;
 
+  /// Sacko ist aus der App entfernt, `v_league_facts` liefert die Kategorie
+  /// aber weiter.
+  static const String _sackoCategory = 'sacko';
+
   final SupabaseClient? _clientOverride;
+
+  final _random = Random();
 
   SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
@@ -38,19 +46,19 @@ class SupabaseInteractionsRepository implements InteractionsRepository {
   @override
   Future<DailyLeagueFact?> fetchRandomLeagueFact(String leagueId) {
     return _guard(() async {
-      final rows = await _client.rpc(
-        'random_league_fact',
-        params: {'lid': leagueId},
-      );
-      final mapped = _mapRows(rows as List);
-      if (mapped.isEmpty) {
+      final rows = await _client
+          .from('v_league_facts')
+          .select('category, fact, manager_id, year')
+          .eq('league_id', leagueId)
+          .neq('category', _sackoCategory);
+      final facts = _mapRows(rows)
+          .map(InteractionsMappers.fact)
+          .where((fact) => fact.fact.trim().isNotEmpty)
+          .toList(growable: false);
+      if (facts.isEmpty) {
         return null;
       }
-      final fact = InteractionsMappers.fact(mapped.first);
-      if (fact.fact.trim().isEmpty) {
-        return null;
-      }
-      return fact;
+      return facts[_random.nextInt(facts.length)];
     });
   }
 

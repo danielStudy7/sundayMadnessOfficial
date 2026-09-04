@@ -17,7 +17,6 @@ class FakeManagerRepository implements ManagerRepository {
               trophyRoom: TrophyRoom(
                 championships: 2,
                 runnerUps: 1,
-                toiletBowls: 0,
                 regularSeasonTitles: 3,
               ),
               allTimeStats: ManagerAllTimeStats(

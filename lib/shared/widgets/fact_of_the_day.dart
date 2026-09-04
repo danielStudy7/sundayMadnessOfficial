@@ -6,7 +6,7 @@ import 'package:sunday_madness_official/features/interactions/presentation/provi
 import 'package:sunday_madness_official/features/interactions/presentation/utils/interactions_messages.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
-/// Fakt des Tages: RPC `random_league_fact` mit Würfel-Button.
+/// Fakt des Tages aus `v_league_facts` mit Würfel-Button.
 class FactOfTheDay extends ConsumerWidget {
   const FactOfTheDay({required this.leagueId, super.key});
 

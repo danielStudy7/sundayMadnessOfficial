@@ -3,7 +3,7 @@ import 'package:sunday_madness_official/core/theme.dart';
 import 'package:sunday_madness_official/features/manager/domain/entities/trophy_room.dart';
 import 'package:sunday_madness_official/features/manager/presentation/widgets/manager_empty_state.dart';
 
-/// Trophy Room: Championships, Runner-ups, Toilet Bowls, Regular-Season-Titel.
+/// Trophy Room: Championships, Runner-ups, Regular-Season-Titel.
 class TrophyRoomSection extends StatelessWidget {
   const TrophyRoomSection({required this.trophyRoom, super.key});
 
@@ -55,12 +55,6 @@ class TrophyRoomSection extends StatelessWidget {
                   label: 'Runner-ups',
                   count: trophyRoom.runnerUps,
                   color: scheme.onSurfaceVariant,
-                ),
-                _TrophyTile(
-                  icon: Icons.water_drop_outlined,
-                  label: 'Toilet Bowls',
-                  count: trophyRoom.toiletBowls,
-                  color: AppTheme.penaltyRed,
                 ),
                 _TrophyTile(
                   icon: Icons.calendar_month_outlined,

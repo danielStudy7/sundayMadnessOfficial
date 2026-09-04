@@ -42,7 +42,7 @@ class SupabaseManagerRepository implements ManagerRepository {
             .from('v_trophy_room')
             .select(
               'manager_id, display_name, championships, runner_ups, '
-              'toilet_bowls, regular_season_titles',
+              'regular_season_titles',
             )
             .eq('manager_id', managerId)
             .maybeSingle(),

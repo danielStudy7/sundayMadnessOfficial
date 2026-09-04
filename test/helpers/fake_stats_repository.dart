@@ -2,7 +2,6 @@ import 'package:sunday_madness_official/features/stats/domain/entities/goat_rank
 import 'package:sunday_madness_official/features/stats/domain/entities/league_stats.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/luck_index_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/entities/rivalry_pair.dart';
-import 'package:sunday_madness_official/features/stats/domain/entities/toilet_bowl_row.dart';
 import 'package:sunday_madness_official/features/stats/domain/repositories/stats_repository.dart';
 
 class FakeStatsRepository implements StatsRepository {
@@ -30,15 +29,6 @@ class FakeStatsRepository implements StatsRepository {
                   expectedWinPct: 0.55,
                 ),
               ],
-              toiletBowl: [
-                ToiletBowlRow(
-                  managerId: 'm2',
-                  displayName: 'Bob',
-                  lastPlaces: 2,
-                  bestFinish: 3,
-                  avgFinish: 6.5,
-                ),
-              ],
               rivalries: [
                 RivalryPair(
                   managerAId: 'm1',
@@ -61,7 +51,6 @@ class FakeStatsRepository implements StatsRepository {
       leagueId: leagueId,
       goatRanking: _stats.goatRanking,
       luckIndex: _stats.luckIndex,
-      toiletBowl: _stats.toiletBowl,
       rivalries: _stats.rivalries,
     );
   }
