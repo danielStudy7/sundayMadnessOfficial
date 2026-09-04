@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/stats/presentation/providers/stats_providers.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/goat_leaderboard.dart';
@@ -27,11 +25,6 @@ class LeagueStatsPage extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Statistiken'),
-          leading: IconButton(
-            tooltip: 'Zum Feed',
-            onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
-            icon: const Icon(Icons.arrow_back),
-          ),
           actions: const [AccountMenuButton()],
           bottom: const TabBar(
             isScrollable: true,

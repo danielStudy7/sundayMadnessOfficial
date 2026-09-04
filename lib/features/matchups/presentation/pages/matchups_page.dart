@@ -48,11 +48,6 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(MatchupMessages.title),
-        leading: IconButton(
-          tooltip: 'Zum Feed',
-          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
         actions: [
           if (canSleeperSync)
             IconButton(

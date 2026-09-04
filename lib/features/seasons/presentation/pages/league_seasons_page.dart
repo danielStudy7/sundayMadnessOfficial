@@ -28,11 +28,6 @@ class LeagueSeasonsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(SeasonMessages.title),
-        leading: IconButton(
-          tooltip: 'Zum Dashboard',
-          onPressed: () => context.go(AppRoutes.leagueDashboard(leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
         actions: const [AccountMenuButton()],
       ),
       floatingActionButton: canManage

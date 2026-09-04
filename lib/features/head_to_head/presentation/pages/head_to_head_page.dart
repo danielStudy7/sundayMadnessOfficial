@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/layout/breakpoints.dart';
-import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/head_to_head/domain/entities/head_to_head_manager.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/providers/head_to_head_providers.dart';
@@ -29,11 +27,6 @@ class HeadToHeadPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Head-to-Head'),
-        leading: IconButton(
-          tooltip: 'Zum Feed',
-          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
         actions: const [AccountMenuButton()],
       ),
       body: SafeArea(

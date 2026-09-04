@@ -33,11 +33,6 @@ class TradesPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Trades'),
-        leading: IconButton(
-          tooltip: 'Zum Feed',
-          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
         actions: const [AccountMenuButton()],
       ),
       floatingActionButton: canManage

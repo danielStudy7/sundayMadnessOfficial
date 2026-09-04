@@ -106,33 +106,7 @@ class _FeedPageState extends ConsumerState<FeedPage> {
           onPressed: () => context.go(AppRoutes.leagues),
           icon: const Icon(Icons.arrow_back),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Dashboard',
-            onPressed: () =>
-                context.push(AppRoutes.leagueDashboard(widget.leagueId)),
-            icon: const Icon(Icons.dashboard_outlined),
-          ),
-          IconButton(
-            tooltip: 'Mitglieder',
-            onPressed: () =>
-                context.push(AppRoutes.leagueMembers(widget.leagueId)),
-            icon: const Icon(Icons.group_outlined),
-          ),
-          IconButton(
-            tooltip: 'Statistiken',
-            onPressed: () =>
-                context.push(AppRoutes.leagueStats(widget.leagueId)),
-            icon: const Icon(Icons.bar_chart_outlined),
-          ),
-          IconButton(
-            tooltip: 'Trades',
-            onPressed: () =>
-                context.push(AppRoutes.leagueTrades(widget.leagueId)),
-            icon: const Icon(Icons.swap_horiz),
-          ),
-          const AccountMenuButton(),
-        ],
+        actions: const [AccountMenuButton()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _compose,

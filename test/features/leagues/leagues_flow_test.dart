@@ -10,6 +10,7 @@ import 'package:sunday_madness_official/features/auth/presentation/providers/aut
 import 'package:sunday_madness_official/features/leagues/domain/entities/invite_status.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_invitation.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/member_role.dart';
+import 'package:sunday_madness_official/features/leagues/presentation/pages/league_members_page.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 
 import '../../helpers/fake_access_gate_store.dart';
@@ -117,7 +118,15 @@ void main() {
     container.read(goRouterProvider).push(AppRoutes.leagueMembers(league.id));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mitglieder'), findsOneWidget);
+    // Die Liga-Navigation trägt ebenfalls ein „Mitglieder“ — hier ist die
+    // Überschrift auf der Seite gemeint.
+    expect(
+      find.descendant(
+        of: find.byType(LeagueMembersPage),
+        matching: find.text('Mitglieder'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Einladungen'), findsNothing);
     expect(find.widgetWithText(FloatingActionButton, 'Einladen'), findsNothing);
   });

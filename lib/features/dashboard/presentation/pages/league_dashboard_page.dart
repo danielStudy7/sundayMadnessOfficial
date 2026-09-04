@@ -200,11 +200,6 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Liga-Dashboard'),
-        leading: IconButton(
-          tooltip: 'Zum Feed',
-          onPressed: () => context.go(AppRoutes.leagueFeed(widget.leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
         actions: [
           if (_isSleeperSyncing || _isImporting)
             const Padding(
@@ -221,10 +216,6 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
                   _importExcel();
                 case _DashboardMenuAction.seasons:
                   context.push(AppRoutes.leagueSeasons(widget.leagueId));
-                case _DashboardMenuAction.members:
-                  context.push(AppRoutes.leagueMembers(widget.leagueId));
-                case _DashboardMenuAction.stats:
-                  context.go(AppRoutes.leagueStats(widget.leagueId));
               }
             },
             itemBuilder: (context) => [
@@ -257,22 +248,6 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
                     title: Text('Saisons importieren'),
                   ),
                 ),
-              const PopupMenuItem(
-                value: _DashboardMenuAction.members,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.group_outlined),
-                  title: Text('Mitglieder'),
-                ),
-              ),
-              const PopupMenuItem(
-                value: _DashboardMenuAction.stats,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.bar_chart_outlined),
-                  title: Text('Statistiken'),
-                ),
-              ),
             ],
           ),
           const AccountMenuButton(),
@@ -347,8 +322,6 @@ enum _DashboardMenuAction {
   sleeperSync,
   importExcel,
   seasons,
-  members,
-  stats,
 }
 
 class _DashboardBody extends StatelessWidget {
@@ -388,8 +361,6 @@ class _DashboardBody extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             _StandingsSection(dashboard: dashboard),
-            const SizedBox(height: 24),
-            _QuickLinks(leagueId: dashboard.leagueId),
           ],
         );
 
@@ -679,57 +650,6 @@ class _EmptyDashboardView extends StatelessWidget {
             ),
           ),
         ],
-      ],
-    );
-  }
-}
-
-class _QuickLinks extends StatelessWidget {
-  const _QuickLinks({required this.leagueId});
-
-  final String leagueId;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
-          icon: const Icon(Icons.dynamic_feed_outlined, size: 18),
-          label: const Text('Feed'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leagueStats(leagueId)),
-          icon: const Icon(Icons.bar_chart_outlined, size: 18),
-          label: const Text('Statistiken'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leagueHeadToHead(leagueId)),
-          icon: const Icon(Icons.sports_kabaddi_outlined, size: 18),
-          label: const Text('Head-to-Head'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leagueMatchups(leagueId)),
-          icon: const Icon(Icons.event_available_outlined, size: 18),
-          label: const Text('Spieltage'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leaguePickem(leagueId)),
-          icon: const Icon(Icons.sports_score_outlined, size: 18),
-          label: const Text('Wochentipps'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leagueWhatIf(leagueId)),
-          icon: const Icon(Icons.alt_route_outlined, size: 18),
-          label: const Text('Was-wäre-wenn'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.leagueTrades(leagueId)),
-          icon: const Icon(Icons.swap_horiz, size: 18),
-          label: const Text('Trades'),
-        ),
       ],
     );
   }

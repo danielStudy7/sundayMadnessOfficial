@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
@@ -71,11 +69,6 @@ class _PickemPageState extends ConsumerState<PickemPage>
     return Scaffold(
       appBar: AppBar(
         title: const Text(PickemMessages.title),
-        leading: IconButton(
-          tooltip: 'Zum Feed',
-          onPressed: () => context.go(AppRoutes.leagueFeed(leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
         actions: [
           if (canManage)
             IconButton(

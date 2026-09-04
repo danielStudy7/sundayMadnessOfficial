@@ -33,6 +33,7 @@ import 'package:sunday_madness_official/features/stats/presentation/pages/league
 import 'package:sunday_madness_official/features/trades/presentation/pages/trade_tribunal_page.dart';
 import 'package:sunday_madness_official/features/trades/presentation/pages/trades_page.dart';
 import 'package:sunday_madness_official/features/what_if/presentation/pages/what_if_page.dart';
+import 'package:sunday_madness_official/shared/widgets/league_nav_shell.dart';
 
 export 'package:sunday_madness_official/core/app_routes.dart';
 
@@ -207,24 +208,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           token: state.uri.queryParameters[AppRoutes.invitationTokenParam],
         ),
       ),
-      GoRoute(
-        path: AppRoutes.leagueFeedPattern,
-        name: FeedPage.routeName,
-        builder: (context, state) =>
-            FeedPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: AppRoutes.leagueDashboardPattern,
-        name: LeagueDashboardPage.routeName,
-        builder: (context, state) =>
-            LeagueDashboardPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: AppRoutes.leagueMembersPattern,
-        name: LeagueMembersPage.routeName,
-        builder: (context, state) =>
-            LeagueMembersPage(leagueId: state.pathParameters['id']!),
-      ),
+      // Detailseiten stehen bewusst vor der ShellRoute: `/seasons/:seasonId`
+      // muss vor `/seasons` geprüft werden. Sie tragen keine Liga-Navigation,
+      // dort ist der Zurück-Weg der richtige.
       GoRoute(
         path: AppRoutes.leagueSeasonDetailPattern,
         name: SeasonDetailPage.routeName,
@@ -232,24 +218,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           leagueId: state.pathParameters['id']!,
           seasonId: state.pathParameters['seasonId']!,
         ),
-      ),
-      GoRoute(
-        path: AppRoutes.leagueSeasonsPattern,
-        name: LeagueSeasonsPage.routeName,
-        builder: (context, state) =>
-            LeagueSeasonsPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: AppRoutes.leagueStatsPattern,
-        name: LeagueStatsPage.routeName,
-        builder: (context, state) =>
-            LeagueStatsPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: AppRoutes.leagueHeadToHeadPattern,
-        name: HeadToHeadPage.routeName,
-        builder: (context, state) =>
-            HeadToHeadPage(leagueId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.leagueMatchupDetailPattern,
@@ -260,24 +228,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.leagueMatchupsPattern,
-        name: MatchupsPage.routeName,
-        builder: (context, state) =>
-            MatchupsPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: AppRoutes.leaguePickemPattern,
-        name: PickemPage.routeName,
-        builder: (context, state) =>
-            PickemPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: AppRoutes.leagueWhatIfPattern,
-        name: WhatIfPage.routeName,
-        builder: (context, state) =>
-            WhatIfPage(leagueId: state.pathParameters['id']!),
-      ),
-      GoRoute(
         path: AppRoutes.leagueTradeTribunalPattern,
         name: TradeTribunalPage.routeName,
         builder: (context, state) => TradeTribunalPage(
@@ -285,11 +235,73 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           tradeId: state.pathParameters['tradeId']!,
         ),
       ),
-      GoRoute(
-        path: AppRoutes.leagueTradesPattern,
-        name: TradesPage.routeName,
-        builder: (context, state) =>
-            TradesPage(leagueId: state.pathParameters['id']!),
+      ShellRoute(
+        builder: (context, state, child) => LeagueNavShell(
+          location: state.uri.path,
+          child: child,
+        ),
+        routes: [
+          GoRoute(
+            path: AppRoutes.leagueFeedPattern,
+            name: FeedPage.routeName,
+            builder: (context, state) =>
+                FeedPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueDashboardPattern,
+            name: LeagueDashboardPage.routeName,
+            builder: (context, state) =>
+                LeagueDashboardPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueMembersPattern,
+            name: LeagueMembersPage.routeName,
+            builder: (context, state) =>
+                LeagueMembersPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueSeasonsPattern,
+            name: LeagueSeasonsPage.routeName,
+            builder: (context, state) =>
+                LeagueSeasonsPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueStatsPattern,
+            name: LeagueStatsPage.routeName,
+            builder: (context, state) =>
+                LeagueStatsPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueHeadToHeadPattern,
+            name: HeadToHeadPage.routeName,
+            builder: (context, state) =>
+                HeadToHeadPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueMatchupsPattern,
+            name: MatchupsPage.routeName,
+            builder: (context, state) =>
+                MatchupsPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leaguePickemPattern,
+            name: PickemPage.routeName,
+            builder: (context, state) =>
+                PickemPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueWhatIfPattern,
+            name: WhatIfPage.routeName,
+            builder: (context, state) =>
+                WhatIfPage(leagueId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.leagueTradesPattern,
+            name: TradesPage.routeName,
+            builder: (context, state) =>
+                TradesPage(leagueId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.managerPattern,
