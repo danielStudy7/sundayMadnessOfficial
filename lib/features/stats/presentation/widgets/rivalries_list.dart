@@ -15,8 +15,8 @@ class RivalriesList extends StatelessWidget {
         icon: Icons.sports_kabaddi_outlined,
         title: 'Noch keine Rivalitäten',
         body:
-            'Rivalitäten brauchen Matchup-Daten — mindestens fünf gemeinsame '
-            'Spiele zwischen zwei Managern.',
+            'Rivalitäten brauchen Matchup-Daten — bereits das erste '
+            'gemeinsame Spiel zwischen zwei Managern zählt.',
       );
     }
 
@@ -35,7 +35,8 @@ class RivalriesList extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Paare mit ≥ 5 Spielen, sortiert nach Häufigkeit und Ausgeglichenheit',
+          'Paare ab dem ersten gemeinsamen Spiel, sortiert nach '
+          'Häufigkeit und Ausgeglichenheit',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),

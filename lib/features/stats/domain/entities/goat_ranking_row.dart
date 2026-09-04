@@ -1,4 +1,6 @@
-/// Eine Zeile aus `v_goat_ranking` inkl. Score-Bausteine.
+/// Eine Zeile aus `v_league_goat_ranking` inkl. Score-Bausteine.
+///
+/// Die View zählt nur abgeschlossene Saisons (`seasons.is_complete`).
 class GoatRankingRow {
   const GoatRankingRow({
     required this.managerId,

@@ -18,7 +18,8 @@ class GoatLeaderboard extends StatelessWidget {
         icon: Icons.military_tech_outlined,
         title: 'Noch kein GOAT-Ranking',
         body:
-            'Sobald Saison-Ergebnisse importiert sind, erscheint hier das '
+            'Das Ranking zählt erst abgeschlossene Saisons. Sobald '
+            'mindestens eine Saison abgeschlossen ist, erscheint hier das '
             'All-Time-Leaderboard mit gewichtetem Score.',
       );
     }
@@ -38,7 +39,8 @@ class GoatLeaderboard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Gewichtet: Titel ×40 + Playoffs ×5 + Win-% ×60 + PPG-Delta ×2',
+          'Nur abgeschlossene Saisons · Titel ×40 + Playoffs ×5 + '
+          'Win-% ×60 + PPG-Delta ×2',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),

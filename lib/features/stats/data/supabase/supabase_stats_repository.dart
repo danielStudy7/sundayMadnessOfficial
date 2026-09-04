@@ -9,10 +9,11 @@ import 'package:sunday_madness_official/features/stats/domain/entities/rivalry_p
 import 'package:sunday_madness_official/features/stats/domain/failures/stats_failure.dart';
 import 'package:sunday_madness_official/features/stats/domain/repositories/stats_repository.dart';
 
-/// Lädt die liga-genauen Stats-Views (`v_league_*` aus 0017).
+/// Lädt die liga-genauen Stats-Views (`v_league_*` aus 0017/0018).
 ///
 /// Die Views aggregieren pro Liga, deshalb reicht `league_id` als Filter:
 /// Saisons anderer Ligen fließen nicht in Bilanz, PPG, Score oder Luck ein.
+/// Der GOAT-Score (0018) zählt nur Saisons mit `is_complete`.
 /// Die View-Reihenfolge wird explizit mitgeschickt, weil PostgREST das
 /// `order by` einer View bei gefilterten Abfragen nicht garantiert.
 class SupabaseStatsRepository implements StatsRepository {
