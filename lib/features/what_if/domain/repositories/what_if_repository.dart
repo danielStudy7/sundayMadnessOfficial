@@ -11,7 +11,7 @@ abstract interface class WhatIfRepository {
   /// Manager mit Season-Eintrag in der gewählten Saison.
   Future<List<WhatIfManager>> fetchManagers(String seasonId);
 
-  /// Ob die Saison mindestens ein finales Matchup hat.
+  /// Ob die Saison mindestens ein finales Regular-Season-Matchup hat.
   Future<bool> hasFinalMatchups(String seasonId);
 
   /// Zusammenfassung aus `v_what_if_summary` für einen Manager.

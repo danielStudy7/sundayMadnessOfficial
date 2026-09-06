@@ -39,7 +39,7 @@ class LeagueDashboard {
   final bool seasonComplete;
   final List<StandingRow> standings;
 
-  /// Karriere-PPG aus `v_all_time_stats`.
+  /// Karriere-PPG aus `v_league_all_time_stats` (nur abgeschlossene Saisons).
   final DashboardHighlight? allTimeTopScorer;
 
   /// Platz 1 aus `v_league_goat_ranking` (nur abgeschlossene Saisons).

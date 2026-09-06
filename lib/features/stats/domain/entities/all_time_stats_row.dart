@@ -1,4 +1,6 @@
-/// Eine Zeile aus `v_all_time_stats`: Karriere-Werte eines Managers.
+/// Eine Zeile aus `v_league_all_time_stats`: Karriere-Werte eines Managers.
+///
+/// Die View zählt nur abgeschlossene Saisons (`seasons.is_complete`).
 class AllTimeStatsRow {
   const AllTimeStatsRow({
     required this.managerId,

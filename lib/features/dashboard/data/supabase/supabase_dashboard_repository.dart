@@ -12,7 +12,8 @@ import 'package:sunday_madness_official/features/dashboard/domain/repositories/d
 ///
 /// Die Highlights kommen aus den liga-genauen Views (`v_league_all_time_stats`,
 /// `v_league_goat_ranking`), damit PPG und GOAT-Score nur Saisons dieser Liga
-/// enthalten. Der GOAT-Score zählt erst Saisons mit `is_complete`.
+/// enthalten. GOAT-Score und All-Time-PPG zählen erst Saisons mit
+/// `is_complete`.
 class SupabaseDashboardRepository implements DashboardRepository {
   SupabaseDashboardRepository({SupabaseClient? client})
       : _clientOverride = client;

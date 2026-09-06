@@ -1,4 +1,4 @@
-/// All-Time-Kennzahlen aus `v_all_time_stats`.
+/// All-Time-Kennzahlen aus `v_all_time_stats` (nur abgeschlossene Saisons).
 class ManagerAllTimeStats {
   const ManagerAllTimeStats({
     required this.seasons,

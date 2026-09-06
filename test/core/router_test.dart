@@ -103,7 +103,7 @@ void main() {
 
     await harness.go(tester, AppRoutes.leagueDashboard('42'));
     expect(find.widgetWithText(AppBar, 'Liga-Dashboard'), findsOneWidget);
-    expect(find.text('All-Time'), findsOneWidget);
+    expect(find.text('Regular Season All-Time Statistik'), findsOneWidget);
     expect(find.text('Alice'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueSeasons('42'));

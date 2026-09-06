@@ -10,17 +10,18 @@ abstract final class WhatIfMessages {
   static const emptySeasonsBody =
       'Importiere oder erstelle zuerst eine Saison, '
       'bevor der Was-wäre-wenn-Rechner verfügbar ist.';
-  static const emptyFinalTitle = 'Noch keine finalen Matchups';
+  static const emptyFinalTitle = 'Noch keine finalen Regular-Season-Matchups';
   static const emptyFinalBody =
-      'Sobald Spieltage als final markiert sind, '
+      'Sobald Regular-Season-Spieltage als final markiert sind, '
       'kannst du alternative Spielpläne vergleichen.';
   static const emptyManagersTitle = 'Keine Manager';
   static const emptyManagersBody =
       'Für diese Saison sind noch keine Manager hinterlegt.';
   static const emptySummaryTitle = 'Keine Was-wäre-wenn-Daten';
   static const emptySummaryBody =
-      'Für diesen Manager liegen noch keine finalen Matchups vor.';
+      'Für diesen Manager liegen noch keine finalen Regular-Season-Matchups vor.';
   static const summaryTitle = 'Zusammenfassung';
+  static const regularSeasonOnly = 'Nur Regular Season';
   static const matrixTitle = 'Spielplan-Matrix';
   static const chartTitle = 'Siege je Alternativ-Spielplan';
   static const actualLabel = 'Echte Bilanz';

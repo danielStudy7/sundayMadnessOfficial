@@ -3,7 +3,8 @@ import 'package:sunday_madness_official/features/manager/domain/entities/manager
 import 'package:sunday_madness_official/features/manager/presentation/utils/manager_messages.dart';
 import 'package:sunday_madness_official/features/manager/presentation/widgets/manager_empty_state.dart';
 
-/// All-Time-Kennzahlen aus `v_all_time_stats`.
+/// Regular-Season-All-Time-Kennzahlen aus `v_all_time_stats`
+/// (nur abgeschlossene Saisons).
 class AllTimeStatsSection extends StatelessWidget {
   const AllTimeStatsSection({required this.stats, super.key});
 
@@ -18,14 +19,14 @@ class AllTimeStatsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'All-Time',
+          'Regular Season All-Time Statistik',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Karriere-Kennzahlen über alle Saisons',
+          'Regular-Season-Kennzahlen über abgeschlossene Saisons',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -36,8 +37,8 @@ class AllTimeStatsSection extends StatelessWidget {
             icon: Icons.bar_chart_outlined,
             title: 'Noch keine Stats',
             body:
-                'Sobald Season-Einträge vorliegen, erscheinen hier '
-                'Siegquote, PPG und mehr.',
+                'Sobald mindestens eine Saison abgeschlossen ist, '
+                'erscheinen hier Siegquote, PPG und mehr.',
           )
         else
           Card(

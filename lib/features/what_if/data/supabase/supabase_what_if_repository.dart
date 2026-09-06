@@ -64,6 +64,8 @@ class SupabaseWhatIfRepository implements WhatIfRepository {
           .select('id')
           .eq('season_id', seasonId)
           .eq('is_final', true)
+          .eq('is_playoff', false)
+          .eq('is_consolation', false)
           .limit(1);
       return _mapRows(rows).isNotEmpty;
     });

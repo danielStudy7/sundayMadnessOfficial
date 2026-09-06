@@ -9,7 +9,7 @@ import 'package:sunday_madness_official/features/stats/presentation/widgets/riva
 import 'package:sunday_madness_official/features/stats/presentation/widgets/stats_error_view.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
-/// Liga-Statistiken: All-Time, GOAT, Luck Index, Rivalitäten.
+/// Liga-Statistiken: Regular Season All-Time, GOAT, Luck Index, Rivalitäten.
 class LeagueStatsPage extends ConsumerWidget {
   const LeagueStatsPage({required this.leagueId, super.key});
 
@@ -30,7 +30,7 @@ class LeagueStatsPage extends ConsumerWidget {
           bottom: const TabBar(
             isScrollable: true,
             tabs: [
-              Tab(text: 'All-Time'),
+              Tab(text: 'Regular Season All-Time'),
               Tab(text: 'GOAT'),
               Tab(text: 'Luck'),
               Tab(text: 'Rivalitäten'),

@@ -391,14 +391,14 @@ class _AllTimeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'All-Time',
+          'Regular Season All-Time Statistik',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Karriere über alle importierten Saisons',
+          'Regular-Season-Karriere über abgeschlossene Saisons',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

@@ -16,10 +16,11 @@ class AllTimeStatsTable extends StatelessWidget {
     if (rows.isEmpty) {
       return const StatsEmptyState(
         icon: Icons.table_chart_outlined,
-        title: 'Noch keine All-Time-Werte',
+        title: 'Noch keine Regular-Season-All-Time-Werte',
         body:
-            'Sobald Saison-Einträge vorliegen, erscheinen hier PPG, PPG '
-            'against, Bilanz und Siegquote aller Manager.',
+            'Regular Season All-Time zählt erst abgeschlossene Saisons. '
+            'Sobald mindestens eine Saison abgeschlossen ist, erscheinen '
+            'hier PPG, PPG against, Bilanz und Siegquote aller Manager.',
       );
     }
 
@@ -31,14 +32,14 @@ class AllTimeStatsTable extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
         Text(
-          'All-Time',
+          'Regular Season All-Time Statistik',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Alle Manager über alle Saisons — alphabetisch, ohne Ranking.',
+          'Nur abgeschlossene Saisons — alphabetisch, ohne Ranking.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),

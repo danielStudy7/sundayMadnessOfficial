@@ -10,6 +10,7 @@ import 'package:sunday_madness_official/features/auth/domain/failures/auth_failu
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_messages.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/app_credits_footer.dart';
 
 class LandingPage extends ConsumerStatefulWidget {
   const LandingPage({super.key});
@@ -157,6 +158,7 @@ class _LandingPageState extends ConsumerState<LandingPage> {
                     onPressed: () => context.go(AppRoutes.leagues),
                     child: const Text('Zu meinen Ligen'),
                   ),
+                  const AppCreditsFooter(),
                   if (kDebugMode) ...[
                     const SizedBox(height: 24),
                     Text(

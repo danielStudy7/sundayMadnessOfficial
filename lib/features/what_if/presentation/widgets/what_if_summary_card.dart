@@ -27,6 +27,13 @@ class WhatIfSummaryCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            const SizedBox(height: 2),
+            Text(
+              WhatIfMessages.regularSeasonOnly,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/access/presentation/providers/access_providers.dart';
+import 'package:sunday_madness_official/shared/widgets/app_credits_footer.dart';
 
 /// Codewall: ohne gültigen Einladungscode kommt niemand weiter.
 class CodewallPage extends ConsumerStatefulWidget {
@@ -168,6 +169,7 @@ class _CodewallPageState extends ConsumerState<CodewallPage> {
                       onPressed: () => context.push(AppRoutes.privacy),
                       child: const Text('Datenschutzerklärung'),
                     ),
+                    const AppCreditsFooter(),
                   ],
                 ),
               ),

@@ -8,6 +8,7 @@ import 'package:sunday_madness_official/features/leagues/domain/entities/league_
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/league_card.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/league_error_view.dart';
+import 'package:sunday_madness_official/shared/widgets/app_credits_footer.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Übersicht der Ligen, in denen der eingeloggte User Mitglied ist.
@@ -78,28 +79,41 @@ class _LeaguesList extends StatelessWidget {
           twoCol ? 24 : 16,
           16,
           twoCol ? 24 : 16,
-          96,
+          8,
         );
 
-        if (!twoCol) {
-          return ListView.separated(
-            padding: padding,
-            itemCount: memberships.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) => _leagueCard(context, index),
-          );
-        }
-
-        return GridView.builder(
-          padding: padding,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisExtent: 156,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-          ),
-          itemCount: memberships.length,
-          itemBuilder: (context, index) => _leagueCard(context, index),
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: padding,
+              sliver: twoCol
+                  ? SliverGrid(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisExtent: 156,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => _leagueCard(context, index),
+                        childCount: memberships.length,
+                      ),
+                    )
+                  : SliverList.separated(
+                      itemCount: memberships.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) =>
+                          _leagueCard(context, index),
+                    ),
+            ),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 88),
+                child: AppCreditsFooter(),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -163,6 +177,7 @@ class _EmptyLeaguesView extends StatelessWidget {
           icon: const Icon(Icons.mail_outline),
           label: const Text('Einladung einlösen'),
         ),
+        const AppCreditsFooter(),
       ],
     );
   }

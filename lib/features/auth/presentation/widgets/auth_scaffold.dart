@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:sunday_madness_official/features/auth/presentation/widgets/auth_legal_footer.dart';
+import 'package:sunday_madness_official/shared/widgets/app_credits_footer.dart';
 
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
@@ -55,6 +56,7 @@ class AuthScaffold extends StatelessWidget {
                     const SizedBox(height: 20),
                     const AuthLegalFooter(),
                   ],
+                  const AppCreditsFooter(),
                 ],
               ),
             ),
