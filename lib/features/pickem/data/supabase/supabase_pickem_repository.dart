@@ -15,8 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Tipps, Auswertung, Fristen und Rangliste.
 class SupabasePickemRepository implements PickemRepository {
-  SupabasePickemRepository({SupabaseClient? client})
-      : _clientOverride = client;
+  SupabasePickemRepository({SupabaseClient? client}) : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
 
@@ -30,9 +29,7 @@ class SupabasePickemRepository implements PickemRepository {
           .select('id, year, is_complete')
           .eq('league_id', leagueId)
           .order('year', ascending: false);
-      return [
-        for (final row in _mapRows(rows)) PickemMappers.season(row),
-      ];
+      return [for (final row in _mapRows(rows)) PickemMappers.season(row)];
     });
   }
 
@@ -90,9 +87,7 @@ class SupabasePickemRepository implements PickemRepository {
           .select()
           .eq('season_id', seasonId)
           .order('week');
-      return [
-        for (final row in _mapRows(rows)) PickemMappers.weekConfig(row),
-      ];
+      return [for (final row in _mapRows(rows)) PickemMappers.weekConfig(row)];
     });
   }
 
@@ -133,10 +128,7 @@ class SupabasePickemRepository implements PickemRepository {
   }
 
   @override
-  Future<void> closeSpieltag({
-    required String seasonId,
-    required int week,
-  }) {
+  Future<void> closeSpieltag({required String seasonId, required int week}) {
     return _guard(() async {
       final existing = await _client
           .from('season_weeks')
@@ -154,9 +146,7 @@ class SupabasePickemRepository implements PickemRepository {
       } else {
         final updated = await _client
             .from('season_weeks')
-            .update({
-              'closed_at': DateTime.now().toUtc().toIso8601String(),
-            })
+            .update({'closed_at': DateTime.now().toUtc().toIso8601String()})
             .eq('season_id', seasonId)
             .eq('week', week)
             .select('season_id');
@@ -179,9 +169,7 @@ class SupabasePickemRepository implements PickemRepository {
           .eq('season_id', seasonId)
           .eq('week', week)
           .order('home_manager_id');
-      return [
-        for (final row in _mapRows(rows)) PickemMappers.openMatchup(row),
-      ];
+      return [for (final row in _mapRows(rows)) PickemMappers.openMatchup(row)];
     });
   }
 
@@ -199,9 +187,7 @@ class SupabasePickemRepository implements PickemRepository {
         query = query.eq('season_id', seasonId);
       }
       final rows = await query.order('week').order('home_manager_id');
-      return [
-        for (final row in _mapRows(rows)) PickemMappers.openMatchup(row),
-      ];
+      return [for (final row in _mapRows(rows)) PickemMappers.openMatchup(row)];
     });
   }
 
@@ -227,8 +213,8 @@ class SupabasePickemRepository implements PickemRepository {
           return byCorrect;
         }
         return a.displayName.toLowerCase().compareTo(
-              b.displayName.toLowerCase(),
-            );
+          b.displayName.toLowerCase(),
+        );
       });
       return standings;
     });
@@ -256,11 +242,14 @@ class SupabasePickemRepository implements PickemRepository {
         for (final row in resultRows) row['matchup_id'] as String,
       };
       final predictedIds = <String>{
-        for (final row in resultRows) row['predicted_winner_id'] as String,
+        for (final row in resultRows)
+          if (row['predicted_winner_id'] != null)
+            row['predicted_winner_id'] as String,
       };
       final actualIds = <String>{
         for (final row in resultRows)
-          if (row['actual_winner_id'] != null) row['actual_winner_id'] as String,
+          if (row['actual_winner_id'] != null)
+            row['actual_winner_id'] as String,
       };
 
       final matchupMeta = await _matchupSides(matchupIds);
@@ -285,19 +274,21 @@ class SupabasePickemRepository implements PickemRepository {
   @override
   Future<void> castPick(CastPickemPickInput input) {
     return _guard(() async {
-      await _client.from('pickem_picks').upsert(
-        {
-          'matchup_id': input.matchupId,
-          'manager_id': input.managerId,
-          'predicted_winner_id': input.predictedWinnerId,
-        },
-        onConflict: 'matchup_id,manager_id',
-      );
+      await _client.from('pickem_picks').upsert({
+        'matchup_id': input.matchupId,
+        'manager_id': input.managerId,
+        'predicted_winner_id': input.predictedWinnerId,
+      }, onConflict: 'matchup_id,manager_id');
     });
   }
 
-  Future<Map<String, ({String homeId, String homeName, String awayId, String awayName})>>
-      _matchupSides(Set<String> matchupIds) async {
+  Future<
+    Map<
+      String,
+      ({String homeId, String homeName, String awayId, String awayName})
+    >
+  >
+  _matchupSides(Set<String> matchupIds) async {
     if (matchupIds.isEmpty) {
       return {};
     }
@@ -311,7 +302,10 @@ class SupabasePickemRepository implements PickemRepository {
         .inFilter('id', matchupIds.toList(growable: false));
 
     final result =
-        <String, ({String homeId, String homeName, String awayId, String awayName})>{};
+        <
+          String,
+          ({String homeId, String homeName, String awayId, String awayName})
+        >{};
     for (final row in _mapRows(rows)) {
       final id = row['id'] as String?;
       if (id == null) {
@@ -355,8 +349,7 @@ class SupabasePickemRepository implements PickemRepository {
     }
   }
 
-  List<Map<String, dynamic>> _mapRows(List<dynamic> rows) =>
-      rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(
-            growable: false,
-          );
+  List<Map<String, dynamic>> _mapRows(List<dynamic> rows) => rows
+      .map((row) => Map<String, dynamic>.from(row as Map))
+      .toList(growable: false);
 }

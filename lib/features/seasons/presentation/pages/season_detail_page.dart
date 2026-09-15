@@ -80,9 +80,9 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _run(Future<void> Function() action, {String? success}) async {
@@ -121,7 +121,9 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
       return Future.value();
     }
     return _run(
-      () => ref.read(seasonsRepositoryProvider).updateSeason(
+      () => ref
+          .read(seasonsRepositoryProvider)
+          .updateSeason(
             UpdateSeasonInput(
               seasonId: widget.seasonId,
               year: year,
@@ -141,9 +143,7 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
       context,
       leagueId: widget.leagueId,
       seasonId: widget.seasonId,
-      existingManagerIds: {
-        for (final p in participants) p.managerId,
-      },
+      existingManagerIds: {for (final p in participants) p.managerId},
     );
     if (added == true) {
       invalidateLeagueSeasonCaches(
@@ -174,7 +174,9 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Teilnehmer entfernen'),
-        content: Text('${participant.displayName} aus dieser Saison entfernen?'),
+        content: Text(
+          '${participant.displayName} aus dieser Saison entfernen?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -191,7 +193,9 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
       return;
     }
     await _run(
-      () => ref.read(seasonsRepositoryProvider).removeParticipant(
+      () => ref
+          .read(seasonsRepositoryProvider)
+          .removeParticipant(
             seasonId: widget.seasonId,
             managerId: participant.managerId,
           ),
@@ -271,8 +275,9 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
   @override
   Widget build(BuildContext context) {
     final seasonAsync = ref.watch(seasonProvider(widget.seasonId));
-    final participantsAsync =
-        ref.watch(seasonParticipantsProvider(widget.seasonId));
+    final participantsAsync = ref.watch(
+      seasonParticipantsProvider(widget.seasonId),
+    );
     final canManage = _canManage(ref, widget.leagueId);
 
     return Scaffold(
@@ -396,13 +401,11 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
                           child: Text(
                             'Noch keine Teilnehmer. Ohne Teilnehmer kannst du '
                             'keine Spieltage paaren.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                 ),
                           ),
                         );
@@ -414,7 +417,7 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
                               child: ListTile(
                                 title: Text(row.displayName),
                                 subtitle: Text(
-                                  '${row.record} · ${row.pointsFor.toStringAsFixed(0)} PF'
+                                  '${row.record} · ${SeasonMessages.formatPts(row.pointsFor)} PF'
                                   '${row.madePlayoffs ? ' · PO' : ''}',
                                 ),
                                 trailing: canManage
@@ -426,7 +429,9 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
                                             onPressed: _busy
                                                 ? null
                                                 : () => _editEntry(row),
-                                            icon: const Icon(Icons.edit_outlined),
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
+                                            ),
                                           ),
                                           IconButton(
                                             tooltip: 'Entfernen',
@@ -457,10 +462,13 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
                     OutlinedButton.icon(
                       onPressed: () {
                         ref
-                            .read(
-                              selectedSeasonIdProvider(widget.leagueId).notifier,
-                            )
-                            .state = widget.seasonId;
+                                .read(
+                                  selectedSeasonIdProvider(
+                                    widget.leagueId,
+                                  ).notifier,
+                                )
+                                .state =
+                            widget.seasonId;
                         context.go(AppRoutes.leagueMatchups(widget.leagueId));
                       },
                       icon: const Icon(Icons.event_available_outlined),

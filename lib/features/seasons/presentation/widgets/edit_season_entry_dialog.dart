@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/seasons/domain/entities/season_participant.dart';
 import 'package:sunday_madness_official/features/seasons/domain/entities/update_season_entry_input.dart';
 import 'package:sunday_madness_official/features/seasons/presentation/utils/season_validators.dart';
@@ -42,8 +43,8 @@ class _EditSeasonEntryDialogState extends State<EditSeasonEntryDialog> {
     _wins = TextEditingController(text: '${p.wins}');
     _losses = TextEditingController(text: '${p.losses}');
     _ties = TextEditingController(text: '${p.ties}');
-    _pf = TextEditingController(text: _fmt(p.pointsFor));
-    _pa = TextEditingController(text: _fmt(p.pointsAgainst));
+    _pf = TextEditingController(text: PointsFormat.format(p.pointsFor));
+    _pa = TextEditingController(text: PointsFormat.format(p.pointsAgainst));
     _regularRank = TextEditingController(
       text: p.regularSeasonRank?.toString() ?? '',
     );
@@ -61,13 +62,6 @@ class _EditSeasonEntryDialogState extends State<EditSeasonEntryDialog> {
     _regularRank.dispose();
     _finalRank.dispose();
     super.dispose();
-  }
-
-  String _fmt(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-    return value.toStringAsFixed(2);
   }
 
   int? _optionalRank(String raw) {
@@ -130,10 +124,7 @@ class _EditSeasonEntryDialogState extends State<EditSeasonEntryDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Abbrechen'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Speichern'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Speichern')),
       ],
     );
   }

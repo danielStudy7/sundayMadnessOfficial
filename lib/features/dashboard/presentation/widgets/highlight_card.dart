@@ -59,12 +59,7 @@ class HighlightCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              hasData &&
-                      highlight!.value != null &&
-                      highlight!.valueLabel != null
-                  ? '${DashboardMessages.formatValue(highlight!.value!)} '
-                      '${highlight!.valueLabel}'
-                  : ' ',
+              hasData ? DashboardMessages.formatHighlight(highlight!) : ' ',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.secondary,
                 fontWeight: FontWeight.w600,

@@ -22,6 +22,9 @@ abstract final class PickemMessages {
   static const tipsHint =
       'Tippe auf den erwarteten Gewinner. Tipps sind bis zur Tip-Frist änderbar.';
   static const tipsLockedHint = 'Tipps für diesen Spieltag sind gesperrt.';
+  static const noPick = 'Kein Tipp';
+  static const missedPickHint =
+      'Nicht getippte Spiele zählen in der Auswertung als falsch.';
 
   static const weekdayNames = <String>[
     'Montag',
@@ -111,13 +114,12 @@ abstract final class PickemMessages {
         'Nur Liga-Admins können Fristen und Abschlüsse verwalten.',
       PickemClosedFailure() =>
         'Die Tip-Frist ist abgelaufen oder der Spieltag ist geschlossen.',
-      PickemNotFoundFailure() =>
-        'Pick\'em-Daten wurden nicht gefunden.',
-      PickemValidationFailure() =>
-        'Ungültige Eingabe. Bitte Angaben prüfen.',
-      PickemUnknownFailure(:final detail) => detail == null || detail.isEmpty
-          ? 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.'
-          : 'Fehler: $detail',
+      PickemNotFoundFailure() => 'Pick\'em-Daten wurden nicht gefunden.',
+      PickemValidationFailure() => 'Ungültige Eingabe. Bitte Angaben prüfen.',
+      PickemUnknownFailure(:final detail) =>
+        detail == null || detail.isEmpty
+            ? 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.'
+            : 'Fehler: $detail',
     };
   }
 }

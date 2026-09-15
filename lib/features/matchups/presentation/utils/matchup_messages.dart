@@ -1,3 +1,4 @@
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/matchups/domain/failures/matchup_failure.dart';
 
 abstract final class MatchupMessages {
@@ -39,10 +40,7 @@ abstract final class MatchupMessages {
       '${formatPts(home)} : ${formatPts(away)}';
 
   static String formatPts(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-    return value.toStringAsFixed(1);
+    return PointsFormat.format(value);
   }
 
   static String recordLine({
@@ -64,14 +62,14 @@ abstract final class MatchupMessages {
         'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
       MatchupPermissionFailure() =>
         'Nur Liga-Admins können Spieltage verwalten.',
-      MatchupNotFoundFailure() =>
-        'Matchup-Daten wurden nicht gefunden.',
+      MatchupNotFoundFailure() => 'Matchup-Daten wurden nicht gefunden.',
       MatchupValidationFailure() =>
         'Ungültiger Spieltag. Mindestens eine Paarung, '
             'kein Manager doppelt, Tipps nur auf Home oder Away.',
-      MatchupUnknownFailure(:final detail) => detail == null || detail.isEmpty
-          ? 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.'
-          : 'Fehler: $detail',
+      MatchupUnknownFailure(:final detail) =>
+        detail == null || detail.isEmpty
+            ? 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.'
+            : 'Fehler: $detail',
     };
   }
 }

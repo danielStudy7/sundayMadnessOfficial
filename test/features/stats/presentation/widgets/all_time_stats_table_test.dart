@@ -38,7 +38,9 @@ const _bob = AllTimeStatsRow(
 
 Future<void> _pump(WidgetTester tester, List<AllTimeStatsRow> rows) {
   return tester.pumpWidget(
-    MaterialApp(home: Scaffold(body: AllTimeStatsTable(rows: rows))),
+    MaterialApp(
+      home: Scaffold(body: AllTimeStatsTable(rows: rows)),
+    ),
   );
 }
 
@@ -58,8 +60,8 @@ void main() {
     expect(find.text('31–17'), findsOneWidget);
     expect(find.text('12–13–1'), findsOneWidget);
     expect(find.text('64.6 %'), findsOneWidget);
-    expect(find.text('110.5'), findsOneWidget);
-    expect(find.text('103.8'), findsOneWidget);
+    expect(find.text('110.50'), findsOneWidget);
+    expect(find.text('103.80'), findsOneWidget);
   });
 
   testWidgets('rendert fehlende Werte als Gedankenstrich', (tester) async {

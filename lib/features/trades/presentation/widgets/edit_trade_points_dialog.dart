@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/season_trade.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/trade_item_detail.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/trade_item_points_update.dart';
@@ -13,7 +14,10 @@ class EditTradePointsDialog extends ConsumerStatefulWidget {
 
   final SeasonTrade trade;
 
-  static Future<bool?> show(BuildContext context, {required SeasonTrade trade}) {
+  static Future<bool?> show(
+    BuildContext context, {
+    required SeasonTrade trade,
+  }) {
     return showDialog<bool>(
       context: context,
       builder: (context) => EditTradePointsDialog(trade: trade),
@@ -38,7 +42,7 @@ class _EditTradePointsDialogState extends ConsumerState<EditTradePointsDialog> {
         item.id: TextEditingController(
           text: item.pointsAfter == null
               ? ''
-              : _formatInitial(item.pointsAfter!),
+              : PointsFormat.format(item.pointsAfter!),
         ),
     };
   }
@@ -49,13 +53,6 @@ class _EditTradePointsDialogState extends ConsumerState<EditTradePointsDialog> {
       controller.dispose();
     }
     super.dispose();
-  }
-
-  static String _formatInitial(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-    return value.toStringAsFixed(1);
   }
 
   static bool _samePoints(double? a, double? b) {
@@ -76,8 +73,9 @@ class _EditTradePointsDialogState extends ConsumerState<EditTradePointsDialog> {
     final updates = <TradeItemPointsUpdate>[];
     for (final item in widget.trade.items) {
       final raw = _controllers[item.id]?.text.trim() ?? '';
-      final points =
-          raw.isEmpty ? null : double.tryParse(raw.replaceAll(',', '.'));
+      final points = raw.isEmpty
+          ? null
+          : double.tryParse(raw.replaceAll(',', '.'));
       if (raw.isNotEmpty && points == null) {
         setState(() {
           _error = 'Ungültige Zahl bei ${item.playerName}.';
@@ -189,10 +187,7 @@ class _EditTradePointsDialogState extends ConsumerState<EditTradePointsDialog> {
 }
 
 class _PointsField extends StatelessWidget {
-  const _PointsField({
-    required this.item,
-    required this.controller,
-  });
+  const _PointsField({required this.item, required this.controller});
 
   final TradeItemDetail item;
   final TextEditingController controller;
@@ -221,10 +216,7 @@ class _PointsField extends StatelessWidget {
           flex: 2,
           child: TextField(
             controller: controller,
-            decoration: const InputDecoration(
-              labelText: 'Pkt',
-              isDense: true,
-            ),
+            decoration: const InputDecoration(labelText: 'Pkt', isDense: true),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
         ),

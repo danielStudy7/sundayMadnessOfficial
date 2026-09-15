@@ -26,10 +26,7 @@ abstract interface class PickemRepository {
   Future<void> upsertWeekConfig(UpsertPickemWeekConfigInput input);
 
   /// Admin: Spieltag jetzt abschließen (Tipps gesperrt).
-  Future<void> closeSpieltag({
-    required String seasonId,
-    required int week,
-  });
+  Future<void> closeSpieltag({required String seasonId, required int week});
 
   /// Matchups eines Spieltags (auch gesperrt/final) für das Tip-Board.
   Future<List<PickemOpenMatchup>> fetchWeekMatchups({
@@ -46,7 +43,8 @@ abstract interface class PickemRepository {
   /// Rangliste aus `v_pickem_standings`, sortiert nach `accuracy_pct`.
   Future<List<PickemStanding>> fetchStandings(String seasonId);
 
-  /// Bewertete Tipps aus `v_pickem_results` für einen Manager.
+  /// Bewertete Duelle aus `v_pickem_results` für einen Manager,
+  /// inklusive nicht getippter Spiele.
   Future<List<PickemResultRow>> fetchResults({
     required String seasonId,
     required String managerId,

@@ -1,3 +1,4 @@
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/seasons/domain/failures/season_failure.dart';
 
 abstract final class SeasonMessages {
@@ -34,6 +35,10 @@ abstract final class SeasonMessages {
   static const createSeasonCta = 'Saison anlegen';
   static const addParticipantsCta = 'Teilnehmer anlegen';
 
+  static String formatPts(double value) {
+    return PointsFormat.format(value);
+  }
+
   static String yearBadge(int year, {required bool isComplete}) {
     return isComplete ? '$year' : '$year · läuft';
   }
@@ -61,9 +66,10 @@ abstract final class SeasonMessages {
       SeasonValidationFailure() =>
         'Ungültige Angaben. Jahr 2000–2100, mindestens ein Regular-Season-'
             'Spiel, keine negativen Werte.',
-      SeasonUnknownFailure(:final detail) => detail == null || detail.isEmpty
-          ? 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.'
-          : 'Fehler: $detail',
+      SeasonUnknownFailure(:final detail) =>
+        detail == null || detail.isEmpty
+            ? 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.'
+            : 'Fehler: $detail',
     };
   }
 }

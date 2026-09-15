@@ -1,3 +1,4 @@
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/manager/domain/failures/manager_failure.dart';
 
 abstract final class ManagerMessages {
@@ -10,10 +11,8 @@ abstract final class ManagerMessages {
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'notAuthenticated' =>
         'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
-      'permission' =>
-        'Du hast keinen Zugriff auf dieses Manager-Profil.',
-      'notFound' =>
-        'Dieser Manager wurde nicht gefunden.',
+      'permission' => 'Du hast keinen Zugriff auf dieses Manager-Profil.',
+      'notFound' => 'Dieser Manager wurde nicht gefunden.',
       'invalidAvatar' =>
         'Ungültiges Bild. Bitte JPG, PNG oder WebP bis 2 MB wählen.',
       _ => 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.',
@@ -21,7 +20,7 @@ abstract final class ManagerMessages {
   }
 
   static String formatPts(double value) {
-    return value.toStringAsFixed(1);
+    return PointsFormat.format(value);
   }
 
   static String formatPct(double? value) {
@@ -35,7 +34,7 @@ abstract final class ManagerMessages {
     if (value == null) {
       return '–';
     }
-    return value.toStringAsFixed(1);
+    return PointsFormat.format(value);
   }
 
   static String recordLine({

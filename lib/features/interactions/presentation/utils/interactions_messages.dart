@@ -1,3 +1,4 @@
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/interactions/domain/failures/interactions_failure.dart';
 
 abstract final class InteractionsMessages {
@@ -21,10 +22,7 @@ abstract final class InteractionsMessages {
     return '$wins-$wins';
   }
 
-  static String avgPointsLine({
-    required double avgPf,
-    required double avgPa,
-  }) {
+  static String avgPointsLine({required double avgPf, required double avgPa}) {
     return 'Ø Punkte: ${formatPts(avgPf)} / ${formatPts(avgPa)}';
   }
 
@@ -40,22 +38,16 @@ abstract final class InteractionsMessages {
   static String upcomingWeekLabel(int week) => 'Woche $week';
 
   static String formatPts(double value) {
-    final raw = value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
-    return raw.replaceAll('.', ',');
+    return PointsFormat.formatDe(value);
   }
 
   static String forFailure(InteractionsFailure failure) {
     return switch (failure) {
       InteractionsNetworkFailure() =>
         'Netzwerkfehler. Bitte Verbindung prüfen.',
-      InteractionsNotAuthenticatedFailure() =>
-        'Bitte erneut anmelden.',
-      InteractionsPermissionFailure() =>
-        'Keine Berechtigung für diese Daten.',
-      InteractionsNotFoundFailure() =>
-        'Daten nicht gefunden.',
+      InteractionsNotAuthenticatedFailure() => 'Bitte erneut anmelden.',
+      InteractionsPermissionFailure() => 'Keine Berechtigung für diese Daten.',
+      InteractionsNotFoundFailure() => 'Daten nicht gefunden.',
       InteractionsUnknownFailure(:final detail) =>
         detail == null || detail.isEmpty
             ? 'Etwas ist schiefgelaufen.'

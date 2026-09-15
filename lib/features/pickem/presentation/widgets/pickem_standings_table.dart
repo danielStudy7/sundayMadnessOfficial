@@ -15,7 +15,8 @@ class PickemStandingsTable extends StatelessWidget {
         icon: Icons.leaderboard_outlined,
         title: 'Noch keine Auswertung',
         body:
-            'Sobald Duelle finalisiert sind, erscheint hier die Pick\'em-Tabelle.',
+            'Sobald Duelle finalisiert sind, erscheint hier die Pick\'em-Tabelle. '
+            'Gewertet werden alle Spiele — nicht nur abgegebene Tipps.',
       );
     }
 

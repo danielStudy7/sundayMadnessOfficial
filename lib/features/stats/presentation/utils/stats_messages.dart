@@ -1,3 +1,4 @@
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/stats/domain/failures/stats_failure.dart';
 
 abstract final class StatsMessages {
@@ -7,10 +8,8 @@ abstract final class StatsMessages {
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'notAuthenticated' =>
         'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
-      'permission' =>
-        'Du hast keinen Zugriff auf diese Liga-Statistiken.',
-      'notFound' =>
-        'Für diese Liga wurden keine Statistik-Daten gefunden.',
+      'permission' => 'Du hast keinen Zugriff auf diese Liga-Statistiken.',
+      'notFound' => 'Für diese Liga wurden keine Statistik-Daten gefunden.',
       _ => 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.',
     };
   }
@@ -29,11 +28,11 @@ abstract final class StatsMessages {
   }
 
   static String formatPpg(double value) {
-    return value.toStringAsFixed(1);
+    return PointsFormat.format(value);
   }
 
   static String formatPoints(double value) {
-    return value.toStringAsFixed(1);
+    return PointsFormat.format(value);
   }
 
   static String formatOptionalPct(double? value) {
@@ -45,7 +44,6 @@ abstract final class StatsMessages {
   }
 
   static String formatDiff(double value) {
-    final sign = value > 0 ? '+' : '';
-    return '$sign${value.toStringAsFixed(1)}';
+    return PointsFormat.formatSigned(value);
   }
 }

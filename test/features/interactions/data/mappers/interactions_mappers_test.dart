@@ -97,7 +97,7 @@ void main() {
     });
 
     test('formats points with German comma', () {
-      expect(InteractionsMessages.formatPts(112.4), '112,4');
+      expect(InteractionsMessages.formatPts(112.4), '112,40');
       expect(
         InteractionsMessages.lastMeetingLine(
           year: 2025,
@@ -105,7 +105,7 @@ void main() {
           pf: 112.4,
           pa: 98.1,
         ),
-        'zuletzt 2025, Woche 9: 112,4 : 98,1',
+        'zuletzt 2025, Woche 9: 112,40 : 98,10',
       );
     });
   });

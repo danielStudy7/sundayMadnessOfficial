@@ -84,25 +84,31 @@ abstract final class PickemMappers {
   static PickemResultRow result({
     required Map<String, dynamic> row,
     required Map<String, String> managerNames,
-    required Map<String, ({String homeId, String homeName, String awayId, String awayName})>
-        matchups,
+    required Map<
+      String,
+      ({String homeId, String homeName, String awayId, String awayName})
+    >
+    matchups,
   }) {
     final matchupId = row['matchup_id'] as String;
-    final predictedId = row['predicted_winner_id'] as String;
+    final predictedId = row['predicted_winner_id'] as String?;
     final actualId = row['actual_winner_id'] as String?;
     final sides = matchups[matchupId];
 
     return PickemResultRow(
-      pickId: row['pick_id'] as String,
+      pickId: row['pick_id'] as String?,
       matchupId: matchupId,
       seasonId: row['season_id'] as String,
       week: asInt(row['week']),
       managerId: row['manager_id'] as String,
       predictedWinnerId: predictedId,
-      predictedWinnerName: managerNames[predictedId] ?? 'Unbekannt',
+      predictedWinnerName: predictedId == null
+          ? null
+          : (managerNames[predictedId] ?? 'Unbekannt'),
       actualWinnerId: actualId,
-      actualWinnerName:
-          actualId == null ? null : (managerNames[actualId] ?? 'Unbekannt'),
+      actualWinnerName: actualId == null
+          ? null
+          : (managerNames[actualId] ?? 'Unbekannt'),
       homeManagerId: sides?.homeId ?? '',
       homeName: sides?.homeName ?? 'Unbekannt',
       awayManagerId: sides?.awayId ?? '',
@@ -152,10 +158,7 @@ abstract final class PickemMappers {
     if (value is String) {
       final parts = value.split(':');
       if (parts.length >= 2) {
-        return (
-          int.tryParse(parts[0]) ?? 0,
-          int.tryParse(parts[1]) ?? 0,
-        );
+        return (int.tryParse(parts[0]) ?? 0, int.tryParse(parts[1]) ?? 0);
       }
     }
     return (0, 0);

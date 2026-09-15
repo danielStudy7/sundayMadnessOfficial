@@ -16,7 +16,7 @@ class PickemWeekResults extends StatelessWidget {
         title: 'Keine bewerteten Tipps',
         body:
             'Sobald finalisierte Duelle vorliegen, siehst du hier '
-            'richtig/falsch je Woche.',
+            'richtig/falsch je Woche. Nicht getippte Spiele zählen mit.',
       );
     }
 
@@ -29,6 +29,13 @@ class PickemWeekResults extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          PickemMessages.missedPickHint,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
         for (final week in weeks) ...[
           _WeekSection(week: week, rows: byWeek[week]!),
           const SizedBox(height: 12),
@@ -112,7 +119,7 @@ class _ResultLine extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Tipp: ${row.predictedWinnerName}'
+                '${row.hasPick ? 'Tipp: ${row.predictedWinnerName}' : PickemMessages.noPick}'
                 '${row.actualWinnerName == null ? ' · Unentschieden' : ' · Gewinner: ${row.actualWinnerName}'}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,

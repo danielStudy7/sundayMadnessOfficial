@@ -42,15 +42,12 @@ void main() {
     });
 
     test('leagueSettings mapped with defaults', () {
-      final settings = PickemMappers.leagueSettings(
-        {
-          'pickem_pick_deadline_dow': 4,
-          'pickem_pick_deadline_time': '23:59:00',
-          'pickem_close_dow': 2,
-          'pickem_close_time': '09:00:00',
-        },
-        leagueId: 'l1',
-      );
+      final settings = PickemMappers.leagueSettings({
+        'pickem_pick_deadline_dow': 4,
+        'pickem_pick_deadline_time': '23:59:00',
+        'pickem_close_dow': 2,
+        'pickem_close_time': '09:00:00',
+      }, leagueId: 'l1');
 
       expect(settings.pickDeadlineDow, 4);
       expect(settings.pickDeadlineHour, 23);
@@ -70,7 +67,37 @@ void main() {
       });
 
       expect(standing.correct, 7);
+      expect(standing.picksGraded, 10);
       expect(standing.accuracyPct, 70.0);
+    });
+
+    test('result maps a missed pick as not submitted', () {
+      final row = PickemMappers.result(
+        row: {
+          'pick_id': null,
+          'matchup_id': 'mu-1',
+          'season_id': 's1',
+          'week': 1,
+          'manager_id': 'm3',
+          'predicted_winner_id': null,
+          'actual_winner_id': 'm1',
+          'is_correct': false,
+        },
+        managerNames: const {'m1': 'Alice', 'm2': 'Bob'},
+        matchups: const {
+          'mu-1': (
+            homeId: 'm1',
+            homeName: 'Alice',
+            awayId: 'm2',
+            awayName: 'Bob',
+          ),
+        },
+      );
+
+      expect(row.hasPick, isFalse);
+      expect(row.isCorrect, isFalse);
+      expect(row.actualWinnerName, 'Alice');
+      expect(row.predictedWinnerName, isNull);
     });
   });
 

@@ -1,3 +1,5 @@
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
+import 'package:sunday_madness_official/features/dashboard/domain/entities/dashboard_highlight.dart';
 import 'package:sunday_madness_official/features/dashboard/domain/failures/dashboard_failure.dart';
 
 abstract final class DashboardMessages {
@@ -7,10 +9,8 @@ abstract final class DashboardMessages {
         'Netzwerkfehler. Bitte Verbindung prüfen und erneut versuchen.',
       'notAuthenticated' =>
         'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
-      'permission' =>
-        'Du hast keinen Zugriff auf diese Liga-Daten.',
-      'notFound' =>
-        'Für diese Liga wurden keine Dashboard-Daten gefunden.',
+      'permission' => 'Du hast keinen Zugriff auf diese Liga-Daten.',
+      'notFound' => 'Für diese Liga wurden keine Dashboard-Daten gefunden.',
       _ => 'Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.',
     };
   }
@@ -20,9 +20,18 @@ abstract final class DashboardMessages {
   }
 
   static String formatPoints(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toStringAsFixed(0);
+    return PointsFormat.format(value);
+  }
+
+  static String formatHighlight(DashboardHighlight highlight) {
+    final value = highlight.value;
+    final label = highlight.valueLabel;
+    if (value == null || label == null) {
+      return ' ';
     }
-    return value.toStringAsFixed(1);
+    final formatted = label == 'Score'
+        ? formatValue(value)
+        : formatPoints(value);
+    return '$formatted $label';
   }
 }

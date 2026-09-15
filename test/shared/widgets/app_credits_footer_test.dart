@@ -8,8 +8,8 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Sunday Madness',
       packageName: 'sunday_madness_official',
-      version: '0.1.0',
-      buildNumber: '1',
+      version: '0.1.1',
+      buildNumber: '2',
       buildSignature: '',
     );
   });
@@ -24,6 +24,6 @@ void main() {
 
     expect(find.textContaining(AppCreditsFooter.keklordLine), findsOneWidget);
     expect(find.textContaining(AppCreditsFooter.dannoLine), findsOneWidget);
-    expect(find.textContaining('v0.1.0'), findsOneWidget);
+    expect(find.textContaining('v0.1.1'), findsOneWidget);
   });
 }

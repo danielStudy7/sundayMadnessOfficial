@@ -12,6 +12,8 @@ class PickemStanding {
   final String seasonId;
   final String managerId;
   final String displayName;
+
+  /// Finale Duelle der Saison — auch nicht getippte Spiele.
   final int picksGraded;
   final int correct;
   final double? accuracyPct;

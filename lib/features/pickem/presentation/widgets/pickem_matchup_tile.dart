@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sunday_madness_official/core/formatting/points_format.dart';
 import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_open_matchup.dart';
 import 'package:sunday_madness_official/features/pickem/presentation/utils/pickem_messages.dart';
 
@@ -33,9 +34,9 @@ class PickemMatchupTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     matchup.isFinal
-                        ? '${_formatPts(matchup.homePoints)}'
-                            ' : '
-                            '${_formatPts(matchup.awayPoints)}'
+                        ? '${PointsFormat.format(matchup.homePoints)}'
+                              ' : '
+                              '${PointsFormat.format(matchup.awayPoints)}'
                         : (matchup.picksOpen ? 'Offen' : 'Gesperrt'),
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -62,7 +63,9 @@ class PickemMatchupTile extends StatelessWidget {
                     label: matchup.homeName,
                     selected: matchup.pickedHome,
                     enabled: canPick,
-                    percentLabel: PickemMessages.percentLabel(matchup.homeShare),
+                    percentLabel: PickemMessages.percentLabel(
+                      matchup.homeShare,
+                    ),
                     oddsLabel: PickemMessages.oddsLabel(matchup.homeOdds),
                     share: matchup.homeShare,
                     hasCommunityPicks: matchup.totalPicks > 0,
@@ -83,7 +86,9 @@ class PickemMatchupTile extends StatelessWidget {
                     label: matchup.awayName,
                     selected: matchup.pickedAway,
                     enabled: canPick,
-                    percentLabel: PickemMessages.percentLabel(matchup.awayShare),
+                    percentLabel: PickemMessages.percentLabel(
+                      matchup.awayShare,
+                    ),
                     oddsLabel: PickemMessages.oddsLabel(matchup.awayOdds),
                     share: matchup.awayShare,
                     hasCommunityPicks: matchup.totalPicks > 0,
@@ -114,13 +119,6 @@ class PickemMatchupTile extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _formatPts(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-    return value.toStringAsFixed(1);
   }
 }
 
@@ -184,10 +182,7 @@ class _PickSideButton extends StatelessWidget {
                 if (hasCommunityPicks) ...[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: share,
-                      minHeight: 6,
-                    ),
+                    child: LinearProgressIndicator(value: share, minHeight: 6),
                   ),
                   const SizedBox(height: 6),
                   Text(
