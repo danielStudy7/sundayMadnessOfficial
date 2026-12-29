@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/feed/presentation/providers/feed_providers.dart';
 import 'package:sunday_madness_official/features/feed/presentation/utils/feed_messages.dart';
 import 'package:sunday_madness_official/features/feed/presentation/widgets/feed_comments_sheet.dart';
@@ -11,8 +9,8 @@ import 'package:sunday_madness_official/features/feed/presentation/widgets/feed_
 import 'package:sunday_madness_official/features/feed/presentation/widgets/feed_empty_state.dart';
 import 'package:sunday_madness_official/features/feed/presentation/widgets/feed_error_view.dart';
 import 'package:sunday_madness_official/features/feed/presentation/widgets/feed_item_card.dart';
-import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
 
 /// Instagram-artiger Liga-Feed — Startscreen einer Liga.
 class FeedPage extends ConsumerStatefulWidget {
@@ -61,9 +59,9 @@ class _FeedPageState extends ConsumerState<FeedPage> {
       leagueId: widget.leagueId,
     );
     if (posted == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(FeedMessages.postSuccess)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(FeedMessages.postSuccess)));
     }
   }
 
@@ -74,9 +72,9 @@ class _FeedPageState extends ConsumerState<FeedPage> {
           .toggleReaction(feedItemId: feedItemId, emoji: emoji);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(FeedMessages.reactionError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(FeedMessages.reactionError)));
     }
   }
 
@@ -92,110 +90,64 @@ class _FeedPageState extends ConsumerState<FeedPage> {
   @override
   Widget build(BuildContext context) {
     final feedAsync = ref.watch(feedControllerProvider(widget.leagueId));
-    final leagueAsync = ref.watch(leagueProvider(widget.leagueId));
-    final title = leagueAsync.maybeWhen(
-      data: (league) => league.name,
-      orElse: () => FeedMessages.pageTitle,
-    );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        leading: IconButton(
-          tooltip: 'Zu den Ligen',
-          onPressed: () => context.go(AppRoutes.leagues),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        actions: const [AccountMenuButton()],
-      ),
+    return LeaguePageLayout(
+      title: FeedMessages.pageTitle,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _compose,
         icon: const Icon(Icons.edit_outlined),
         label: const Text(FeedMessages.composeSubmit),
       ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: feedAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => FeedErrorView(
-              error: error,
-              onRetry: () =>
-                  ref.invalidate(feedControllerProvider(widget.leagueId)),
-            ),
-            data: (page) {
-              if (page.items.isEmpty) {
-                return const FeedEmptyState();
-              }
-
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide =
-                      AppBreakpoints.isMediumOrUp(constraints.maxWidth);
-                  final padding = EdgeInsets.fromLTRB(
-                    wide ? 24 : 16,
-                    12,
-                    wide ? 24 : 16,
-                    96,
-                  );
-
-                  final list = ListView.separated(
-                    controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: padding,
-                    itemCount: page.items.length + (page.hasMore ? 1 : 0),
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (index >= page.items.length) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Center(child: AppLoadingIndicator.small()),
-                        );
-                      }
-
-                      final entry = page.items[index];
-                      final myEmojis =
-                          page.myReactions[entry.id] ?? const <String>{};
-
-                      return FeedItemCard(
-                        entry: entry,
-                        myEmojis: myEmojis,
-                        onToggleReaction: (emoji) =>
-                            _toggleReaction(entry.id, emoji),
-                        onOpenComments: () =>
-                            _openComments(entry.id, entry.title),
-                        onVoteTrade: () {
-                          final tradeId = entry.ref_id;
-                          if (tradeId == null || tradeId.isEmpty) {
-                            context.push(
-                              AppRoutes.leagueTrades(widget.leagueId),
-                            );
-                            return;
-                          }
-                          context.push(
-                            AppRoutes.leagueTradeTribunal(
-                              widget.leagueId,
-                              tradeId,
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  );
-
-                  if (!wide) return list;
-
-                  return Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 720),
-                      child: list,
-                    ),
-                  );
-                },
-              );
-            },
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: feedAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => FeedErrorView(
+            error: error,
+            onRetry: () =>
+                ref.invalidate(feedControllerProvider(widget.leagueId)),
           ),
+          data: (page) {
+            if (page.items.isEmpty) {
+              return FeedEmptyState(onPost: _compose);
+            }
+
+            return ListView.separated(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 96),
+              itemCount: page.items.length + (page.hasMore ? 1 : 0),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                if (index >= page.items.length) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Center(child: AppLoadingIndicator.small()),
+                  );
+                }
+
+                final entry = page.items[index];
+                final myEmojis = page.myReactions[entry.id] ?? const <String>{};
+
+                return FeedItemCard(
+                  entry: entry,
+                  myEmojis: myEmojis,
+                  onToggleReaction: (emoji) => _toggleReaction(entry.id, emoji),
+                  onOpenComments: () => _openComments(entry.id, entry.title),
+                  onVoteTrade: () {
+                    final tradeId = entry.ref_id;
+                    if (tradeId == null || tradeId.isEmpty) {
+                      context.push(AppRoutes.leagueTrades(widget.leagueId));
+                      return;
+                    }
+                    context.push(
+                      AppRoutes.leagueTradeTribunal(widget.leagueId, tradeId),
+                    );
+                  },
+                );
+              },
+            );
+          },
         ),
       ),
     );

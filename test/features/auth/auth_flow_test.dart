@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Anmelden'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+    expect(find.text('Ligen'), findsOneWidget);
   });
 
   testWidgets('Registrierung übergibt den Anzeigenamen und landet bei den Ligen',
@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fakeAuth.lastRegisteredUsername, 'DevUser');
-    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+    expect(find.text('Ligen'), findsOneWidget);
   });
 
   testWidgets('Abmelden aus den Ligen führt zurück zur Anmeldung',
@@ -113,6 +113,6 @@ void main() {
     container.read(goRouterProvider).go(AppRoutes.login);
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+    expect(find.text('Ligen'), findsOneWidget);
   });
 }

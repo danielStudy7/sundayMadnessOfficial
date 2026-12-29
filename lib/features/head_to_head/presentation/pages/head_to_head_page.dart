@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sunday_madness_official/core/layout/breakpoints.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
+import 'package:sunday_madness_official/shared/widgets/stats_nav_tabs.dart';
+import 'package:sunday_madness_official/shared/widgets/stats_section_tabs.dart';
 import 'package:sunday_madness_official/features/head_to_head/domain/entities/head_to_head_manager.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/providers/head_to_head_providers.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/widgets/head_to_head_comparison_card.dart';
@@ -24,26 +26,25 @@ class HeadToHeadPage extends ConsumerWidget {
     final managerAId = ref.watch(selectedH2hManagerAProvider(leagueId));
     final managerBId = ref.watch(selectedH2hManagerBProvider(leagueId));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Head-to-Head'),
-        actions: const [AccountMenuButton()],
+    return LeaguePageLayout(
+      title: 'Statistiken',
+      tabs: StatsNavTabs(
+        leagueId: leagueId,
+        selected: StatsSectionTab.headToHead,
       ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () => _refresh(ref, managerAId, managerBId),
-          child: managersAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => HeadToHeadErrorView(
-              error: error,
-              onRetry: () => ref.invalidate(h2hManagersProvider(leagueId)),
-            ),
-            data: (managers) => _HeadToHeadBody(
-              leagueId: leagueId,
-              managers: managers,
-              managerAId: managerAId,
-              managerBId: managerBId,
-            ),
+      body: RefreshIndicator(
+        onRefresh: () => _refresh(ref, managerAId, managerBId),
+        child: managersAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => HeadToHeadErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(h2hManagersProvider(leagueId)),
+          ),
+          data: (managers) => _HeadToHeadBody(
+            leagueId: leagueId,
+            managers: managers,
+            managerAId: managerAId,
+            managerBId: managerBId,
           ),
         ),
       ),
@@ -56,9 +57,7 @@ class HeadToHeadPage extends ConsumerWidget {
     String? managerBId,
   ) async {
     ref.invalidate(h2hManagersProvider(leagueId));
-    if (managerAId != null &&
-        managerBId != null &&
-        managerAId != managerBId) {
+    if (managerAId != null && managerBId != null && managerAId != managerBId) {
       ref.invalidate(
         headToHeadRecordProvider((
           leagueId: leagueId,
@@ -200,11 +199,7 @@ class _ComparisonSection extends ConsumerWidget {
       );
     }
 
-    final query = (
-      leagueId: leagueId,
-      managerId: aId,
-      opponentId: bId,
-    );
+    final query = (leagueId: leagueId, managerId: aId, opponentId: bId);
     final recordAsync = ref.watch(headToHeadRecordProvider(query));
 
     return recordAsync.when(

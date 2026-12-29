@@ -65,7 +65,7 @@ void main() {
     expect(find.text('Noch keine Liga'), findsOneWidget);
     expect(
       find.widgetWithText(FilledButton, 'Liga erstellen'),
-      findsOneWidget,
+      findsWidgets,
     );
   });
 
@@ -73,7 +73,7 @@ void main() {
     final fakeLeagues = FakeLeaguesRepository(managerId: null);
     await _pumpLeagues(tester, fakeLeagues);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Liga erstellen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Liga erstellen').first);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).first, 'Sunday Madness');
@@ -81,7 +81,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Nach dem Anlegen landet der Owner direkt auf dem Mitglieder-Screen.
-    expect(find.widgetWithText(AppBar, 'Sunday Madness'), findsOneWidget);
+    expect(find.text('Mitglieder'), findsWidgets);
+    expect(find.text('Sunday Madness'), findsWidgets);
     expect(find.text('Owner'), findsOneWidget);
     expect(fakeLeagues.leagues.single.name, 'Sunday Madness');
     expect(fakeLeagues.members.single.role, MemberRole.owner);
@@ -96,7 +97,7 @@ void main() {
     container.read(goRouterProvider).push(AppRoutes.leagueMembers(league.id));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FloatingActionButton, 'Einladen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Einladen'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Erstellen'));
@@ -125,10 +126,10 @@ void main() {
         of: find.byType(LeagueMembersPage),
         matching: find.text('Mitglieder'),
       ),
-      findsOneWidget,
+      findsWidgets,
     );
     expect(find.text('Einladungen'), findsNothing);
-    expect(find.widgetWithText(FloatingActionButton, 'Einladen'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Einladen'), findsNothing);
   });
 
   testWidgets('Zweiter User löst die Einladung ein und ist danach Mitglied',
@@ -153,7 +154,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Einladung prüfen'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sunday Madness'), findsOneWidget);
+    expect(find.text('Sunday Madness'), findsWidgets);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Liga beitreten'));
     await tester.pumpAndSettle();
@@ -167,7 +168,7 @@ void main() {
     container.read(goRouterProvider).go(AppRoutes.leagues);
     await tester.pumpAndSettle();
 
-    expect(find.text('Sunday Madness'), findsOneWidget);
+    expect(find.text('Sunday Madness'), findsWidgets);
     expect(find.text('Mitglied'), findsOneWidget);
   });
 

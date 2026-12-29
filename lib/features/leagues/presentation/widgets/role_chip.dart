@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sunday_madness_official/core/design/app_spacing.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/member_role.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_messages.dart';
 
-/// Rollenanzeige: Owner in Trophy-Amber, Admin in Primärfarbe, Mitglied neutral.
+/// Rollenanzeige: Owner in Titelgold, Admin in Eis, Mitglied mit Kante.
 class RoleChip extends StatelessWidget {
   const RoleChip({required this.role, super.key});
 
@@ -11,27 +12,29 @@ class RoleChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final (background, foreground) = switch (role) {
-      MemberRole.owner => (colorScheme.secondary, colorScheme.onSecondary),
-      MemberRole.admin => (colorScheme.primary, colorScheme.onPrimary),
-      MemberRole.member => (
-          colorScheme.surfaceContainerHighest,
-          colorScheme.onSurfaceVariant,
-        ),
+    final color = switch (role) {
+      MemberRole.owner => colorScheme.tertiary,
+      MemberRole.admin => colorScheme.secondary,
+      MemberRole.member => colorScheme.outline,
     };
+    final foreground = role == MemberRole.member
+        ? colorScheme.onSurface
+        : color;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      constraints: const BoxConstraints(minHeight: 26),
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(AppRadii.chip),
       ),
       child: Text(
         LeagueMessages.role(role),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w700,
-            ),
+          color: foreground,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

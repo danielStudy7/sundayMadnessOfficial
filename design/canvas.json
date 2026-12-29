@@ -1,0 +1,975 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1861,
+      "title": "Liga · Phone",
+      "page": "liga",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Dashboard.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 834,
+      "h": 1605,
+      "title": "Liga · Tablet",
+      "page": "liga",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Dashboard.dc.html",
+      "x": 1384,
+      "y": 0,
+      "w": 1440,
+      "h": 1252,
+      "title": "Liga · Web",
+      "expand": "fill",
+      "page": "liga",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Feed.dc.html",
+      "x": 0,
+      "y": 2001,
+      "w": 390,
+      "h": 1660,
+      "title": "Feed · Phone",
+      "page": "liga",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Feed.dc.html",
+      "x": 470,
+      "y": 2001,
+      "w": 834,
+      "h": 1481,
+      "title": "Feed · Tablet",
+      "page": "liga",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Feed.dc.html",
+      "x": 1384,
+      "y": 2001,
+      "w": 1440,
+      "h": 1457,
+      "title": "Feed · Web",
+      "expand": "fill",
+      "page": "liga",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Spieltage.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 2344,
+      "title": "Spieltage · Phone",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Spieltage.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 834,
+      "h": 1515,
+      "title": "Spieltage · Tablet",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Spieltage.dc.html",
+      "x": 1384,
+      "y": 0,
+      "w": 1440,
+      "h": 1126,
+      "title": "Spieltage · Web",
+      "expand": "fill",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Tipps.dc.html",
+      "x": 0,
+      "y": 2484,
+      "w": 390,
+      "h": 1789,
+      "title": "Wochentipps · Phone",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Tipps.dc.html",
+      "x": 470,
+      "y": 2484,
+      "w": 834,
+      "h": 1511,
+      "title": "Wochentipps · Tablet",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Tipps.dc.html",
+      "x": 1384,
+      "y": 2484,
+      "w": 1440,
+      "h": 1220,
+      "title": "Wochentipps · Web",
+      "expand": "fill",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Auswertung.dc.html",
+      "x": 0,
+      "y": 4413,
+      "w": 390,
+      "h": 1571,
+      "title": "Wochentipps · Auswertung · Phone",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Auswertung.dc.html",
+      "x": 470,
+      "y": 4413,
+      "w": 834,
+      "h": 1490,
+      "title": "Wochentipps · Auswertung · Tablet",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Auswertung.dc.html",
+      "x": 1384,
+      "y": 4413,
+      "w": 1440,
+      "h": 993,
+      "title": "Wochentipps · Auswertung · Web",
+      "expand": "fill",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Matchup.dc.html",
+      "x": 0,
+      "y": 6124,
+      "w": 390,
+      "h": 1205,
+      "title": "Matchup · Phone",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Matchup.dc.html",
+      "x": 470,
+      "y": 6124,
+      "w": 834,
+      "h": 1194,
+      "title": "Matchup · Tablet",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Matchup.dc.html",
+      "x": 1384,
+      "y": 6124,
+      "w": 1440,
+      "h": 900,
+      "title": "Matchup · Web",
+      "expand": "fill",
+      "page": "spieltag",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Trades.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1498,
+      "title": "Trades · Phone",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Trades.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 834,
+      "h": 1194,
+      "title": "Trades · Tablet",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Trades.dc.html",
+      "x": 1384,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Trades · Web",
+      "expand": "fill",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Tribunal.dc.html",
+      "x": 0,
+      "y": 1638,
+      "w": 390,
+      "h": 1311,
+      "title": "Tribunal · vor der Stimme · Phone",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Tribunal.dc.html",
+      "x": 470,
+      "y": 1638,
+      "w": 834,
+      "h": 1194,
+      "title": "Tribunal · vor der Stimme · Tablet",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Tribunal.dc.html",
+      "x": 1384,
+      "y": 1638,
+      "w": 1440,
+      "h": 900,
+      "title": "Tribunal · vor der Stimme · Web",
+      "expand": "fill",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-TribunalErgebnis.dc.html",
+      "x": 0,
+      "y": 3089,
+      "w": 390,
+      "h": 1255,
+      "title": "Tribunal · nach der Stimme · Phone",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-TribunalErgebnis.dc.html",
+      "x": 470,
+      "y": 3089,
+      "w": 834,
+      "h": 1194,
+      "title": "Tribunal · nach der Stimme · Tablet",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-TribunalErgebnis.dc.html",
+      "x": 1384,
+      "y": 3089,
+      "w": 1440,
+      "h": 900,
+      "title": "Tribunal · nach der Stimme · Web",
+      "expand": "fill",
+      "page": "trades",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Goat.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1441,
+      "title": "GOAT-Ranking · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Goat.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 834,
+      "h": 1194,
+      "title": "GOAT-Ranking · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Goat.dc.html",
+      "x": 1384,
+      "y": 0,
+      "w": 1440,
+      "h": 1134,
+      "title": "GOAT-Ranking · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Luck.dc.html",
+      "x": 0,
+      "y": 1581,
+      "w": 390,
+      "h": 1378,
+      "title": "Luck Index · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Luck.dc.html",
+      "x": 470,
+      "y": 1581,
+      "w": 834,
+      "h": 1194,
+      "title": "Luck Index · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Luck.dc.html",
+      "x": 1384,
+      "y": 1581,
+      "w": 1440,
+      "h": 1026,
+      "title": "Luck Index · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-ToiletBowl.dc.html",
+      "x": 0,
+      "y": 3099,
+      "w": 390,
+      "h": 1007,
+      "title": "Toilet Bowl · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-ToiletBowl.dc.html",
+      "x": 470,
+      "y": 3099,
+      "w": 834,
+      "h": 1194,
+      "title": "Toilet Bowl · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-ToiletBowl.dc.html",
+      "x": 1384,
+      "y": 3099,
+      "w": 1440,
+      "h": 900,
+      "title": "Toilet Bowl · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Rivalitaeten.dc.html",
+      "x": 0,
+      "y": 4433,
+      "w": 390,
+      "h": 1394,
+      "title": "Rivalitäten · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Rivalitaeten.dc.html",
+      "x": 470,
+      "y": 4433,
+      "w": 834,
+      "h": 1194,
+      "title": "Rivalitäten · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Rivalitaeten.dc.html",
+      "x": 1384,
+      "y": 4433,
+      "w": 1440,
+      "h": 900,
+      "title": "Rivalitäten · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-HeadToHead.dc.html",
+      "x": 0,
+      "y": 5967,
+      "w": 390,
+      "h": 969,
+      "title": "Head-to-Head · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-HeadToHead.dc.html",
+      "x": 470,
+      "y": 5967,
+      "w": 834,
+      "h": 1194,
+      "title": "Head-to-Head · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-HeadToHead.dc.html",
+      "x": 1384,
+      "y": 5967,
+      "w": 1440,
+      "h": 900,
+      "title": "Head-to-Head · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-WasWaereWenn.dc.html",
+      "x": 0,
+      "y": 7301,
+      "w": 390,
+      "h": 1423,
+      "title": "Was-wäre-wenn · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-WasWaereWenn.dc.html",
+      "x": 470,
+      "y": 7301,
+      "w": 834,
+      "h": 1281,
+      "title": "Was-wäre-wenn · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-WasWaereWenn.dc.html",
+      "x": 1384,
+      "y": 7301,
+      "w": 1440,
+      "h": 900,
+      "title": "Was-wäre-wenn · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Manager.dc.html",
+      "x": 0,
+      "y": 8864,
+      "w": 390,
+      "h": 1889,
+      "title": "Manager-Profil · Phone",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Manager.dc.html",
+      "x": 470,
+      "y": 8864,
+      "w": 834,
+      "h": 1620,
+      "title": "Manager-Profil · Tablet",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Manager.dc.html",
+      "x": 1384,
+      "y": 8864,
+      "w": 1440,
+      "h": 997,
+      "title": "Manager-Profil · Web",
+      "expand": "fill",
+      "page": "stats",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Ligen.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Ligen · Phone",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Ligen.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 834,
+      "h": 1194,
+      "title": "Ligen · Tablet",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Ligen.dc.html",
+      "x": 1384,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Ligen · Web",
+      "expand": "fill",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-LigaErstellen.dc.html",
+      "x": 0,
+      "y": 1334,
+      "w": 390,
+      "h": 844,
+      "title": "Liga erstellen · Phone",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-LigaErstellen.dc.html",
+      "x": 470,
+      "y": 1334,
+      "w": 834,
+      "h": 1194,
+      "title": "Liga erstellen · Tablet",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-LigaErstellen.dc.html",
+      "x": 1384,
+      "y": 1334,
+      "w": 1440,
+      "h": 900,
+      "title": "Liga erstellen · Web",
+      "expand": "fill",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Beitreten.dc.html",
+      "x": 0,
+      "y": 2668,
+      "w": 390,
+      "h": 844,
+      "title": "Einladung einlösen · Phone",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Beitreten.dc.html",
+      "x": 470,
+      "y": 2668,
+      "w": 834,
+      "h": 1194,
+      "title": "Einladung einlösen · Tablet",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Beitreten.dc.html",
+      "x": 1384,
+      "y": 2668,
+      "w": 1440,
+      "h": 900,
+      "title": "Einladung einlösen · Web",
+      "expand": "fill",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Mitglieder.dc.html",
+      "x": 0,
+      "y": 4002,
+      "w": 390,
+      "h": 1614,
+      "title": "Mitglieder · Phone",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Mitglieder.dc.html",
+      "x": 470,
+      "y": 4002,
+      "w": 834,
+      "h": 1531,
+      "title": "Mitglieder · Tablet",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Mitglieder.dc.html",
+      "x": 1384,
+      "y": 4002,
+      "w": 1440,
+      "h": 969,
+      "title": "Mitglieder · Web",
+      "expand": "fill",
+      "page": "ligen",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Login.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 932,
+      "title": "Anmelden · Phone",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Login.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 834,
+      "h": 1194,
+      "title": "Anmelden · Tablet",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Login.dc.html",
+      "x": 1384,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Anmelden · Web",
+      "expand": "fill",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Registrieren.dc.html",
+      "x": 0,
+      "y": 1334,
+      "w": 390,
+      "h": 1034,
+      "title": "Konto erstellen · Phone",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Registrieren.dc.html",
+      "x": 470,
+      "y": 1334,
+      "w": 834,
+      "h": 1259,
+      "title": "Konto erstellen · Tablet",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Registrieren.dc.html",
+      "x": 1384,
+      "y": 1334,
+      "w": 1440,
+      "h": 900,
+      "title": "Konto erstellen · Web",
+      "expand": "fill",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Passwort.dc.html",
+      "x": 0,
+      "y": 2733,
+      "w": 390,
+      "h": 844,
+      "title": "Passwort zurücksetzen · Phone",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Passwort.dc.html",
+      "x": 470,
+      "y": 2733,
+      "w": 834,
+      "h": 1194,
+      "title": "Passwort zurücksetzen · Tablet",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Passwort.dc.html",
+      "x": 1384,
+      "y": 2733,
+      "w": 1440,
+      "h": 900,
+      "title": "Passwort zurücksetzen · Web",
+      "expand": "fill",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-Start.dc.html",
+      "x": 0,
+      "y": 4067,
+      "w": 390,
+      "h": 1104,
+      "title": "Start · Phone",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-Start.dc.html",
+      "x": 470,
+      "y": 4067,
+      "w": 834,
+      "h": 1194,
+      "title": "Start · Tablet",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-Start.dc.html",
+      "x": 1384,
+      "y": 4067,
+      "w": 1440,
+      "h": 900,
+      "title": "Start · Web",
+      "expand": "fill",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Phone-NichtGefunden.dc.html",
+      "x": 0,
+      "y": 5401,
+      "w": 390,
+      "h": 844,
+      "title": "Nicht gefunden · Phone",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablet-NichtGefunden.dc.html",
+      "x": 470,
+      "y": 5401,
+      "w": 834,
+      "h": 1194,
+      "title": "Nicht gefunden · Tablet",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Web-NichtGefunden.dc.html",
+      "x": 1384,
+      "y": 5401,
+      "w": 1440,
+      "h": 900,
+      "title": "Nicht gefunden · Web",
+      "expand": "fill",
+      "page": "einstieg",
+      "is_interactive": true
+    },
+    {
+      "file": "Dialog-Beitrag.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 360,
+      "title": "Neuer Beitrag",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Kommentare.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 568,
+      "title": "Kommentare",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Spieltag.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 709,
+      "title": "Spieltag anlegen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Ergebnis.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 272,
+      "title": "Ergebnis eintragen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Fristen.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 500,
+      "title": "Tipp-Fristen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-SpieltagFristen.dc.html",
+      "x": 0,
+      "y": 849,
+      "w": 390,
+      "h": 441,
+      "title": "Spieltag-Fristen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Trade.dc.html",
+      "x": 470,
+      "y": 849,
+      "w": 390,
+      "h": 953,
+      "title": "Trade erfassen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-TradePunkte.dc.html",
+      "x": 940,
+      "y": 849,
+      "w": 390,
+      "h": 525,
+      "title": "Punkte bearbeiten",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Badge.dc.html",
+      "x": 1410,
+      "y": 849,
+      "w": 390,
+      "h": 368,
+      "title": "Badge verleihen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Einladung.dc.html",
+      "x": 1880,
+      "y": 849,
+      "w": 390,
+      "h": 419,
+      "title": "Einladung erstellen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Mitglied.dc.html",
+      "x": 0,
+      "y": 1942,
+      "w": 390,
+      "h": 340,
+      "title": "Mitglied verwalten",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Avatar.dc.html",
+      "x": 470,
+      "y": 1942,
+      "w": 390,
+      "h": 286,
+      "title": "Avatar ändern",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Konto.dc.html",
+      "x": 940,
+      "y": 1942,
+      "w": 390,
+      "h": 412,
+      "title": "Konto",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Dialog-Loeschen.dc.html",
+      "x": 1410,
+      "y": 1942,
+      "w": 390,
+      "h": 241,
+      "title": "Löschen bestätigen",
+      "page": "dialoge",
+      "radius": 14
+    },
+    {
+      "file": "Grundlagen.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1240,
+      "h": 1919,
+      "title": "Farben, Schrift, Bausteine",
+      "page": "grundlagen"
+    },
+    {
+      "file": "Zustaende.dc.html",
+      "x": 1320,
+      "y": 0,
+      "w": 1240,
+      "h": 710,
+      "title": "Leer, Laden, Fehler",
+      "page": "grundlagen"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "liga"
+  },
+  "pages": [
+    {
+      "id": "liga",
+      "name": "Feed und Liga"
+    },
+    {
+      "id": "spieltag",
+      "name": "Spieltag"
+    },
+    {
+      "id": "trades",
+      "name": "Trades"
+    },
+    {
+      "id": "stats",
+      "name": "Stats und Manager"
+    },
+    {
+      "id": "ligen",
+      "name": "Ligen"
+    },
+    {
+      "id": "einstieg",
+      "name": "Einstieg"
+    },
+    {
+      "id": "dialoge",
+      "name": "Dialoge"
+    },
+    {
+      "id": "grundlagen",
+      "name": "Grundlagen"
+    }
+  ]
+}

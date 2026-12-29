@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
 import 'package:sunday_madness_official/features/seasons/domain/entities/league_season.dart';
@@ -25,10 +25,12 @@ class LeagueSeasonsPage extends ConsumerWidget {
     final seasonsAsync = ref.watch(leagueSeasonsProvider(leagueId));
     final canManage = _canManage(ref, leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(SeasonMessages.title),
-        actions: const [AccountMenuButton()],
+    return LeaguePageLayout(
+      title: SeasonMessages.title,
+      leading: IconButton(
+        tooltip: 'Liga',
+        onPressed: () => context.go(AppRoutes.leagueDashboard(leagueId)),
+        icon: const Icon(Icons.arrow_back),
       ),
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
@@ -37,70 +39,67 @@ class LeagueSeasonsPage extends ConsumerWidget {
               label: const Text(SeasonMessages.createSeasonCta),
             )
           : null,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(leagueSeasonsProvider(leagueId));
-            try {
-              await ref.read(leagueSeasonsProvider(leagueId).future);
-            } on Object {
-              // Fehler steckt im AsyncValue.
-            }
-          },
-          child: seasonsAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => SeasonErrorView(
-              error: error,
-              onRetry: () => ref.invalidate(leagueSeasonsProvider(leagueId)),
-            ),
-            data: (seasons) {
-              if (seasons.isEmpty) {
-                return ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(24, 48, 24, 96),
-                  children: [
-                    Icon(
-                      Icons.calendar_month_outlined,
-                      size: 56,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(leagueSeasonsProvider(leagueId));
+          try {
+            await ref.read(leagueSeasonsProvider(leagueId).future);
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: seasonsAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => SeasonErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(leagueSeasonsProvider(leagueId)),
+          ),
+          data: (seasons) {
+            if (seasons.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(24, 48, 24, 96),
+                children: [
+                  Icon(
+                    Icons.calendar_month_outlined,
+                    size: 56,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    SeasonMessages.emptyTitle,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    SeasonMessages.emptyBody,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      SeasonMessages.emptyTitle,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      SeasonMessages.emptyBody,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                );
-              }
-
-              return ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                itemCount: seasons.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final season = seasons[index];
-                  return _SeasonTile(
-                    season: season,
-                    onTap: () => context.push(
-                      AppRoutes.leagueSeason(leagueId, season.id),
-                    ),
-                  );
-                },
+                  ),
+                ],
               );
-            },
-          ),
+            }
+
+            return ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              itemCount: seasons.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final season = seasons[index];
+                return _SeasonTile(
+                  season: season,
+                  onTap: () =>
+                      context.push(AppRoutes.leagueSeason(leagueId, season.id)),
+                );
+              },
+            );
+          },
         ),
       ),
     );
@@ -126,9 +125,9 @@ class LeagueSeasonsPage extends ConsumerWidget {
     ref.read(selectedSeasonIdProvider(leagueId).notifier).state = created.id;
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(SeasonMessages.created)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(SeasonMessages.created)));
       context.push(AppRoutes.leagueSeason(leagueId, created.id));
     }
   }

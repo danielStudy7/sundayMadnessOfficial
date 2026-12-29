@@ -41,10 +41,7 @@ class FactOfTheDay extends ConsumerWidget {
 }
 
 class _FactCard extends StatelessWidget {
-  const _FactCard({
-    required this.fact,
-    required this.onReroll,
-  });
+  const _FactCard({required this.fact, required this.onReroll});
 
   final DailyLeagueFact fact;
   final VoidCallback onReroll;
@@ -55,43 +52,31 @@ class _FactCard extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Card(
-      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.format_quote,
-              color: scheme.secondary,
-              size: 28,
-            ),
-            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     InteractionsMessages.factTitle,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    fact.fact,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontStyle: FontStyle.italic,
-                      height: 1.35,
-                    ),
-                  ),
+                  const SizedBox(height: 8),
+                  Text('„${fact.fact}“', style: theme.textTheme.bodyLarge),
                 ],
               ),
             ),
-            IconButton(
+            IconButton.filledTonal(
               tooltip: InteractionsMessages.factRefreshTooltip,
               onPressed: onReroll,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                backgroundColor: scheme.surfaceContainerHigh,
+              ),
               icon: const Icon(Icons.casino_outlined),
             ),
           ],
@@ -102,10 +87,7 @@ class _FactCard extends StatelessWidget {
 }
 
 class _FactErrorCard extends StatelessWidget {
-  const _FactErrorCard({
-    required this.error,
-    required this.onRetry,
-  });
+  const _FactErrorCard({required this.error, required this.onRetry});
 
   final Object error;
   final VoidCallback onRetry;

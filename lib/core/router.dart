@@ -113,9 +113,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (location == AppRoutes.codewall) {
         final target =
             _safeRedirectTarget(
-                  state.uri.queryParameters[AppRoutes.redirectParam],
-                ) ??
-                AppRoutes.home;
+              state.uri.queryParameters[AppRoutes.redirectParam],
+            ) ??
+            AppRoutes.home;
 
         if (user == null && !_isAuthRoute(Uri.parse(target).path)) {
           return target == AppRoutes.home
@@ -236,10 +236,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       ShellRoute(
-        builder: (context, state, child) => LeagueNavShell(
-          location: state.uri.path,
-          child: child,
-        ),
+        builder: (context, state, child) =>
+            LeagueNavShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(
             path: AppRoutes.leagueFeedPattern,
@@ -286,8 +284,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.leaguePickemPattern,
             name: PickemPage.routeName,
-            builder: (context, state) =>
-                PickemPage(leagueId: state.pathParameters['id']!),
+            builder: (context, state) => PickemPage(
+              leagueId: state.pathParameters['id']!,
+              initialTab: state.uri.queryParameters['tab'] == 'auswertung'
+                  ? 1
+                  : 0,
+            ),
           ),
           GoRoute(
             path: AppRoutes.leagueWhatIfPattern,

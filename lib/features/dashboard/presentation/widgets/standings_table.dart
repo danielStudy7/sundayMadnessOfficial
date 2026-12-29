@@ -15,28 +15,25 @@ class StandingsTable extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: [
-                _HeaderCell('#', flex: 1, theme: theme),
-                _HeaderCell('Manager', flex: 5, theme: theme),
-                _HeaderCell('Record', flex: 3, theme: theme, alignEnd: true),
-                _HeaderCell('PF', flex: 2, theme: theme, alignEnd: true),
-              ],
-            ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
+          child: Row(
+            children: [
+              _HeaderCell('Rang', flex: 1, theme: theme),
+              _HeaderCell('Manager', flex: 5, theme: theme),
+              _HeaderCell('Bilanz', flex: 3, theme: theme, alignEnd: true),
+              _HeaderCell('Punkte', flex: 2, theme: theme, alignEnd: true),
+            ],
           ),
-          Divider(height: 1, color: scheme.outlineVariant),
-          for (var i = 0; i < standings.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-            _StandingTile(row: standings[i], index: i),
-          ],
+        ),
+        Divider(height: 1, color: scheme.outlineVariant),
+        for (var i = 0; i < standings.length; i++) ...[
+          if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+          _StandingTile(row: standings[i], index: i),
         ],
-      ),
+      ],
     );
   }
 }

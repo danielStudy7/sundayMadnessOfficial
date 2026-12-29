@@ -18,7 +18,7 @@ class LegalScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(title, style: Theme.of(context).textTheme.titleLarge),
         leading: BackButton(
           onPressed: () {
             if (context.canPop()) {

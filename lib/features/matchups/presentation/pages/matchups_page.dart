@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/app_page_header.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
+import 'package:sunday_madness_official/shared/widgets/spieltag_tabs.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/import/domain/failures/import_failure.dart';
 import 'package:sunday_madness_official/features/import/presentation/providers/import_providers.dart';
@@ -45,103 +47,99 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
     final canManage = _canManage(ref, leagueId);
     final canSleeperSync = _canSleeperSync(ref, leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(MatchupMessages.title),
-        actions: [
-          if (canSleeperSync)
-            IconButton(
-              tooltip: MatchupMessages.syncSleeper,
-              onPressed: _isSleeperSyncing ? null : () => _syncSleeper(leagueId),
-              icon: _isSleeperSyncing
-                  ? const AppLoadingIndicator.small()
-                  : const Icon(Icons.sync),
-            ),
-          const AccountMenuButton(),
-        ],
-      ),
+    return LeaguePageLayout(
+      title: 'Spieltag',
+      actions: [
+        if (canSleeperSync)
+          AppTonalIconButton(
+            tooltip: MatchupMessages.syncSleeper,
+            icon: Icons.sync,
+            onPressed: _isSleeperSyncing ? null : () => _syncSleeper(leagueId),
+          ),
+      ],
+      tabs: SpieltagTabs(leagueId: leagueId, selected: SpieltagTab.duels),
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
               onPressed: () => _openCreate(context, ref),
-              icon: const Icon(Icons.event_available_outlined),
-              label: const Text(MatchupMessages.createSpieltag),
+              icon: const Icon(Icons.add),
+              label: const Text('Spieltag'),
             )
           : null,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(matchupSeasonsProvider(leagueId));
-            final seasonId =
-                ref.read(effectiveMatchupSeasonIdProvider(leagueId)).valueOrNull;
-            if (seasonId != null) {
-              ref.invalidate(matchupWeeksProvider(seasonId));
-              final week =
-                  ref.read(effectiveMatchupWeekProvider(leagueId)).valueOrNull;
-              if (week != null) {
-                ref.invalidate(
-                  spieltagMatchupsProvider((seasonId: seasonId, week: week)),
-                );
-              }
-            }
-            try {
-              await ref.read(matchupSeasonsProvider(leagueId).future);
-            } on Object {
-              // Fehler steckt im AsyncValue.
-            }
-          },
-          child: seasonsAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => MatchupErrorView(
-              error: error,
-              onRetry: () => ref.invalidate(matchupSeasonsProvider(leagueId)),
-            ),
-            data: (seasons) {
-              if (seasons.isEmpty) {
-                return ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                  children: [
-                    MatchupEmptyState(
-                      icon: Icons.calendar_month_outlined,
-                      title: 'Keine Saisons',
-                      body:
-                          'Lege zuerst eine Saison an, bevor du Spieltage '
-                          'erstellen kannst.',
-                      actionLabel:
-                          canManage ? SeasonMessages.createSeasonCta : null,
-                      onAction: canManage
-                          ? () => context.push(
-                                AppRoutes.leagueSeasons(leagueId),
-                              )
-                          : null,
-                    ),
-                  ],
-                );
-              }
-
-              final seasonId = ref
-                      .watch(effectiveMatchupSeasonIdProvider(leagueId))
-                      .valueOrNull ??
-                  seasons.first.id;
-              final selected = seasons.firstWhere(
-                (s) => s.id == seasonId,
-                orElse: () => seasons.first,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(matchupSeasonsProvider(leagueId));
+          final seasonId = ref
+              .read(effectiveMatchupSeasonIdProvider(leagueId))
+              .valueOrNull;
+          if (seasonId != null) {
+            ref.invalidate(matchupWeeksProvider(seasonId));
+            final week = ref
+                .read(effectiveMatchupWeekProvider(leagueId))
+                .valueOrNull;
+            if (week != null) {
+              ref.invalidate(
+                spieltagMatchupsProvider((seasonId: seasonId, week: week)),
               );
-
-              return _MatchupsBody(
-                leagueId: leagueId,
-                seasons: seasons,
-                selected: selected,
-                canManage: canManage,
-                onSeasonSelected: (id) {
-                  ref.read(selectedSeasonIdProvider(leagueId).notifier).state =
-                      id;
-                  ref.read(selectedMatchupWeekProvider(leagueId).notifier).state =
-                      null;
-                },
-              );
-            },
+            }
+          }
+          try {
+            await ref.read(matchupSeasonsProvider(leagueId).future);
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: seasonsAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => MatchupErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(matchupSeasonsProvider(leagueId)),
           ),
+          data: (seasons) {
+            if (seasons.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                children: [
+                  MatchupEmptyState(
+                    icon: Icons.calendar_month_outlined,
+                    title: 'Keine Saisons',
+                    body:
+                        'Lege zuerst eine Saison an, bevor du Spieltage '
+                        'erstellen kannst.',
+                    actionLabel: canManage
+                        ? SeasonMessages.createSeasonCta
+                        : null,
+                    onAction: canManage
+                        ? () => context.push(AppRoutes.leagueSeasons(leagueId))
+                        : null,
+                  ),
+                ],
+              );
+            }
+
+            final seasonId =
+                ref
+                    .watch(effectiveMatchupSeasonIdProvider(leagueId))
+                    .valueOrNull ??
+                seasons.first.id;
+            final selected = seasons.firstWhere(
+              (s) => s.id == seasonId,
+              orElse: () => seasons.first,
+            );
+
+            return _MatchupsBody(
+              leagueId: leagueId,
+              seasons: seasons,
+              selected: selected,
+              canManage: canManage,
+              onSeasonSelected: (id) {
+                ref.read(selectedSeasonIdProvider(leagueId).notifier).state =
+                    id;
+                ref.read(selectedMatchupWeekProvider(leagueId).notifier).state =
+                    null;
+              },
+            );
+          },
         ),
       ),
     );
@@ -158,14 +156,13 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
 
     setState(() => _isSleeperSyncing = true);
     try {
-      final result =
-          await ref.read(sleeperImportRepositoryProvider).syncFromSleeper(
-                leagueId: leagueId,
-                years: years,
-              );
+      final result = await ref
+          .read(sleeperImportRepositoryProvider)
+          .syncFromSleeper(leagueId: leagueId, years: years);
       ref.invalidate(matchupSeasonsProvider(leagueId));
-      final seasonId =
-          ref.read(effectiveMatchupSeasonIdProvider(leagueId)).valueOrNull;
+      final seasonId = ref
+          .read(effectiveMatchupSeasonIdProvider(leagueId))
+          .valueOrNull;
       if (seasonId != null) {
         ref.invalidate(matchupWeeksProvider(seasonId));
       }
@@ -188,9 +185,9 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
         final message = error is ImportFailure
             ? ImportMessages.forFailure(error)
             : error.toString();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) {
@@ -202,7 +199,7 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
   Future<void> _openCreate(BuildContext context, WidgetRef ref) async {
     final seasons =
         ref.read(matchupSeasonsProvider(widget.leagueId)).valueOrNull ??
-            const [];
+        const [];
     if (seasons.isEmpty) {
       if (_canManage(ref, widget.leagueId)) {
         context.push(AppRoutes.leagueSeasons(widget.leagueId));
@@ -213,7 +210,8 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
       );
       return;
     }
-    final seasonId = ref
+    final seasonId =
+        ref
             .read(effectiveMatchupSeasonIdProvider(widget.leagueId))
             .valueOrNull ??
         seasons.first.id;
@@ -223,8 +221,9 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
     );
     final weeks =
         ref.read(matchupWeeksProvider(season.id)).valueOrNull ?? const <int>[];
-    final managers =
-        ref.read(matchupSeasonManagersProvider(season.id)).valueOrNull;
+    final managers = ref
+        .read(matchupSeasonManagersProvider(season.id))
+        .valueOrNull;
     if (managers != null && managers.length < 2) {
       if (_canManage(ref, widget.leagueId)) {
         context.push(AppRoutes.leagueSeason(widget.leagueId, season.id));
@@ -237,9 +236,8 @@ class _MatchupsPageState extends ConsumerState<MatchupsPage> {
       );
       return;
     }
-    final week = ref
-            .read(effectiveMatchupWeekProvider(widget.leagueId))
-            .valueOrNull ??
+    final week =
+        ref.read(effectiveMatchupWeekProvider(widget.leagueId)).valueOrNull ??
         1;
 
     final created = await CreateSpieltagSheet.show(
@@ -334,10 +332,9 @@ class _MatchupsBody extends ConsumerWidget {
     }
 
     try {
-      await ref.read(matchupsRepositoryProvider).deleteSpieltag(
-            seasonId: selected.id,
-            week: week,
-          );
+      await ref
+          .read(matchupsRepositoryProvider)
+          .deleteSpieltag(seasonId: selected.id, week: week);
       ref.invalidate(matchupWeeksProvider(selected.id));
       ref.invalidate(spieltagMatchupsProvider);
       if (context.mounted) {
@@ -361,7 +358,8 @@ class _MatchupsBody extends ConsumerWidget {
     List<SpieltagMatchup> matchups,
   ) async {
     final weeks =
-        ref.read(matchupWeeksProvider(selected.id)).valueOrNull ?? const <int>[];
+        ref.read(matchupWeeksProvider(selected.id)).valueOrNull ??
+        const <int>[];
     final updated = await CreateSpieltagSheet.show(
       context,
       seasonId: selected.id,
@@ -394,8 +392,8 @@ class _MatchupsBody extends ConsumerWidget {
         onRetry: () => ref.invalidate(matchupWeeksProvider(selected.id)),
       ),
       data: (weeks) {
-        final week = weekAsync.valueOrNull ??
-            (weeks.isNotEmpty ? weeks.first : 1);
+        final week =
+            weekAsync.valueOrNull ?? (weeks.isNotEmpty ? weeks.first : 1);
         final matchupsAsync = ref.watch(
           spieltagMatchupsProvider((seasonId: selected.id, week: week)),
         );
@@ -439,10 +437,7 @@ class _MatchupsBody extends ConsumerWidget {
                     'Matchups von Sleeper.',
               )
             else ...[
-              Text(
-                'Spieltag',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Text('Spieltag', style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -456,10 +451,13 @@ class _MatchupsBody extends ConsumerWidget {
                           selected: w == week,
                           onSelected: (_) {
                             ref
-                                .read(
-                                  selectedMatchupWeekProvider(leagueId).notifier,
-                                )
-                                .state = w;
+                                    .read(
+                                      selectedMatchupWeekProvider(
+                                        leagueId,
+                                      ).notifier,
+                                    )
+                                    .state =
+                                w;
                           },
                         ),
                       ),
@@ -504,9 +502,10 @@ class _MatchupsBody extends ConsumerWidget {
                 error: (error, _) => MatchupErrorView(
                   error: error,
                   onRetry: () => ref.invalidate(
-                    spieltagMatchupsProvider(
-                      (seasonId: selected.id, week: week),
-                    ),
+                    spieltagMatchupsProvider((
+                      seasonId: selected.id,
+                      week: week,
+                    )),
                   ),
                 ),
                 data: (matchups) {
@@ -525,10 +524,7 @@ class _MatchupsBody extends ConsumerWidget {
                           child: MatchupCard(
                             matchup: matchup,
                             onTap: () => context.go(
-                              AppRoutes.leagueMatchup(
-                                leagueId,
-                                matchup.id,
-                              ),
+                              AppRoutes.leagueMatchup(leagueId, matchup.id),
                             ),
                           ),
                         ),
@@ -575,4 +571,3 @@ class _ParticipantsHint extends ConsumerWidget {
     );
   }
 }
-

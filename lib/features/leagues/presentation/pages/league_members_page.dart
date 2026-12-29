@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_validators.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_invitation.dart';
 import 'package:sunday_madness_official/features/leagues/domain/entities/league_member.dart';
@@ -67,24 +67,30 @@ class _LeagueMembersPageState extends ConsumerState<LeagueMembersPage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _changeRole(LeagueMember member, MemberRole role) {
     return _run(
-      () => ref.read(leaguesRepositoryProvider).updateMemberRole(
+      () => ref
+          .read(leaguesRepositoryProvider)
+          .updateMemberRole(
             leagueId: widget.leagueId,
             managerId: member.managerId,
             role: role,
           ),
-      successMessage: '${member.manager.displayName} ist jetzt '
+      successMessage:
+          '${member.manager.displayName} ist jetzt '
           '${LeagueMessages.role(role)}.',
     );
   }
 
-  Future<void> _removeMember(LeagueMember member, {required bool isSelf}) async {
+  Future<void> _removeMember(
+    LeagueMember member, {
+    required bool isSelf,
+  }) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -93,7 +99,7 @@ class _LeagueMembersPageState extends ConsumerState<LeagueMembersPage> {
           isSelf
               ? 'Du verlierst den Zugriff auf diese Liga und ihre Statistiken.'
               : '${member.manager.displayName} verliert den Zugriff auf diese '
-                  'Liga. Die Statistiken des Managers bleiben erhalten.',
+                    'Liga. Die Statistiken des Managers bleiben erhalten.',
         ),
         actions: [
           TextButton(
@@ -119,14 +125,17 @@ class _LeagueMembersPageState extends ConsumerState<LeagueMembersPage> {
     var left = false;
     await _run(
       () async {
-        await ref.read(leaguesRepositoryProvider).removeMember(
+        await ref
+            .read(leaguesRepositoryProvider)
+            .removeMember(
               leagueId: widget.leagueId,
               managerId: member.managerId,
             );
         left = isSelf;
       },
-      successMessage:
-          isSelf ? 'Du hast die Liga verlassen.' : 'Mitglied entfernt.',
+      successMessage: isSelf
+          ? 'Du hast die Liga verlassen.'
+          : 'Mitglied entfernt.',
     );
 
     // Ohne Mitgliedschaft greift `leagues_read` nicht mehr — dieser Screen
@@ -147,7 +156,9 @@ class _LeagueMembersPageState extends ConsumerState<LeagueMembersPage> {
     }
 
     await _run(
-      () => ref.read(leaguesRepositoryProvider).createInvitation(
+      () => ref
+          .read(leaguesRepositoryProvider)
+          .createInvitation(
             leagueId: widget.leagueId,
             role: result.role,
             email: result.email,
@@ -172,102 +183,102 @@ class _LeagueMembersPageState extends ConsumerState<LeagueMembersPage> {
     final myManagerId = ref.watch(currentManagerIdProvider).valueOrNull;
     final invitations =
         ref.watch(leagueInvitationsProvider(leagueId)).valueOrNull ??
-            const <LeagueInvitation>[];
+        const <LeagueInvitation>[];
 
     final canManage = role?.canManageLeague ?? false;
     final error = leagueAsync.error ?? membersAsync.error;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(leagueAsync.valueOrNull?.name ?? 'Mitglieder'),
-        actions: const [AccountMenuButton()],
+    return LeaguePageLayout(
+      title: 'Mitglieder',
+      leading: IconButton(
+        tooltip: 'Liga',
+        onPressed: () => context.go(AppRoutes.leagueDashboard(leagueId)),
+        icon: const Icon(Icons.arrow_back),
       ),
-      floatingActionButton: canManage
-          ? FloatingActionButton.extended(
-              onPressed: _isBusy ? null : _createInvitation,
-              icon: const Icon(Icons.person_add_alt),
-              label: const Text('Einladen'),
-            )
-          : null,
-      body: SafeArea(
-        child: Builder(
-          builder: (context) {
-            if (error != null) {
-              return LeagueErrorView(
-                error: error,
-                onRetry: () => ref
-                  ..invalidate(leagueProvider(leagueId))
-                  ..invalidate(leagueMembersProvider(leagueId)),
-              );
-            }
+      actions: [
+        if (canManage)
+          FilledButton(
+            onPressed: _isBusy ? null : _createInvitation,
+            child: const Text('Einladen'),
+          ),
+      ],
+      body: Builder(
+        builder: (context) {
+          if (error != null) {
+            return LeagueErrorView(
+              error: error,
+              onRetry: () => ref
+                ..invalidate(leagueProvider(leagueId))
+                ..invalidate(leagueMembersProvider(leagueId)),
+            );
+          }
 
-            final league = leagueAsync.valueOrNull;
-            final members = membersAsync.valueOrNull;
-            if (league == null || members == null) {
-              return const AppLoadingView();
-            }
+          final league = leagueAsync.valueOrNull;
+          final members = membersAsync.valueOrNull;
+          if (league == null || members == null) {
+            return const AppLoadingView();
+          }
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                ref
-                  ..invalidate(leagueProvider(leagueId))
-                  ..invalidate(leagueMembersProvider(leagueId))
-                  ..invalidate(leagueInvitationsProvider(leagueId));
-                try {
-                  await ref.read(leagueMembersProvider(leagueId).future);
-                } on Object {
-                  // Fehler landen in der LeagueErrorView oben.
-                }
-              },
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: [
-                  _LeagueSummary(league: league, memberCount: members.length),
-                  const SizedBox(height: 24),
-                  _SectionTitle(
-                    title: 'Mitglieder',
-                    trailing: LeagueMessages.memberCount(members.length),
-                  ),
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Column(
-                      children: [
-                        for (final member in members)
-                          MemberTile(
-                            member: member,
-                            isCurrentUser: member.managerId == myManagerId,
-                            canManage: canManage && !_isBusy,
-                            onRoleSelected: (role) => _changeRole(member, role),
-                            onRemove: () => _removeMember(
-                              member,
-                              isSelf: member.managerId == myManagerId,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (canManage) ...[
-                    const SizedBox(height: 28),
-                    const _SectionTitle(title: 'Einladungen'),
-                    const SizedBox(height: 8),
-                    if (invitations.isEmpty)
-                      _EmptyInvitationsHint(onCreate: _createInvitation)
-                    else
-                      for (final invitation in invitations)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: InvitationTile(
-                            invitation: invitation,
-                            leagueName: league.name,
-                            onRevoke: () => _revokeInvitation(invitation),
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref
+                ..invalidate(leagueProvider(leagueId))
+                ..invalidate(leagueMembersProvider(leagueId))
+                ..invalidate(leagueInvitationsProvider(leagueId));
+              try {
+                await ref.read(leagueMembersProvider(leagueId).future);
+              } on Object {
+                // Fehler landen in der LeagueErrorView oben.
+              }
+            },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              children: [
+                _LeagueSummary(league: league, memberCount: members.length),
+                const SizedBox(height: 24),
+                _SectionTitle(
+                  title: 'Mitglieder',
+                  trailing: LeagueMessages.memberCount(members.length),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final member in members)
+                        MemberTile(
+                          member: member,
+                          isCurrentUser: member.managerId == myManagerId,
+                          canManage: canManage && !_isBusy,
+                          onRoleSelected: (role) => _changeRole(member, role),
+                          onRemove: () => _removeMember(
+                            member,
+                            isSelf: member.managerId == myManagerId,
                           ),
                         ),
-                  ],
+                    ],
+                  ),
+                ),
+                if (canManage) ...[
+                  const SizedBox(height: 28),
+                  const _SectionTitle(title: 'Einladungen'),
+                  const SizedBox(height: 8),
+                  if (invitations.isEmpty)
+                    _EmptyInvitationsHint(onCreate: _createInvitation)
+                  else
+                    for (final invitation in invitations)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: InvitationTile(
+                          invitation: invitation,
+                          leagueName: league.name,
+                          onRevoke: () => _revokeInvitation(invitation),
+                        ),
+                      ),
                 ],
-              ),
-            );
-          },
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -463,10 +474,7 @@ class _CreateInvitationDialogState extends State<_CreateInvitationDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Abbrechen'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Erstellen'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Erstellen')),
       ],
     );
   }

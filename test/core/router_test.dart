@@ -96,54 +96,48 @@ void main() {
     final harness = await _pumpApp(tester);
 
     await harness.go(tester, AppRoutes.leagues);
-    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+    expect(find.text('Ligen'), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueFeed('42'));
     expect(find.text(FeedMessages.emptyTitle), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueDashboard('42'));
-    expect(find.widgetWithText(AppBar, 'Liga-Dashboard'), findsOneWidget);
-    expect(find.text('Regular Season All-Time Statistik'), findsOneWidget);
+    expect(find.text('Liga'), findsWidgets);
+    expect(find.text('All-Time'), findsOneWidget);
     expect(find.text('Alice'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueSeasons('42'));
-    expect(find.widgetWithText(AppBar, SeasonMessages.title), findsOneWidget);
+    expect(find.text(SeasonMessages.title), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueSeason('42', 'season-1'));
-    expect(
-      find.widgetWithText(AppBar, SeasonMessages.detailTitle),
-      findsOneWidget,
-    );
+    expect(find.text(SeasonMessages.yearLabel), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueStats('42'));
-    expect(find.widgetWithText(AppBar, 'Statistiken'), findsOneWidget);
+    expect(find.text('Statistiken'), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueHeadToHead('42'));
-    expect(find.widgetWithText(AppBar, 'Head-to-Head'), findsOneWidget);
+    expect(find.text('Head-to-Head'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueMatchups('42'));
-    expect(find.widgetWithText(AppBar, MatchupMessages.title), findsOneWidget);
+    expect(find.text('Spieltag'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueMatchup('42', 'matchup-1'));
-    expect(find.widgetWithText(AppBar, 'Matchup'), findsOneWidget);
+    expect(find.textContaining('Alice'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leaguePickem('42'));
-    expect(find.widgetWithText(AppBar, PickemMessages.title), findsOneWidget);
+    expect(find.text(PickemMessages.title), findsOneWidget);
 
     await harness.go(tester, AppRoutes.leagueWhatIf('42'));
-    expect(find.widgetWithText(AppBar, WhatIfMessages.title), findsOneWidget);
+    expect(find.text('Was-wäre-wenn'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueTrades('42'));
-    expect(find.widgetWithText(AppBar, 'Trades'), findsOneWidget);
+    expect(find.text('Trades'), findsWidgets);
 
     await harness.go(tester, AppRoutes.leagueTradeTribunal('42', 'trade-1'));
-    expect(
-      find.widgetWithText(AppBar, TradeMessages.tribunalTitle),
-      findsOneWidget,
-    );
+    expect(find.text(TradeMessages.tribunalSubtitle), findsOneWidget);
 
     await harness.go(tester, AppRoutes.manager('7'));
-    expect(find.widgetWithText(AppBar, 'Manager-Profil'), findsOneWidget);
+    expect(find.text('Sunday Madness'), findsWidgets);
   });
 
   testWidgets('Startseite navigiert zu den Ligen', (tester) async {
@@ -152,7 +146,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Zu meinen Ligen'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Ligen'), findsOneWidget);
+    expect(find.text('Ligen'), findsOneWidget);
   });
 
   testWidgets('Liga-Routen sind ohne Anmeldung geschützt', (tester) async {

@@ -7,10 +7,14 @@ import 'package:sunday_madness_official/core/router.dart';
 import 'package:sunday_madness_official/features/auth/domain/failures/auth_failure.dart';
 import 'package:sunday_madness_official/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sunday_madness_official/features/auth/presentation/utils/auth_messages.dart';
+import 'package:sunday_madness_official/shared/widgets/app_modal.dart';
 
-/// AppBar-Menü der angemeldeten Screens (Abmelden, Konto löschen, Rechtliches).
+/// Konto-Menü der angemeldeten Screens (Abmelden, Konto löschen, Rechtliches).
 class AccountMenuButton extends ConsumerWidget {
-  const AccountMenuButton({super.key});
+  const AccountMenuButton({this.child, this.tooltip = 'Konto', super.key});
+
+  final Widget? child;
+  final String tooltip;
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     try {
@@ -76,33 +80,117 @@ class AccountMenuButton extends ConsumerWidget {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final action = await showAppModal<String>(
+      context: context,
+      builder: (context) => const _AccountSheet(),
+    );
+    if (action == null || !context.mounted) {
+      return;
+    }
+    switch (action) {
+      case 'export':
+        context.push(AppRoutes.dataExport);
+      case 'privacy':
+        context.push(AppRoutes.privacy);
+      case 'licenses':
+        context.push(AppRoutes.licenses);
+      case 'delete':
+        unawaited(_confirmDeleteAccount(context, ref));
+      case 'logout':
+        unawaited(_signOut(context, ref));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return PopupMenuButton<String>(
-      tooltip: 'Konto',
-      onSelected: (value) {
-        switch (value) {
-          case 'export':
-            context.push(AppRoutes.dataExport);
-          case 'privacy':
-            context.push(AppRoutes.privacy);
-          case 'licenses':
-            context.push(AppRoutes.licenses);
-          case 'delete':
-            unawaited(_confirmDeleteAccount(context, ref));
-          case 'logout':
-            unawaited(_signOut(context, ref));
-        }
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'export', child: Text('Meine Daten exportieren')),
-        PopupMenuDivider(),
-        PopupMenuItem(value: 'privacy', child: Text('Datenschutz')),
-        PopupMenuItem(value: 'licenses', child: Text('Lizenzen')),
-        PopupMenuDivider(),
-        PopupMenuItem(value: 'delete', child: Text('Konto löschen')),
-        PopupMenuItem(value: 'logout', child: Text('Abmelden')),
-      ],
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: () => _open(context, ref),
+        borderRadius: BorderRadius.circular(20),
+        child:
+            child ??
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Icon(Icons.person_outline),
+            ),
+      ),
+    );
+  }
+}
+
+class _AccountSheet extends ConsumerWidget {
+  const _AccountSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Konto', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 12),
+          if (user != null) ...[
+            Text(user.displayLabel, style: theme.textTheme.titleMedium),
+            if (user.email != null)
+              Text(user.email!, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 16),
+          ],
+          _AccountAction(
+            label: 'Meine Daten exportieren',
+            onTap: () => Navigator.pop(context, 'export'),
+          ),
+          _AccountAction(
+            label: 'Datenschutz',
+            onTap: () => Navigator.pop(context, 'privacy'),
+          ),
+          _AccountAction(
+            label: 'Lizenzen',
+            onTap: () => Navigator.pop(context, 'licenses'),
+          ),
+          _AccountAction(
+            label: 'Abmelden',
+            onTap: () => Navigator.pop(context, 'logout'),
+          ),
+          _AccountAction(
+            label: 'Konto löschen',
+            destructive: true,
+            onTap: () => Navigator.pop(context, 'delete'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountAction extends StatelessWidget {
+  const _AccountAction({
+    required this.label,
+    required this.onTap,
+    this.destructive = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = destructive
+        ? Theme.of(context).colorScheme.error
+        : Theme.of(context).colorScheme.onSurface;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        label,
+        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      ),
+      onTap: onTap,
     );
   }
 }

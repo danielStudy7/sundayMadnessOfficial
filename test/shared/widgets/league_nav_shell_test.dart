@@ -111,40 +111,45 @@ void main() {
     final app = await _pumpLeague(tester, size: const Size(420, 900));
     final router = app.container.read(goRouterProvider);
 
-    // Statistiken liegt außerhalb des sichtbaren Ausschnitts der Leiste.
-    await tester.ensureVisible(find.text('Statistiken'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Statistiken'));
+    await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.path, AppRoutes.leagueStats(app.leagueId));
-    expect(find.widgetWithText(AppBar, 'Statistiken'), findsOneWidget);
+    expect(find.text('Statistiken'), findsOneWidget);
   });
 
-  testWidgets('Breite Fenster bekommen eine NavigationRail', (tester) async {
+  testWidgets('Breite Fenster bekommen eine Seiten-Navigation', (tester) async {
     await _pumpLeague(tester, size: const Size(1000, 900));
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(
-      tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
-      0,
-    );
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Feed'), findsWidgets);
+    expect(find.text('Liga'), findsWidgets);
+    expect(find.text('Spieltag'), findsOneWidget);
   });
 
-  testWidgets('Mitglieder sehen die Saison-Verwaltung nicht', (tester) async {
+  testWidgets('Mitglieder sehen die Saison-Verwaltung nicht in der Navigation', (
+    tester,
+  ) async {
     await _pumpLeague(tester, size: const Size(1000, 900));
 
     expect(find.text('Saisons'), findsNothing);
   });
 
-  testWidgets('Owner sehen die Saison-Verwaltung', (tester) async {
-    await _pumpLeague(
+  testWidgets('Owner sehen die Saison-Verwaltung auf der Liga-Seite', (
+    tester,
+  ) async {
+    final app = await _pumpLeague(
       tester,
       size: const Size(1000, 900),
       role: MemberRole.owner,
     );
 
-    expect(find.text('Saisons'), findsOneWidget);
+    app.container
+        .read(goRouterProvider)
+        .go(AppRoutes.leagueDashboard(app.leagueId));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Saisons verwalten'), findsOneWidget);
   });
 
   testWidgets('Sehr schmale Fenster laufen nicht über', (tester) async {
@@ -157,7 +162,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Die Rail scrollt in flachen Fenstern statt überzulaufen', (
+  testWidgets('Die Seiten-Navigation läuft in flachen Fenstern nicht über', (
     tester,
   ) async {
     await _pumpLeague(
@@ -167,13 +172,7 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(
-      find.descendant(
-        of: find.byType(NavigationRail),
-        matching: find.text('Saisons'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Feed'), findsWidgets);
   });
 
   testWidgets('Detailseiten tragen keine Liga-Navigation', (tester) async {
@@ -184,7 +183,7 @@ void main() {
         .go(AppRoutes.leagueMatchup(app.leagueId, 'matchup-1'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('Wochentipps'), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Spieltag'), findsNothing);
   });
 }

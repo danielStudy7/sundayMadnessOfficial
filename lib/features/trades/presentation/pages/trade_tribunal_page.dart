@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/hub_page_layout.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/cast_trade_vote_input.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/trade_tribunal.dart';
@@ -52,8 +52,9 @@ class _TradeTribunalPageState extends ConsumerState<TradeTribunalPage> {
       _selectionInitialized = true;
       if (tribunal.hasVoted) {
         _fairSelected = tribunal.myVoteIsFair;
-        _selectedWinnerManagerId =
-            tribunal.myVoteIsFair ? null : tribunal.myWinnerManagerId;
+        _selectedWinnerManagerId = tribunal.myVoteIsFair
+            ? null
+            : tribunal.myWinnerManagerId;
         final comment = tribunal.myComment;
         if (comment != null && comment.isNotEmpty) {
           _commentController.text = comment;
@@ -64,24 +65,26 @@ class _TradeTribunalPageState extends ConsumerState<TradeTribunalPage> {
 
   Future<void> _submit(TradeTribunal tribunal) async {
     if (!_fairSelected && _selectedWinnerManagerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(TradeMessages.selectOption)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(TradeMessages.selectOption)));
       return;
     }
 
     final managerId = await ref.read(currentManagerIdProvider.future);
     if (!mounted) return;
     if (managerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(TradeMessages.noManager)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(TradeMessages.noManager)));
       return;
     }
 
     setState(() => _isSubmitting = true);
     try {
-      await ref.read(tradeTribunalRepositoryProvider).castVote(
+      await ref
+          .read(tradeTribunalRepositoryProvider)
+          .castVote(
             CastTradeVoteInput(
               tradeId: widget.tradeId,
               voterManagerId: managerId,
@@ -91,18 +94,18 @@ class _TradeTribunalPageState extends ConsumerState<TradeTribunalPage> {
           );
       ref.invalidate(tradeTribunalProvider(widget.tradeId));
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(TradeMessages.voteSaved)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(TradeMessages.voteSaved)));
       }
     } on Object catch (error) {
       if (!mounted) return;
       final message = error is TradeFailure
           ? TradeMessages.forFailure(error)
           : TradeMessages.forFailure(const TradeUnknownFailure());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -114,66 +117,60 @@ class _TradeTribunalPageState extends ConsumerState<TradeTribunalPage> {
   Widget build(BuildContext context) {
     final tribunalAsync = ref.watch(tradeTribunalProvider(widget.tradeId));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(TradeMessages.tribunalTitle),
-        leading: IconButton(
-          tooltip: 'Zurück',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.leagueFeed(widget.leagueId));
-            }
-          },
-          icon: const Icon(Icons.arrow_back),
-        ),
-        actions: const [AccountMenuButton()],
+    return HubPageLayout(
+      leading: IconButton(
+        tooltip: 'Zurück',
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.leagueTrades(widget.leagueId));
+          }
+        },
+        icon: const Icon(Icons.arrow_back),
       ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(tradeTribunalProvider(widget.tradeId));
-            try {
-              await ref.read(tradeTribunalProvider(widget.tradeId).future);
-            } on Object {
-              // Fehler steckt im AsyncValue.
-            }
-          },
-          child: tribunalAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => TradeErrorView(
-              error: error,
-              onRetry: () =>
-                  ref.invalidate(tradeTribunalProvider(widget.tradeId)),
-            ),
-            data: (tribunal) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) return;
-                _syncSelectionFrom(tribunal);
-              });
-              return _TribunalBody(
-                tribunal: tribunal,
-                selectedWinnerManagerId: _selectedWinnerManagerId,
-                fairSelected: _fairSelected,
-                commentController: _commentController,
-                isSubmitting: _isSubmitting,
-                onSelectSide: (id) {
-                  setState(() {
-                    _fairSelected = false;
-                    _selectedWinnerManagerId = id;
-                  });
-                },
-                onSelectFair: () {
-                  setState(() {
-                    _fairSelected = true;
-                    _selectedWinnerManagerId = null;
-                  });
-                },
-                onSubmit: () => _submit(tribunal),
-              );
-            },
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(tradeTribunalProvider(widget.tradeId));
+          try {
+            await ref.read(tradeTribunalProvider(widget.tradeId).future);
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: tribunalAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => TradeErrorView(
+            error: error,
+            onRetry: () =>
+                ref.invalidate(tradeTribunalProvider(widget.tradeId)),
           ),
+          data: (tribunal) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              _syncSelectionFrom(tribunal);
+            });
+            return _TribunalBody(
+              tribunal: tribunal,
+              selectedWinnerManagerId: _selectedWinnerManagerId,
+              fairSelected: _fairSelected,
+              commentController: _commentController,
+              isSubmitting: _isSubmitting,
+              onSelectSide: (id) {
+                setState(() {
+                  _fairSelected = false;
+                  _selectedWinnerManagerId = id;
+                });
+              },
+              onSelectFair: () {
+                setState(() {
+                  _fairSelected = true;
+                  _selectedWinnerManagerId = null;
+                });
+              },
+              onSubmit: () => _submit(tribunal),
+            );
+          },
         ),
       ),
     );

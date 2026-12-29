@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
 import 'package:sunday_madness_official/features/stats/presentation/providers/stats_providers.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/all_time_stats_table.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/goat_leaderboard.dart';
@@ -8,9 +7,12 @@ import 'package:sunday_madness_official/features/stats/presentation/widgets/luck
 import 'package:sunday_madness_official/features/stats/presentation/widgets/rivalries_list.dart';
 import 'package:sunday_madness_official/features/stats/presentation/widgets/stats_error_view.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
+import 'package:sunday_madness_official/shared/widgets/stats_nav_tabs.dart';
+import 'package:sunday_madness_official/shared/widgets/stats_section_tabs.dart';
 
-/// Liga-Statistiken: Regular Season All-Time, GOAT, Luck Index, Rivalitäten.
-class LeagueStatsPage extends ConsumerWidget {
+/// Liga-Statistiken: All-Time, GOAT, Luck, Rivalitäten, H2H, Was-wäre-wenn.
+class LeagueStatsPage extends ConsumerStatefulWidget {
   const LeagueStatsPage({required this.leagueId, super.key});
 
   static const String routeName = 'league-stats';
@@ -18,53 +20,60 @@ class LeagueStatsPage extends ConsumerWidget {
   final String leagueId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final statsAsync = ref.watch(leagueStatsProvider(leagueId));
+  ConsumerState<LeagueStatsPage> createState() => _LeagueStatsPageState();
+}
 
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Statistiken'),
-          actions: const [AccountMenuButton()],
-          bottom: const TabBar(
-            isScrollable: true,
-            tabs: [
-              Tab(text: 'Regular Season All-Time'),
-              Tab(text: 'GOAT'),
-              Tab(text: 'Luck'),
-              Tab(text: 'Rivalitäten'),
-            ],
+class _LeagueStatsPageState extends ConsumerState<LeagueStatsPage>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 4, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final statsAsync = ref.watch(leagueStatsProvider(widget.leagueId));
+
+    return LeaguePageLayout(
+      title: 'Statistiken',
+      tabs: StatsNavTabs(
+        leagueId: widget.leagueId,
+        selected: StatsSectionTab.values[_tabs.index.clamp(0, 3)],
+      ),
+      body: RefreshIndicator(
+        notificationPredicate: (notification) =>
+            notification.depth == 2 || notification.depth == 0,
+        onRefresh: () async {
+          ref.invalidate(leagueStatsProvider(widget.leagueId));
+          try {
+            await ref.read(leagueStatsProvider(widget.leagueId).future);
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: statsAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => StatsErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(leagueStatsProvider(widget.leagueId)),
           ),
-        ),
-        body: SafeArea(
-          child: RefreshIndicator(
-            // TabBarView nestet die scrollbaren Tab-Inhalte tiefer.
-            notificationPredicate: (notification) =>
-                notification.depth == 2 || notification.depth == 0,
-            onRefresh: () async {
-              ref.invalidate(leagueStatsProvider(leagueId));
-              try {
-                await ref.read(leagueStatsProvider(leagueId).future);
-              } on Object {
-                // Fehler steckt im AsyncValue.
-              }
-            },
-            child: statsAsync.when(
-              loading: () => const AppLoadingView(),
-              error: (error, _) => StatsErrorView(
-                error: error,
-                onRetry: () => ref.invalidate(leagueStatsProvider(leagueId)),
-              ),
-              data: (stats) => TabBarView(
-                children: [
-                  AllTimeStatsTable(rows: stats.allTime),
-                  GoatLeaderboard(rows: stats.goatRanking),
-                  LuckIndexChart(rows: stats.luckIndex),
-                  RivalriesList(rows: stats.rivalries),
-                ],
-              ),
-            ),
+          data: (stats) => TabBarView(
+            controller: _tabs,
+            children: [
+              AllTimeStatsTable(rows: stats.allTime),
+              GoatLeaderboard(rows: stats.goatRanking),
+              LuckIndexChart(rows: stats.luckIndex),
+              RivalriesList(rows: stats.rivalries),
+            ],
           ),
         ),
       ),

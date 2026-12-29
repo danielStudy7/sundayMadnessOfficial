@@ -8,7 +8,7 @@ import 'package:sunday_madness_official/features/achievements/presentation/provi
 import 'package:sunday_madness_official/features/achievements/presentation/utils/achievement_messages.dart';
 import 'package:sunday_madness_official/features/achievements/presentation/widgets/award_badge_dialog.dart';
 import 'package:sunday_madness_official/features/achievements/presentation/widgets/badge_grid_section.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/hub_page_layout.dart';
 import 'package:sunday_madness_official/features/import/data/io/read_path_bytes_io.dart'
     if (dart.library.html) 'package:sunday_madness_official/features/import/data/io/read_path_bytes_stub.dart'
     as path_bytes;
@@ -91,7 +91,9 @@ class _ManagerProfilePageState extends ConsumerState<ManagerProfilePage> {
                   ),
                   title: Text(
                     'Avatar entfernen',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                   onTap: () => Navigator.pop(context, _AvatarAction.clear),
                 ),
@@ -143,10 +145,9 @@ class _ManagerProfilePageState extends ConsumerState<ManagerProfilePage> {
 
     setState(() => _isAvatarBusy = true);
     try {
-      await ref.read(managerRepositoryProvider).uploadAvatar(
-            bytes: bytes,
-            contentType: _contentTypeForFile(file),
-          );
+      await ref
+          .read(managerRepositoryProvider)
+          .uploadAvatar(bytes: bytes, contentType: _contentTypeForFile(file));
       ref.invalidate(managerProfileProvider(widget.managerId));
       try {
         await ref.read(managerProfileProvider(widget.managerId).future);
@@ -195,9 +196,9 @@ class _ManagerProfilePageState extends ConsumerState<ManagerProfilePage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _awardBadge() async {
@@ -220,56 +221,49 @@ class _ManagerProfilePageState extends ConsumerState<ManagerProfilePage> {
     final isOwn = myManagerId != null && myManagerId == managerId;
     final canAward = ref.watch(canAwardBadgesProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Manager-Profil'),
-        leading: IconButton(
-          tooltip: 'Zurück',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.leagues);
-            }
-          },
-          icon: const Icon(Icons.arrow_back),
-        ),
-        actions: const [AccountMenuButton()],
+    return HubPageLayout(
+      leading: IconButton(
+        tooltip: 'Zurück',
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.leagues);
+          }
+        },
+        icon: const Icon(Icons.arrow_back),
       ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(managerProfileProvider(managerId));
-            ref.invalidate(managerBadgesProvider(managerId));
-            try {
-              await (
-                ref.read(managerProfileProvider(managerId).future),
-                ref.read(managerBadgesProvider(managerId).future),
-              ).wait;
-            } on Object {
-              // Fehler steckt im AsyncValue.
-            }
-          },
-          child: profileAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => ManagerErrorView(
-              error: error,
-              onRetry: () =>
-                  ref.invalidate(managerProfileProvider(managerId)),
-            ),
-            data: (profile) => _ManagerProfileBody(
-              profile: profile,
-              badges: badgesAsync.valueOrNull ?? const <ManagerBadge>[],
-              badgesLoading: badgesAsync.isLoading,
-              isOwn: isOwn,
-              isAvatarBusy: _isAvatarBusy,
-              onEditAvatar: isOwn
-                  ? () => _showAvatarActions(
-                        hasAvatar: profile.info.avatarUrl != null,
-                      )
-                  : null,
-              onAwardBadge: canAward ? _awardBadge : null,
-            ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(managerProfileProvider(managerId));
+          ref.invalidate(managerBadgesProvider(managerId));
+          try {
+            await (
+              ref.read(managerProfileProvider(managerId).future),
+              ref.read(managerBadgesProvider(managerId).future),
+            ).wait;
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: profileAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => ManagerErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(managerProfileProvider(managerId)),
+          ),
+          data: (profile) => _ManagerProfileBody(
+            profile: profile,
+            badges: badgesAsync.valueOrNull ?? const <ManagerBadge>[],
+            badgesLoading: badgesAsync.isLoading,
+            isOwn: isOwn,
+            isAvatarBusy: _isAvatarBusy,
+            onEditAvatar: isOwn
+                ? () => _showAvatarActions(
+                    hasAvatar: profile.info.avatarUrl != null,
+                  )
+                : null,
+            onAwardBadge: canAward ? _awardBadge : null,
           ),
         ),
       ),
@@ -319,10 +313,7 @@ class _ManagerProfileBody extends StatelessWidget {
             child: AppLoadingView(),
           )
         else
-          BadgeGridSection(
-            badges: badges,
-            onAward: onAwardBadge,
-          ),
+          BadgeGridSection(badges: badges, onAward: onAwardBadge),
         const SizedBox(height: 28),
         CareerRankChart(points: profile.careerRanks),
         const SizedBox(height: 28),

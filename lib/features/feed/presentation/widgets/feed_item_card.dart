@@ -30,7 +30,7 @@ class FeedItemCard extends StatelessWidget {
     return Card(
       color: style.background,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(6),
         side: BorderSide(color: style.border),
       ),
       child: Padding(
@@ -48,10 +48,7 @@ class FeedItemCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            _TypeBody(
-              entry: entry,
-              onVoteTrade: onVoteTrade,
-            ),
+            _TypeBody(entry: entry, onVoteTrade: onVoteTrade),
             const SizedBox(height: 8),
             FeedReactionsBar(
               entry: entry,
@@ -165,10 +162,7 @@ class _TypeBadge extends StatelessWidget {
 }
 
 class _TypeBody extends StatelessWidget {
-  const _TypeBody({
-    required this.entry,
-    required this.onVoteTrade,
-  });
+  const _TypeBody({required this.entry, required this.onVoteTrade});
 
   final FeedEntry entry;
   final VoidCallback onVoteTrade;
@@ -181,20 +175,20 @@ class _TypeBody extends StatelessWidget {
       'result' => _ResultBody(entry: entry),
       'trade' => _TradeBody(entry: entry, onVote: onVoteTrade),
       'champion' => _TextBody(
-          entry: entry,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: AppTheme.trophyAmber,
-            fontWeight: FontWeight.w600,
-          ),
+        entry: entry,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: AppTheme.trophyAmber,
+          fontWeight: FontWeight.w600,
         ),
+      ),
       'fact' => _FactBody(entry: entry),
       'achievement' => _AchievementBody(entry: entry),
       _ => _TextBody(
-          entry: entry,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        entry: entry,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
+      ),
     };
   }
 }
@@ -335,10 +329,7 @@ class _AchievementBody extends StatelessWidget {
             color: AppTheme.trophyAmber.withValues(alpha: 0.18),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.military_tech,
-            color: AppTheme.trophyAmber,
-          ),
+          child: const Icon(Icons.military_tech, color: AppTheme.trophyAmber),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -389,30 +380,30 @@ class _CardStyle {
     final scheme = theme.colorScheme;
     return switch (type) {
       'champion' => _CardStyle(
-          background: AppTheme.trophyAmber.withValues(alpha: 0.12),
-          border: AppTheme.trophyAmber.withValues(alpha: 0.55),
-          accent: AppTheme.trophyAmber,
-          titleColor: AppTheme.trophyAmber,
-        ),
+        background: AppTheme.trophyAmber.withValues(alpha: 0.12),
+        border: AppTheme.trophyAmber.withValues(alpha: 0.55),
+        accent: AppTheme.trophyAmber,
+        titleColor: AppTheme.trophyAmber,
+      ),
       'trade' => _CardStyle(
-          background: scheme.primary.withValues(alpha: 0.08),
-          border: scheme.primary.withValues(alpha: 0.35),
-          accent: scheme.primary,
-        ),
+        background: scheme.primary.withValues(alpha: 0.08),
+        border: scheme.primary.withValues(alpha: 0.35),
+        accent: scheme.primary,
+      ),
       'fact' => _CardStyle(
-          background: scheme.surfaceContainerLow,
-          border: scheme.outlineVariant,
-          accent: scheme.primary,
-        ),
+        background: scheme.surfaceContainerLow,
+        border: scheme.outlineVariant,
+        accent: scheme.primary,
+      ),
       'result' => _CardStyle(
-          background: scheme.surfaceContainerLow,
-          border: scheme.outlineVariant,
-          accent: AppTheme.turfGreen,
-        ),
+        background: scheme.surfaceContainerLow,
+        border: scheme.outlineVariant,
+        accent: AppTheme.turfGreen,
+      ),
       _ => _CardStyle(
-          background: scheme.surfaceContainerLow,
-          border: scheme.outlineVariant,
-        ),
+        background: scheme.surfaceContainerLow,
+        border: scheme.outlineVariant,
+      ),
     };
   }
 }

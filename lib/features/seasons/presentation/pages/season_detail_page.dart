@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/hub_page_layout.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
 import 'package:sunday_madness_official/features/seasons/domain/entities/league_season.dart';
@@ -280,212 +280,207 @@ class _SeasonDetailPageState extends ConsumerState<SeasonDetailPage> {
     );
     final canManage = _canManage(ref, widget.leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(SeasonMessages.detailTitle),
-        actions: const [AccountMenuButton()],
+    return HubPageLayout(
+      leading: IconButton(
+        tooltip: 'Saisons',
+        onPressed: () => context.go(AppRoutes.leagueSeasons(widget.leagueId)),
+        icon: const Icon(Icons.arrow_back),
       ),
-      body: SafeArea(
-        child: seasonAsync.when(
-          loading: () => const AppLoadingView(),
-          error: (error, _) => SeasonErrorView(
-            error: error,
-            onRetry: () => ref.invalidate(seasonProvider(widget.seasonId)),
-          ),
-          data: (season) {
-            _scheduleApply(season);
-            final participants = participantsAsync.valueOrNull ?? const [];
-            return Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                children: [
-                  TextFormField(
-                    controller: _yearController,
-                    decoration: const InputDecoration(
-                      labelText: SeasonMessages.yearLabel,
-                      border: OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    validator: SeasonYearValidator.validate,
-                    enabled: canManage && !_busy,
+      body: seasonAsync.when(
+        loading: () => const AppLoadingView(),
+        error: (error, _) => SeasonErrorView(
+          error: error,
+          onRetry: () => ref.invalidate(seasonProvider(widget.seasonId)),
+        ),
+        data: (season) {
+          _scheduleApply(season);
+          final participants = participantsAsync.valueOrNull ?? const [];
+          return Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              children: [
+                TextFormField(
+                  controller: _yearController,
+                  decoration: const InputDecoration(
+                    labelText: SeasonMessages.yearLabel,
+                    border: OutlineInputBorder(),
                   ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  validator: SeasonYearValidator.validate,
+                  enabled: canManage && !_busy,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _gamesController,
+                  decoration: const InputDecoration(
+                    labelText: SeasonMessages.gamesLabel,
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  validator: SeasonGamesValidator.validate,
+                  enabled: canManage && !_busy,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(SeasonMessages.completeLabel),
+                  value: _isComplete,
+                  onChanged: canManage && !_busy
+                      ? (value) => setState(() => _isComplete = value)
+                      : null,
+                ),
+                const SizedBox(height: 8),
+                _HonorDropdown(
+                  label: SeasonMessages.championLabel,
+                  value: _championId,
+                  participants: participants,
+                  enabled: canManage && !_busy,
+                  onChanged: (id) => setState(() => _championId = id),
+                ),
+                const SizedBox(height: 12),
+                _HonorDropdown(
+                  label: SeasonMessages.runnerUpLabel,
+                  value: _runnerUpId,
+                  participants: participants,
+                  enabled: canManage && !_busy,
+                  onChanged: (id) => setState(() => _runnerUpId = id),
+                ),
+                const SizedBox(height: 12),
+                _HonorDropdown(
+                  label: SeasonMessages.toiletLabel,
+                  value: _toiletBowlId,
+                  participants: participants,
+                  enabled: canManage && !_busy,
+                  onChanged: (id) => setState(() => _toiletBowlId = id),
+                ),
+                if (canManage) ...[
                   const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _gamesController,
-                    decoration: const InputDecoration(
-                      labelText: SeasonMessages.gamesLabel,
-                      border: OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    validator: SeasonGamesValidator.validate,
-                    enabled: canManage && !_busy,
+                  FilledButton(
+                    onPressed: _busy ? null : _saveMeta,
+                    child: _busy
+                        ? const AppLoadingIndicator.small()
+                        : const Text(SeasonMessages.save),
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(SeasonMessages.completeLabel),
-                    value: _isComplete,
-                    onChanged: canManage && !_busy
-                        ? (value) => setState(() => _isComplete = value)
-                        : null,
+                ],
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        SeasonMessages.participantsLabel,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    if (canManage)
+                      IconButton(
+                        tooltip: SeasonMessages.addParticipant,
+                        onPressed: _busy
+                            ? null
+                            : () => _addParticipant(participants),
+                        icon: const Icon(Icons.person_add_alt),
+                      ),
+                  ],
+                ),
+                participantsAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: AppLoadingIndicator()),
+                  ),
+                  error: (error, _) => SeasonErrorView(
+                    error: error,
+                    onRetry: () => ref.invalidate(
+                      seasonParticipantsProvider(widget.seasonId),
+                    ),
+                  ),
+                  data: (rows) {
+                    if (rows.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          'Noch keine Teilnehmer. Ohne Teilnehmer kannst du '
+                          'keine Spieltage paaren.',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        for (final row in rows)
+                          Card(
+                            child: ListTile(
+                              title: Text(row.displayName),
+                              subtitle: Text(
+                                '${row.record} · ${SeasonMessages.formatPts(row.pointsFor)} PF'
+                                '${row.madePlayoffs ? ' · PO' : ''}',
+                              ),
+                              trailing: canManage
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Tabelle bearbeiten',
+                                          onPressed: _busy
+                                              ? null
+                                              : () => _editEntry(row),
+                                          icon: const Icon(Icons.edit_outlined),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Entfernen',
+                                          onPressed: _busy
+                                              ? null
+                                              : () => _removeParticipant(row),
+                                          icon: const Icon(
+                                            Icons.remove_circle_outline,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : null,
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                if (canManage) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _recompute,
+                    icon: const Icon(Icons.calculate_outlined),
+                    label: const Text(SeasonMessages.recomputeStandings),
                   ),
                   const SizedBox(height: 8),
-                  _HonorDropdown(
-                    label: SeasonMessages.championLabel,
-                    value: _championId,
-                    participants: participants,
-                    enabled: canManage && !_busy,
-                    onChanged: (id) => setState(() => _championId = id),
-                  ),
-                  const SizedBox(height: 12),
-                  _HonorDropdown(
-                    label: SeasonMessages.runnerUpLabel,
-                    value: _runnerUpId,
-                    participants: participants,
-                    enabled: canManage && !_busy,
-                    onChanged: (id) => setState(() => _runnerUpId = id),
-                  ),
-                  const SizedBox(height: 12),
-                  _HonorDropdown(
-                    label: SeasonMessages.toiletLabel,
-                    value: _toiletBowlId,
-                    participants: participants,
-                    enabled: canManage && !_busy,
-                    onChanged: (id) => setState(() => _toiletBowlId = id),
-                  ),
-                  if (canManage) ...[
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: _busy ? null : _saveMeta,
-                      child: _busy
-                          ? const AppLoadingIndicator.small()
-                          : const Text(SeasonMessages.save),
-                    ),
-                  ],
-                  const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          SeasonMessages.participantsLabel,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      if (canManage)
-                        IconButton(
-                          tooltip: SeasonMessages.addParticipant,
-                          onPressed: _busy
-                              ? null
-                              : () => _addParticipant(participants),
-                          icon: const Icon(Icons.person_add_alt),
-                        ),
-                    ],
-                  ),
-                  participantsAsync.when(
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(child: AppLoadingIndicator()),
-                    ),
-                    error: (error, _) => SeasonErrorView(
-                      error: error,
-                      onRetry: () => ref.invalidate(
-                        seasonParticipantsProvider(widget.seasonId),
-                      ),
-                    ),
-                    data: (rows) {
-                      if (rows.isEmpty) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Text(
-                            'Noch keine Teilnehmer. Ohne Teilnehmer kannst du '
-                            'keine Spieltage paaren.',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        );
-                      }
-                      return Column(
-                        children: [
-                          for (final row in rows)
-                            Card(
-                              child: ListTile(
-                                title: Text(row.displayName),
-                                subtitle: Text(
-                                  '${row.record} · ${SeasonMessages.formatPts(row.pointsFor)} PF'
-                                  '${row.madePlayoffs ? ' · PO' : ''}',
-                                ),
-                                trailing: canManage
-                                    ? Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          IconButton(
-                                            tooltip: 'Tabelle bearbeiten',
-                                            onPressed: _busy
-                                                ? null
-                                                : () => _editEntry(row),
-                                            icon: const Icon(
-                                              Icons.edit_outlined,
-                                            ),
-                                          ),
-                                          IconButton(
-                                            tooltip: 'Entfernen',
-                                            onPressed: _busy
-                                                ? null
-                                                : () => _removeParticipant(row),
-                                            icon: const Icon(
-                                              Icons.remove_circle_outline,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : null,
-                              ),
-                            ),
-                        ],
-                      );
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      ref
+                          .read(
+                            selectedSeasonIdProvider(widget.leagueId).notifier,
+                          )
+                          .state = widget
+                          .seasonId;
+                      context.go(AppRoutes.leagueMatchups(widget.leagueId));
                     },
+                    icon: const Icon(Icons.event_available_outlined),
+                    label: const Text(SeasonMessages.openMatchups),
                   ),
-                  if (canManage) ...[
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _busy ? null : _recompute,
-                      icon: const Icon(Icons.calculate_outlined),
-                      label: const Text(SeasonMessages.recomputeStandings),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        ref
-                                .read(
-                                  selectedSeasonIdProvider(
-                                    widget.leagueId,
-                                  ).notifier,
-                                )
-                                .state =
-                            widget.seasonId;
-                        context.go(AppRoutes.leagueMatchups(widget.leagueId));
-                      },
-                      icon: const Icon(Icons.event_available_outlined),
-                      label: const Text(SeasonMessages.openMatchups),
-                    ),
-                    const SizedBox(height: 24),
-                    TextButton.icon(
-                      onPressed: _busy ? null : () => _delete(season),
-                      icon: const Icon(Icons.delete_outline),
-                      label: const Text(SeasonMessages.deleteSeason),
-                    ),
-                  ],
+                  const SizedBox(height: 24),
+                  TextButton.icon(
+                    onPressed: _busy ? null : () => _delete(season),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text(SeasonMessages.deleteSeason),
+                  ),
                 ],
-              ),
-            );
-          },
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

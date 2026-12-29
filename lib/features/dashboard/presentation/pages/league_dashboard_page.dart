@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/layout/breakpoints.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/app_empty_state.dart';
+import 'package:sunday_madness_official/shared/widgets/app_page_header.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
 import 'package:sunday_madness_official/features/dashboard/domain/entities/dashboard_season.dart';
 import 'package:sunday_madness_official/features/dashboard/domain/entities/league_dashboard.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
@@ -85,18 +87,15 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
 
     final bytes = await _readPickedBytes(pick.files.first);
     if (bytes == null || bytes.isEmpty) {
-      _showMessage(
-        ImportMessages.forFailure(const ImportInvalidFileFailure()),
-      );
+      _showMessage(ImportMessages.forFailure(const ImportInvalidFileFailure()));
       return;
     }
 
     setState(() => _isImporting = true);
     try {
-      final result = await ref.read(seasonImportRepositoryProvider).importExcel(
-            leagueId: widget.leagueId,
-            bytes: bytes,
-          );
+      final result = await ref
+          .read(seasonImportRepositoryProvider)
+          .importExcel(leagueId: widget.leagueId, bytes: bytes);
 
       await _refreshDashboard();
       _showMessage(
@@ -130,11 +129,9 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
 
     setState(() => _isSleeperSyncing = true);
     try {
-      final result =
-          await ref.read(sleeperImportRepositoryProvider).syncFromSleeper(
-                leagueId: widget.leagueId,
-                years: years,
-              );
+      final result = await ref
+          .read(sleeperImportRepositoryProvider)
+          .syncFromSleeper(leagueId: widget.leagueId, years: years);
 
       await _refreshDashboard();
       _showMessage(
@@ -177,9 +174,9 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _selectSeason(String seasonId) {
@@ -197,96 +194,76 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
     final canImport = _canImport(ref, widget.leagueId);
     final canSleeperSync = _canSleeperSync(ref, widget.leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Liga-Dashboard'),
-        actions: [
-          if (_isSleeperSyncing || _isImporting)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Center(child: AppLoadingIndicator.small()),
-            ),
-          PopupMenuButton<_DashboardMenuAction>(
-            tooltip: 'Mehr',
-            onSelected: (action) {
-              switch (action) {
-                case _DashboardMenuAction.sleeperSync:
-                  _syncSleeper();
-                case _DashboardMenuAction.importExcel:
-                  _importExcel();
-                case _DashboardMenuAction.seasons:
-                  context.push(AppRoutes.leagueSeasons(widget.leagueId));
-              }
-            },
-            itemBuilder: (context) => [
-              if (canSleeperSync)
-                PopupMenuItem(
-                  value: _DashboardMenuAction.sleeperSync,
-                  enabled: !_isSleeperSyncing && !_isImporting,
-                  child: const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.sync_outlined),
-                    title: Text('Sleeper-Sync'),
-                  ),
-                ),
-              if (canImport)
-                const PopupMenuItem(
-                  value: _DashboardMenuAction.seasons,
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.calendar_month_outlined),
-                    title: Text(SeasonMessages.manageSeasons),
-                  ),
-                ),
-              if (canImport)
-                PopupMenuItem(
-                  value: _DashboardMenuAction.importExcel,
-                  enabled: !_isImporting && !_isSleeperSyncing,
-                  child: const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.upload_file_outlined),
-                    title: Text('Saisons importieren'),
-                  ),
-                ),
-            ],
+    return LeaguePageLayout(
+      title: 'Liga',
+      actions: [
+        if (_isSleeperSyncing || _isImporting)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Center(child: AppLoadingIndicator.small()),
           ),
-          const AccountMenuButton(),
-        ],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(dashboardProvider(widget.leagueId));
-            ref.invalidate(rivalryBannerProvider(widget.leagueId));
-            ref.invalidate(dailyFactProvider(widget.leagueId));
-            try {
-              await Future.wait([
-                ref.read(dashboardProvider(widget.leagueId).future),
-                ref.read(rivalryBannerProvider(widget.leagueId).future),
-                ref.read(dailyFactProvider(widget.leagueId).future),
-              ]);
-            } on Object {
-              // Fehler steckt im AsyncValue.
-            }
-          },
-          child: dashboardAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => DashboardErrorView(
-              error: error,
-              onRetry: () =>
-                  ref.invalidate(dashboardProvider(widget.leagueId)),
-            ),
-            data: (dashboard) => dashboard.isEmpty
-                ? _EmptyDashboardView(
-                    leagueId: widget.leagueId,
-                    canImport: canImport,
-                    canSleeperSync: canSleeperSync,
-                  )
-                : _DashboardBody(
-                    dashboard: dashboard,
-                    onSeasonSelected: _selectSeason,
-                  ),
+        if (canSleeperSync)
+          AppTonalIconButton(
+            tooltip: 'Sleeper-Sync',
+            icon: Icons.sync,
+            onPressed: !_isSleeperSyncing && !_isImporting
+                ? _syncSleeper
+                : null,
           ),
+        if (canImport)
+          AppTonalIconButton(
+            tooltip: 'Saisons importieren',
+            icon: Icons.upload_outlined,
+            onPressed: !_isImporting && !_isSleeperSyncing
+                ? _importExcel
+                : null,
+          ),
+        AppTonalIconButton(
+          tooltip: 'Mitglieder',
+          icon: Icons.group_outlined,
+          onPressed: () =>
+              context.push(AppRoutes.leagueMembers(widget.leagueId)),
+        ),
+        if (canImport)
+          AppTonalIconButton(
+            tooltip: SeasonMessages.manageSeasons,
+            icon: Icons.calendar_month_outlined,
+            onPressed: () =>
+                context.push(AppRoutes.leagueSeasons(widget.leagueId)),
+          ),
+      ],
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(dashboardProvider(widget.leagueId));
+          ref.invalidate(rivalryBannerProvider(widget.leagueId));
+          ref.invalidate(dailyFactProvider(widget.leagueId));
+          try {
+            await Future.wait([
+              ref.read(dashboardProvider(widget.leagueId).future),
+              ref.read(rivalryBannerProvider(widget.leagueId).future),
+              ref.read(dailyFactProvider(widget.leagueId).future),
+            ]);
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: dashboardAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => DashboardErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(dashboardProvider(widget.leagueId)),
+          ),
+          data: (dashboard) => dashboard.isEmpty
+              ? _EmptyDashboardView(
+                  leagueId: widget.leagueId,
+                  canImport: canImport,
+                  canSleeperSync: canSleeperSync,
+                  onSleeperSync: _syncSleeper,
+                )
+              : _DashboardBody(
+                  dashboard: dashboard,
+                  onSeasonSelected: _selectSeason,
+                ),
         ),
       ),
     );
@@ -318,12 +295,6 @@ class _LeagueDashboardPageState extends ConsumerState<LeagueDashboardPage> {
   }
 }
 
-enum _DashboardMenuAction {
-  sleeperSync,
-  importExcel,
-  seasons,
-}
-
 class _DashboardBody extends StatelessWidget {
   const _DashboardBody({
     required this.dashboard,
@@ -337,41 +308,97 @@ class _DashboardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = AppBreakpoints.isMediumOrUp(constraints.maxWidth);
-        final padding = EdgeInsets.fromLTRB(
-          wide ? 24 : 16,
-          16,
-          wide ? 24 : 16,
-          32,
+        final wide = AppBreakpoints.isExpanded(
+          MediaQuery.sizeOf(context).width,
+        );
+        final tablet = AppBreakpoints.isMediumOrUp(
+          MediaQuery.sizeOf(context).width,
         );
 
-        final content = ListView(
+        final left = [
+          RivalryBanner(leagueId: dashboard.leagueId),
+          const SizedBox(height: 24),
+          _StandingsSection(
+            dashboard: dashboard,
+            onSeasonSelected: onSeasonSelected,
+          ),
+        ];
+        final right = [
+          FactOfTheDay(leagueId: dashboard.leagueId),
+          const SizedBox(height: 24),
+          _SeasonSection(
+            dashboard: dashboard,
+            onSeasonSelected: onSeasonSelected,
+          ),
+          const SizedBox(height: 24),
+          _AllTimeSection(dashboard: dashboard),
+        ];
+
+        if (wide) {
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 32),
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: left,
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: right,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
+
+        return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: padding,
+          padding: const EdgeInsets.only(bottom: 32),
           children: [
             RivalryBanner(leagueId: dashboard.leagueId),
             const SizedBox(height: 16),
             FactOfTheDay(leagueId: dashboard.leagueId),
-            const SizedBox(height: 28),
-            _AllTimeSection(dashboard: dashboard),
-            const SizedBox(height: 28),
-            _SeasonSection(
+            const SizedBox(height: 24),
+            _StandingsSection(
               dashboard: dashboard,
               onSeasonSelected: onSeasonSelected,
             ),
-            const SizedBox(height: 28),
-            _StandingsSection(dashboard: dashboard),
+            const SizedBox(height: 24),
+            if (tablet)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _SeasonSection(
+                      dashboard: dashboard,
+                      onSeasonSelected: onSeasonSelected,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(child: _AllTimeSection(dashboard: dashboard)),
+                ],
+              )
+            else ...[
+              _SeasonSection(
+                dashboard: dashboard,
+                onSeasonSelected: onSeasonSelected,
+              ),
+              const SizedBox(height: 24),
+              _AllTimeSection(dashboard: dashboard),
+            ],
           ],
-        );
-
-        if (!wide) return content;
-
-        return Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: content,
-          ),
         );
       },
     );
@@ -390,15 +417,10 @@ class _AllTimeSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Regular Season All-Time Statistik',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        Text('All-Time', style: theme.textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(
-          'Regular-Season-Karriere über abgeschlossene Saisons',
+          'Karriere über alle importierten Saisons',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -464,8 +486,8 @@ class _SeasonSection extends StatelessWidget {
           dashboard.seasonYear == null
               ? 'Highlights der gewählten Saison'
               : dashboard.seasonComplete
-                  ? 'Saison ${dashboard.seasonYear} · abgeschlossen'
-                  : 'Saison ${dashboard.seasonYear} · laufend',
+              ? 'Saison ${dashboard.seasonYear} · abgeschlossen'
+              : 'Saison ${dashboard.seasonYear} · laufend',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -493,9 +515,13 @@ class _SeasonSection extends StatelessWidget {
 }
 
 class _StandingsSection extends StatelessWidget {
-  const _StandingsSection({required this.dashboard});
+  const _StandingsSection({
+    required this.dashboard,
+    required this.onSeasonSelected,
+  });
 
   final LeagueDashboard dashboard;
+  final ValueChanged<String> onSeasonSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -504,15 +530,24 @@ class _StandingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Tabelle',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+        Row(
+          children: [
+            Expanded(child: Text('Tabelle', style: theme.textTheme.titleLarge)),
+            if (dashboard.seasons.length > 1)
+              _SeasonSwitcher(
+                seasons: dashboard.seasons,
+                selectedSeasonId: dashboard.selectedSeasonId,
+                onSelected: onSeasonSelected,
+              ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
-          'Nach Regular-Season-Rang bzw. Record',
+          dashboard.seasonYear == null
+              ? 'Nach Regular-Season-Rang bzw. Record'
+              : dashboard.seasonComplete
+              ? 'Saison ${dashboard.seasonYear}, abgeschlossen'
+              : 'Saison ${dashboard.seasonYear}, laufend',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -596,60 +631,46 @@ class _EmptyDashboardView extends StatelessWidget {
     required this.leagueId,
     required this.canImport,
     required this.canSleeperSync,
+    required this.onSleeperSync,
   });
 
   final String leagueId;
   final bool canImport;
   final bool canSleeperSync;
+  final VoidCallback onSleeperSync;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final body = canSleeperSync
-        ? 'Lege eine Saison manuell an oder synchronisiere die Sleeper-Liga '
-            'über das Menü oben rechts.'
+        ? 'Über das Sync-Symbol kannst du die Sleeper-Liga importieren '
+              '(optional zusätzlich Excel).'
         : canImport
-            ? 'Lege eine Saison manuell an — auch für vergangene Jahre — '
-                'oder importiere historische Daten per Excel.'
-            : 'Sobald Owner oder Admins Saisons angelegt haben, '
-                'erscheinen Tabelle und Highlights hier.';
+        ? 'Lege eine Saison manuell an — auch für vergangene Jahre — '
+              'oder importiere historische Daten per Excel.'
+        : 'Sobald Owner oder Admins Saisons angelegt haben, '
+              'erscheinen Tabelle und Highlights hier.';
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 32),
       children: [
-        Icon(
-          Icons.sports_football_outlined,
-          size: 56,
-          color: theme.colorScheme.onSurfaceVariant,
+        AppEmptyState(
+          title: 'Noch keine Saisons',
+          body: body,
+          actions: [
+            if (canSleeperSync)
+              FilledButton.tonalIcon(
+                onPressed: onSleeperSync,
+                icon: const Icon(Icons.sync),
+                label: const Text('Sleeper-Sync'),
+              ),
+            if (canImport)
+              FilledButton(
+                onPressed: () =>
+                    context.push(AppRoutes.leagueSeasons(leagueId)),
+                child: const Text(SeasonMessages.createSeasonCta),
+              ),
+          ],
         ),
-        const SizedBox(height: 16),
-        Text(
-          'Noch keine Saisons',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          body,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (canImport) ...[
-          const SizedBox(height: 24),
-          Center(
-            child: FilledButton.icon(
-              onPressed: () => context.push(AppRoutes.leagueSeasons(leagueId)),
-              icon: const Icon(Icons.add),
-              label: const Text(SeasonMessages.createSeasonCta),
-            ),
-          ),
-        ],
       ],
     );
   }

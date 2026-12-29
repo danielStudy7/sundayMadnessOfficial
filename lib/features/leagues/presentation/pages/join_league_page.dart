@@ -9,6 +9,7 @@ import 'package:sunday_madness_official/features/leagues/presentation/providers/
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_messages.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_validators.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/widgets/role_chip.dart';
+import 'package:sunday_madness_official/shared/widgets/hub_page_layout.dart';
 
 /// Einladung einlösen: Token eingeben, Status prüfen, Liga beitreten.
 class JoinLeaguePage extends ConsumerStatefulWidget {
@@ -26,8 +27,9 @@ class JoinLeaguePage extends ConsumerStatefulWidget {
 
 class _JoinLeaguePageState extends ConsumerState<JoinLeaguePage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _tokenController =
-      TextEditingController(text: widget.token ?? '');
+  late final TextEditingController _tokenController = TextEditingController(
+    text: widget.token ?? '',
+  );
 
   InvitationPreview? _preview;
   String? _errorMessage;
@@ -98,9 +100,9 @@ class _JoinLeaguePageState extends ConsumerState<JoinLeaguePage> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Willkommen in der Liga!')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Willkommen in der Liga!')));
       context.go(AppRoutes.leagueFeed(leagueId));
     } on LeagueFailure catch (failure) {
       _setError(LeagueMessages.forFailure(failure));
@@ -138,95 +140,92 @@ class _JoinLeaguePageState extends ConsumerState<JoinLeaguePage> {
     final theme = Theme.of(context);
     final preview = _preview;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Einladung einlösen')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Gib den Einladungscode ein, den du von einem Owner oder '
-                    'Admin der Liga bekommen hast.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Form(
-                    key: _formKey,
-                    child: TextFormField(
-                      controller: _tokenController,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _checkToken(),
-                      decoration: InputDecoration(
-                        labelText: 'Einladungscode',
-                        suffixIcon: IconButton(
-                          tooltip: 'Aus Zwischenablage einfügen',
-                          onPressed: _isLoading ? null : _pasteFromClipboard,
-                          icon: const Icon(Icons.content_paste),
-                        ),
-                      ),
-                      validator: InvitationTokenValidator.validate,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  OutlinedButton(
-                    onPressed: _isLoading ? null : _checkToken,
-                    child: _isLoading && preview == null
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Einladung prüfen'),
-                  ),
-                  if (_errorMessage != null) ...[
-                    const SizedBox(height: 20),
-                    _StatusCard(
-                      icon: Icons.error_outline,
-                      color: theme.colorScheme.error,
-                      message: _errorMessage!,
-                    ),
-                  ],
-                  if (preview != null) ...[
-                    const SizedBox(height: 20),
-                    _InvitationPreviewCard(preview: preview),
-                    const SizedBox(height: 20),
-                    if (preview.isRedeemable)
-                      FilledButton(
-                        onPressed: _isLoading ? null : _join,
-                        child: _isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(
-                                preview.isMember
-                                    ? 'Zur Liga'
-                                    : 'Liga beitreten',
-                              ),
-                      )
-                    else
-                      _StatusCard(
-                        icon: Icons.info_outline,
-                        color: theme.colorScheme.onSurfaceVariant,
-                        message: 'Diese Einladung ist nicht mehr gültig '
-                            '(${LeagueMessages.inviteStatus(preview.status)}). '
-                            'Bitte lass dir eine neue schicken.',
-                      ),
-                  ],
-                ],
+    return HubPageLayout(
+      leading: IconButton(
+        tooltip: 'Ligen',
+        onPressed: () => context.go(AppRoutes.leagues),
+        icon: const Icon(Icons.arrow_back),
+      ),
+      maxWidth: 560,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Einladung einlösen', style: theme.textTheme.headlineMedium),
+            const SizedBox(height: 12),
+            Text(
+              'Gib den Einladungscode ein, den du von einem Owner oder '
+              'Admin der Liga bekommen hast.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ),
+            const SizedBox(height: 24),
+            Form(
+              key: _formKey,
+              child: TextFormField(
+                controller: _tokenController,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _checkToken(),
+                decoration: InputDecoration(
+                  labelText: 'Einladungscode',
+                  suffixIcon: IconButton(
+                    tooltip: 'Aus Zwischenablage einfügen',
+                    onPressed: _isLoading ? null : _pasteFromClipboard,
+                    icon: const Icon(Icons.content_paste),
+                  ),
+                ),
+                validator: InvitationTokenValidator.validate,
+              ),
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton(
+              onPressed: _isLoading ? null : _checkToken,
+              child: _isLoading && preview == null
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Einladung prüfen'),
+            ),
+            if (_errorMessage != null) ...[
+              const SizedBox(height: 20),
+              _StatusCard(
+                icon: Icons.error_outline,
+                color: theme.colorScheme.error,
+                message: _errorMessage!,
+              ),
+            ],
+            if (preview != null) ...[
+              const SizedBox(height: 20),
+              _InvitationPreviewCard(preview: preview),
+              const SizedBox(height: 20),
+              if (preview.isRedeemable)
+                FilledButton(
+                  onPressed: _isLoading ? null : _join,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(preview.isMember ? 'Zur Liga' : 'Liga beitreten'),
+                )
+              else
+                _StatusCard(
+                  icon: Icons.info_outline,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  message:
+                      'Diese Einladung ist nicht mehr gültig '
+                      '(${LeagueMessages.inviteStatus(preview.status)}). '
+                      'Bitte lass dir eine neue schicken.',
+                ),
+            ],
+          ],
         ),
       ),
     );

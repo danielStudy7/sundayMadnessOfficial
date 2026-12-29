@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
 import 'package:sunday_madness_official/features/trades/domain/entities/season_trade.dart';
@@ -30,77 +30,74 @@ class TradesPage extends ConsumerWidget {
     final seasonsAsync = ref.watch(tradeSeasonsProvider(leagueId));
     final canManage = _canManage(ref, leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Trades'),
-        actions: const [AccountMenuButton()],
-      ),
+    return LeaguePageLayout(
+      title: 'Trades',
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
               onPressed: () => _openCreate(context, ref),
-              icon: const Icon(Icons.swap_horiz),
+              icon: const Icon(Icons.add),
               label: const Text('Trade'),
             )
           : null,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(tradeSeasonsProvider(leagueId));
-            final seasonId =
-                ref.read(effectiveTradeSeasonIdProvider(leagueId)).valueOrNull;
-            if (seasonId != null) {
-              ref.invalidate(seasonTradesProvider(seasonId));
-            }
-            try {
-              await ref.read(tradeSeasonsProvider(leagueId).future);
-            } on Object {
-              // Fehler steckt im AsyncValue.
-            }
-          },
-          child: seasonsAsync.when(
-            loading: () => const AppLoadingView(),
-            error: (error, _) => TradeErrorView(
-              error: error,
-              onRetry: () => ref.invalidate(tradeSeasonsProvider(leagueId)),
-            ),
-            data: (seasons) {
-              if (seasons.isEmpty) {
-                return ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                  children: const [
-                    TradeEmptyState(
-                      icon: Icons.calendar_month_outlined,
-                      title: 'Keine Saisons',
-                      body:
-                          'Importiere zuerst Saisons, bevor du Trades '
-                          'erfassen oder ansehen kannst.',
-                    ),
-                  ],
-                );
-              }
-
-              final seasonId = ref
-                      .watch(effectiveTradeSeasonIdProvider(leagueId))
-                      .valueOrNull ??
-                  seasons.first.id;
-              final selected = seasons.firstWhere(
-                (s) => s.id == seasonId,
-                orElse: () => seasons.first,
-              );
-
-              return _TradesBody(
-                leagueId: leagueId,
-                seasons: seasons,
-                selected: selected,
-                canManage: canManage,
-                onSeasonSelected: (id) {
-                  ref.read(selectedSeasonIdProvider(leagueId).notifier).state =
-                      id;
-                },
-              );
-            },
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(tradeSeasonsProvider(leagueId));
+          final seasonId = ref
+              .read(effectiveTradeSeasonIdProvider(leagueId))
+              .valueOrNull;
+          if (seasonId != null) {
+            ref.invalidate(seasonTradesProvider(seasonId));
+          }
+          try {
+            await ref.read(tradeSeasonsProvider(leagueId).future);
+          } on Object {
+            // Fehler steckt im AsyncValue.
+          }
+        },
+        child: seasonsAsync.when(
+          loading: () => const AppLoadingView(),
+          error: (error, _) => TradeErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(tradeSeasonsProvider(leagueId)),
           ),
+          data: (seasons) {
+            if (seasons.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                children: const [
+                  TradeEmptyState(
+                    icon: Icons.calendar_month_outlined,
+                    title: 'Keine Saisons',
+                    body:
+                        'Importiere zuerst Saisons, bevor du Trades '
+                        'erfassen oder ansehen kannst.',
+                  ),
+                ],
+              );
+            }
+
+            final seasonId =
+                ref
+                    .watch(effectiveTradeSeasonIdProvider(leagueId))
+                    .valueOrNull ??
+                seasons.first.id;
+            final selected = seasons.firstWhere(
+              (s) => s.id == seasonId,
+              orElse: () => seasons.first,
+            );
+
+            return _TradesBody(
+              leagueId: leagueId,
+              seasons: seasons,
+              selected: selected,
+              canManage: canManage,
+              onSeasonSelected: (id) {
+                ref.read(selectedSeasonIdProvider(leagueId).notifier).state =
+                    id;
+              },
+            );
+          },
         ),
       ),
     );
@@ -117,7 +114,7 @@ class TradesPage extends ConsumerWidget {
     }
     final seasonId =
         ref.read(effectiveTradeSeasonIdProvider(leagueId)).valueOrNull ??
-            seasons.first.id;
+        seasons.first.id;
     final season = seasons.firstWhere(
       (s) => s.id == seasonId,
       orElse: () => seasons.first,
@@ -226,9 +223,9 @@ class _TradesBody extends ConsumerWidget {
       final message = error is TradeFailure
           ? TradeMessages.forFailure(error)
           : TradeMessages.forFailure(const TradeUnknownFailure());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -298,8 +295,7 @@ class _TradesBody extends ConsumerWidget {
           ),
           error: (error, _) => TradeErrorView(
             error: error,
-            onRetry: () =>
-                ref.invalidate(seasonTradesProvider(selected.id)),
+            onRetry: () => ref.invalidate(seasonTradesProvider(selected.id)),
           ),
           data: (trades) => _TradesList(
             leagueId: leagueId,
@@ -354,8 +350,7 @@ class _TradesList extends StatelessWidget {
             onEditPoints: onEditPoints == null
                 ? null
                 : () => onEditPoints!(trades[i]),
-            onDelete:
-                onDelete == null ? null : () => onDelete!(trades[i]),
+            onDelete: onDelete == null ? null : () => onDelete!(trades[i]),
           ),
         ],
       ],

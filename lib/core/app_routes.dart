@@ -75,6 +75,10 @@ abstract final class AppRoutes {
   static String leagueMatchup(String leagueId, String matchupId) =>
       '/league/$leagueId/matchups/$matchupId';
   static String leaguePickem(String leagueId) => '/league/$leagueId/pickem';
+  static String leaguePickemEvaluation(String leagueId) => Uri(
+    path: leaguePickem(leagueId),
+    queryParameters: const {'tab': 'auswertung'},
+  ).toString();
   static String leagueWhatIf(String leagueId) => '/league/$leagueId/what-if';
   static String leagueTrades(String leagueId) => '/league/$leagueId/trades';
   static String leagueTradeTribunal(String leagueId, String tradeId) =>

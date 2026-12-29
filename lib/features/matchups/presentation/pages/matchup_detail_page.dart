@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sunday_madness_official/core/router.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/hub_page_layout.dart';
 import 'package:sunday_madness_official/features/head_to_head/domain/entities/head_to_head_record.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/providers/head_to_head_providers.dart';
 import 'package:sunday_madness_official/features/head_to_head/presentation/widgets/head_to_head_comparison_card.dart';
@@ -45,49 +45,34 @@ class _MatchupDetailPageState extends ConsumerState<MatchupDetailPage> {
     final matchupAsync = ref.watch(matchupDetailProvider(widget.matchupId));
     final canManage = _canManage(ref, widget.leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Matchup'),
-        leading: IconButton(
-          tooltip: 'Zu den Spieltagen',
-          onPressed: () =>
-              context.go(AppRoutes.leagueMatchups(widget.leagueId)),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        actions: [
-          if (canManage)
-            IconButton(
-              tooltip: MatchupMessages.enterResult,
-              onPressed: matchupAsync.valueOrNull == null
-                  ? null
-                  : () => _finalize(matchupAsync.valueOrNull!),
-              icon: const Icon(Icons.scoreboard_outlined),
-            ),
-          const AccountMenuButton(),
-        ],
+    return HubPageLayout(
+      leading: IconButton(
+        tooltip: 'Zu den Spieltagen',
+        onPressed: () => context.go(AppRoutes.leagueMatchups(widget.leagueId)),
+        icon: const Icon(Icons.arrow_back),
       ),
-      body: SafeArea(
-        child: matchupAsync.when(
-          loading: () => const AppLoadingView(),
-          error: (error, _) => MatchupErrorView(
-            error: error,
-            onRetry: () =>
-                ref.invalidate(matchupDetailProvider(widget.matchupId)),
-          ),
-          data: (matchup) => _MatchupDetailBody(
-            leagueId: widget.leagueId,
-            matchup: matchup,
-            savingPick: _savingPick,
-            onPick: (winnerId) => _castPick(matchup, winnerId),
-            onRefresh: () async {
-              ref.invalidate(matchupDetailProvider(widget.matchupId));
-              try {
-                await ref.read(matchupDetailProvider(widget.matchupId).future);
-              } on Object {
-                // Fehler im AsyncValue.
-              }
-            },
-          ),
+      body: matchupAsync.when(
+        loading: () => const AppLoadingView(),
+        error: (error, _) => MatchupErrorView(
+          error: error,
+          onRetry: () =>
+              ref.invalidate(matchupDetailProvider(widget.matchupId)),
+        ),
+        data: (matchup) => _MatchupDetailBody(
+          leagueId: widget.leagueId,
+          matchup: matchup,
+          canManage: canManage,
+          savingPick: _savingPick,
+          onFinalize: () => _finalize(matchup),
+          onPick: (winnerId) => _castPick(matchup, winnerId),
+          onRefresh: () async {
+            ref.invalidate(matchupDetailProvider(widget.matchupId));
+            try {
+              await ref.read(matchupDetailProvider(widget.matchupId).future);
+            } on Object {
+              // Fehler im AsyncValue.
+            }
+          },
         ),
       ),
     );
@@ -110,7 +95,9 @@ class _MatchupDetailPageState extends ConsumerState<MatchupDetailPage> {
 
     setState(() => _savingPick = true);
     try {
-      await ref.read(matchupsRepositoryProvider).castPick(
+      await ref
+          .read(matchupsRepositoryProvider)
+          .castPick(
             CastMatchupPickInput(
               matchupId: matchup.id,
               managerId: managerId,
@@ -143,16 +130,15 @@ class _MatchupDetailPageState extends ConsumerState<MatchupDetailPage> {
   }
 
   Future<void> _finalize(SpieltagMatchup matchup) async {
-    final scores = await FinalizeMatchupDialog.show(
-      context,
-      matchup: matchup,
-    );
+    final scores = await FinalizeMatchupDialog.show(context, matchup: matchup);
     if (scores == null) {
       return;
     }
 
     try {
-      await ref.read(matchupsRepositoryProvider).finalizeMatchup(
+      await ref
+          .read(matchupsRepositoryProvider)
+          .finalizeMatchup(
             FinalizeMatchupInput(
               matchupId: matchup.id,
               homePoints: scores.home,
@@ -185,15 +171,19 @@ class _MatchupDetailBody extends ConsumerWidget {
   const _MatchupDetailBody({
     required this.leagueId,
     required this.matchup,
+    required this.canManage,
     required this.savingPick,
     required this.onPick,
+    required this.onFinalize,
     required this.onRefresh,
   });
 
   final String leagueId;
   final SpieltagMatchup matchup;
+  final bool canManage;
   final bool savingPick;
   final ValueChanged<String> onPick;
+  final VoidCallback onFinalize;
   final Future<void> Function() onRefresh;
 
   @override
@@ -234,9 +224,20 @@ class _MatchupDetailBody extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            '${matchup.homeName} vs ${matchup.awayName}',
-            style: theme.textTheme.headlineSmall,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${matchup.homeName} vs ${matchup.awayName}',
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
+              if (canManage)
+                FilledButton.tonal(
+                  onPressed: onFinalize,
+                  child: const Text(MatchupMessages.enterResult),
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           Wrap(

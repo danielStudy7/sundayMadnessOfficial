@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/app_page_header.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
+import 'package:sunday_madness_official/shared/widgets/spieltag_tabs.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/utils/league_access.dart';
@@ -33,11 +35,12 @@ import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
 /// Wochentipps: Spieltage tippen, Fristen, Auswertung und Admin-Abschluss.
 class PickemPage extends ConsumerStatefulWidget {
-  const PickemPage({required this.leagueId, super.key});
+  const PickemPage({required this.leagueId, this.initialTab = 0, super.key});
 
   static const String routeName = 'league-pickem';
 
   final String leagueId;
+  final int initialTab;
 
   @override
   ConsumerState<PickemPage> createState() => _PickemPageState();
@@ -51,7 +54,11 @@ class _PickemPageState extends ConsumerState<PickemPage>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 2, vsync: this);
+    _tabs = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 1),
+    );
   }
 
   @override
@@ -66,109 +73,107 @@ class _PickemPageState extends ConsumerState<PickemPage>
     final seasonsAsync = ref.watch(pickemSeasonsProvider(leagueId));
     final canManage = _canManage(ref, leagueId);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(PickemMessages.title),
-        actions: [
-          if (canManage)
-            IconButton(
-              tooltip: PickemMessages.settingsTitle,
-              onPressed: () => _openLeagueSettings(leagueId),
-              icon: const Icon(Icons.schedule_outlined),
-            ),
-          const AccountMenuButton(),
-        ],
-        bottom: TabBar(
-          controller: _tabs,
-          tabs: const [
-            Tab(text: PickemMessages.tabTips),
-            Tab(text: PickemMessages.tabStandings),
-          ],
-        ),
+    return LeaguePageLayout(
+      title: widget.initialTab == 1 ? 'Auswertung' : 'Wochentipps',
+      actions: [
+        if (canManage)
+          AppTonalIconButton(
+            tooltip: PickemMessages.settingsTitle,
+            icon: Icons.schedule_outlined,
+            onPressed: () => _openLeagueSettings(leagueId),
+          ),
+      ],
+      tabs: SpieltagTabs(
+        leagueId: leagueId,
+        selected: widget.initialTab == 1
+            ? SpieltagTab.evaluation
+            : SpieltagTab.tips,
       ),
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
               onPressed: _openCreateSpieltag,
-              icon: const Icon(Icons.event_available_outlined),
-              label: const Text(PickemMessages.createSpieltag),
+              icon: const Icon(Icons.add),
+              label: const Text('Spieltag'),
             )
           : null,
-      body: SafeArea(
-        child: seasonsAsync.when(
-          loading: () => const AppLoadingView(),
-          error: (error, _) => PickemErrorView(
-            error: error,
-            onRetry: () => ref.invalidate(pickemSeasonsProvider(leagueId)),
-          ),
-          data: (seasons) {
-            if (seasons.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: PickemEmptyState(
-                  icon: Icons.calendar_month_outlined,
-                  title: 'Keine Saisons',
-                  body:
-                      'Importiere oder erstelle zuerst eine Saison, '
-                      'bevor Wochentipps verfügbar sind.',
-                ),
-              );
-            }
-
-            final seasonId = ref
-                    .watch(effectivePickemSeasonIdProvider(leagueId))
-                    .valueOrNull ??
-                seasons.first.id;
-            final selected = seasons.firstWhere(
-              (s) => s.id == seasonId,
-              orElse: () => seasons.first,
-            );
-
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: _SeasonSelector(
-                    seasons: seasons,
-                    selected: selected,
-                    onSelected: (id) {
-                      ref
-                          .read(selectedSeasonIdProvider(leagueId).notifier)
-                          .state = id;
-                      ref
-                          .read(selectedPickemWeekProvider(leagueId).notifier)
-                          .state = null;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabs,
-                    children: [
-                      _TipsTab(
-                        leagueId: leagueId,
-                        seasonId: selected.id,
-                        canManage: canManage,
-                        savingMatchupIds: _savingMatchupIds,
-                        onPick: _castPick,
-                        onEnterResult: _enterResult,
-                        onEditWeekDeadlines: _openWeekSettings,
-                        onCloseSpieltag: _closeSpieltag,
-                      ),
-                      _StandingsTab(seasonId: selected.id),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+      body: seasonsAsync.when(
+        loading: () => const AppLoadingView(),
+        error: (error, _) => PickemErrorView(
+          error: error,
+          onRetry: () => ref.invalidate(pickemSeasonsProvider(leagueId)),
         ),
+        data: (seasons) {
+          if (seasons.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: PickemEmptyState(
+                icon: Icons.calendar_month_outlined,
+                title: 'Keine Saisons',
+                body:
+                    'Importiere oder erstelle zuerst eine Saison, '
+                    'bevor Wochentipps verfügbar sind.',
+              ),
+            );
+          }
+
+          final seasonId =
+              ref
+                  .watch(effectivePickemSeasonIdProvider(leagueId))
+                  .valueOrNull ??
+              seasons.first.id;
+          final selected = seasons.firstWhere(
+            (s) => s.id == seasonId,
+            orElse: () => seasons.first,
+          );
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: _SeasonSelector(
+                  seasons: seasons,
+                  selected: selected,
+                  onSelected: (id) {
+                    ref
+                            .read(selectedSeasonIdProvider(leagueId).notifier)
+                            .state =
+                        id;
+                    ref
+                            .read(selectedPickemWeekProvider(leagueId).notifier)
+                            .state =
+                        null;
+                  },
+                ),
+              ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabs,
+                  children: [
+                    _TipsTab(
+                      leagueId: leagueId,
+                      seasonId: selected.id,
+                      canManage: canManage,
+                      savingMatchupIds: _savingMatchupIds,
+                      onPick: _castPick,
+                      onEnterResult: _enterResult,
+                      onEditWeekDeadlines: _openWeekSettings,
+                      onCloseSpieltag: _closeSpieltag,
+                    ),
+                    _StandingsTab(seasonId: selected.id),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
   Future<void> _openLeagueSettings(String leagueId) async {
-    final settings =
-        await ref.read(pickemLeagueSettingsProvider(leagueId).future);
+    final settings = await ref.read(
+      pickemLeagueSettingsProvider(leagueId).future,
+    );
     if (!mounted) {
       return;
     }
@@ -189,8 +194,9 @@ class _PickemPageState extends ConsumerState<PickemPage>
     required int week,
     PickemWeekConfig? config,
   }) async {
-    final settings = await ref
-        .read(pickemLeagueSettingsProvider(widget.leagueId).future);
+    final settings = await ref.read(
+      pickemLeagueSettingsProvider(widget.leagueId).future,
+    );
     if (!mounted) {
       return;
     }
@@ -237,10 +243,9 @@ class _PickemPageState extends ConsumerState<PickemPage>
     }
 
     try {
-      await ref.read(pickemRepositoryProvider).closeSpieltag(
-            seasonId: seasonId,
-            week: week,
-          );
+      await ref
+          .read(pickemRepositoryProvider)
+          .closeSpieltag(seasonId: seasonId, week: week);
       ref.invalidate(pickemWeeksProvider(seasonId));
       ref.invalidate(
         pickemWeekMatchupsProvider((seasonId: seasonId, week: week)),
@@ -276,7 +281,9 @@ class _PickemPageState extends ConsumerState<PickemPage>
 
     setState(() => _savingMatchupIds.add(matchup.matchupId));
     try {
-      await ref.read(pickemRepositoryProvider).castPick(
+      await ref
+          .read(pickemRepositoryProvider)
+          .castPick(
             CastPickemPickInput(
               matchupId: matchup.matchupId,
               managerId: managerId,
@@ -290,9 +297,9 @@ class _PickemPageState extends ConsumerState<PickemPage>
         )),
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(PickemMessages.pickSaved)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(PickemMessages.pickSaved)));
       }
     } on PickemFailure catch (failure) {
       ref.invalidate(
@@ -331,16 +338,15 @@ class _PickemPageState extends ConsumerState<PickemPage>
       isConsolation: false,
     );
 
-    final scores = await FinalizeMatchupDialog.show(
-      context,
-      matchup: matchup,
-    );
+    final scores = await FinalizeMatchupDialog.show(context, matchup: matchup);
     if (scores == null) {
       return;
     }
 
     try {
-      await ref.read(matchupsRepositoryProvider).finalizeMatchup(
+      await ref
+          .read(matchupsRepositoryProvider)
+          .finalizeMatchup(
             FinalizeMatchupInput(
               matchupId: open.matchupId,
               homePoints: scores.home,
@@ -348,10 +354,7 @@ class _PickemPageState extends ConsumerState<PickemPage>
             ),
           );
       ref.invalidate(
-        pickemWeekMatchupsProvider((
-          seasonId: open.seasonId,
-          week: open.week,
-        )),
+        pickemWeekMatchupsProvider((seasonId: open.seasonId, week: open.week)),
       );
       ref.invalidate(pickemWeeksProvider(open.seasonId));
       ref.invalidate(pickemStandingsProvider(open.seasonId));
@@ -373,17 +376,18 @@ class _PickemPageState extends ConsumerState<PickemPage>
   }
 
   Future<void> _openCreateSpieltag() async {
-    final seasonId =
-        ref.read(effectivePickemSeasonIdProvider(widget.leagueId)).valueOrNull;
+    final seasonId = ref
+        .read(effectivePickemSeasonIdProvider(widget.leagueId))
+        .valueOrNull;
     if (seasonId == null) {
       return;
     }
 
-    final weeks =
-        await ref.read(pickemWeeksProvider(seasonId).future);
+    final weeks = await ref.read(pickemWeeksProvider(seasonId).future);
     final existingWeekNumbers = [for (final w in weeks) w.week];
-    final nextWeek =
-        existingWeekNumbers.isEmpty ? 1 : existingWeekNumbers.last + 1;
+    final nextWeek = existingWeekNumbers.isEmpty
+        ? 1
+        : existingWeekNumbers.last + 1;
 
     if (!mounted) {
       return;
@@ -407,8 +411,9 @@ class _PickemPageState extends ConsumerState<PickemPage>
     // Fristen aus Liga-Standard für neue Spieltage ohne Config setzen.
     PickemLeagueSettings settings;
     try {
-      settings = await ref
-          .read(pickemLeagueSettingsProvider(widget.leagueId).future);
+      settings = await ref.read(
+        pickemLeagueSettingsProvider(widget.leagueId).future,
+      );
     } on Object {
       settings = const PickemLeagueSettings(
         leagueId: '',
@@ -422,10 +427,10 @@ class _PickemPageState extends ConsumerState<PickemPage>
     }
 
     try {
-      final createdWeeks =
-          await ref.read(pickemWeeksProvider(seasonId).future);
-      final pickDeadline =
-          PickemDeadlineSuggestions.suggestPickDeadline(settings);
+      final createdWeeks = await ref.read(pickemWeeksProvider(seasonId).future);
+      final pickDeadline = PickemDeadlineSuggestions.suggestPickDeadline(
+        settings,
+      );
       final closesAt = PickemDeadlineSuggestions.suggestCloseAt(
         settings,
         after: pickDeadline,
@@ -438,7 +443,9 @@ class _PickemPageState extends ConsumerState<PickemPage>
         if (week.pickDeadlineAt != null || week.closesAt != null) {
           continue;
         }
-        await ref.read(pickemRepositoryProvider).upsertWeekConfig(
+        await ref
+            .read(pickemRepositoryProvider)
+            .upsertWeekConfig(
               UpsertPickemWeekConfigInput(
                 seasonId: seasonId,
                 week: week.week,
@@ -489,10 +496,7 @@ class _SeasonSelector extends StatelessWidget {
       ),
       items: [
         for (final season in seasons)
-          DropdownMenuItem(
-            value: season.id,
-            child: Text('${season.year}'),
-          ),
+          DropdownMenuItem(value: season.id, child: Text('${season.year}')),
       ],
       onChanged: (id) {
         if (id != null) {
@@ -525,11 +529,10 @@ class _TipsTab extends ConsumerWidget {
     required String seasonId,
     required int week,
     PickemWeekConfig? config,
-  }) onEditWeekDeadlines;
-  final Future<void> Function({
-    required String seasonId,
-    required int week,
-  }) onCloseSpieltag;
+  })
+  onEditWeekDeadlines;
+  final Future<void> Function({required String seasonId, required int week})
+  onCloseSpieltag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -539,7 +542,9 @@ class _TipsTab extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(pickemWeeksProvider(seasonId));
-        final week = ref.read(effectivePickemWeekProvider(leagueId)).valueOrNull;
+        final week = ref
+            .read(effectivePickemWeekProvider(leagueId))
+            .valueOrNull;
         if (week != null) {
           ref.invalidate(
             pickemWeekMatchupsProvider((seasonId: seasonId, week: week)),
@@ -592,10 +597,7 @@ class _TipsTab extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             children: [
-              Text(
-                'Spieltag',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Text('Spieltag', style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -612,7 +614,8 @@ class _TipsTab extends ConsumerWidget {
                                 .read(
                                   selectedPickemWeekProvider(leagueId).notifier,
                                 )
-                                .state = w.week;
+                                .state = w
+                                .week;
                           },
                         ),
                       ),
@@ -705,9 +708,7 @@ class _WeekStatusCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              locked
-                  ? PickemMessages.tipsLockedHint
-                  : PickemMessages.tipsHint,
+              locked ? PickemMessages.tipsLockedHint : PickemMessages.tipsHint,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -794,10 +795,9 @@ class _WeekMatchupsList extends ConsumerWidget {
                 onPick: picksLocked || !matchup.picksOpen
                     ? (_) {}
                     : (winnerId) => onPick(matchup, winnerId),
-                onEnterResult:
-                    canManage && !matchup.isFinal
-                        ? () => onEnterResult(matchup)
-                        : null,
+                onEnterResult: canManage && !matchup.isFinal
+                    ? () => onEnterResult(matchup)
+                    : null,
               ),
               const SizedBox(height: 8),
             ],
@@ -835,10 +835,7 @@ class _StandingsTab extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          Text(
-            'Tabelle',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Tabelle', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           standingsAsync.when(
             loading: () => const Padding(
@@ -847,8 +844,7 @@ class _StandingsTab extends ConsumerWidget {
             ),
             error: (error, _) => PickemErrorView(
               error: error,
-              onRetry: () =>
-                  ref.invalidate(pickemStandingsProvider(seasonId)),
+              onRetry: () => ref.invalidate(pickemStandingsProvider(seasonId)),
             ),
             data: (standings) => PickemStandingsTable(standings: standings),
           ),
@@ -865,8 +861,7 @@ class _StandingsTab extends ConsumerWidget {
             ),
             error: (error, _) => PickemErrorView(
               error: error,
-              onRetry: () =>
-                  ref.invalidate(pickemMyResultsProvider(seasonId)),
+              onRetry: () => ref.invalidate(pickemMyResultsProvider(seasonId)),
             ),
             data: (results) => PickemWeekResults(results: results),
           ),

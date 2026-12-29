@@ -7,6 +7,10 @@ import 'package:sunday_madness_official/features/interactions/domain/entities/ri
 import 'package:sunday_madness_official/features/interactions/presentation/providers/interactions_providers.dart';
 import 'package:sunday_madness_official/features/interactions/presentation/utils/interactions_messages.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
+import 'package:sunday_madness_official/shared/widgets/route_line.dart';
+import 'package:sunday_madness_official/shared/widgets/score_tiles.dart';
+import 'package:sunday_madness_official/shared/widgets/side_mark.dart';
+import 'package:sunday_madness_official/shared/widgets/yard_field.dart';
 
 /// Rivalen-Banner: anstehendes Duell oder ärgster Rivale → tippbar zu H2H.
 class RivalryBanner extends ConsumerWidget {
@@ -19,31 +23,21 @@ class RivalryBanner extends ConsumerWidget {
     final async = ref.watch(rivalryBannerProvider(leagueId));
 
     return async.when(
-      loading: () => const Card(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Center(child: AppLoadingIndicator.small()),
-        ),
-      ),
+      loading: () =>
+          const YardField(child: Center(child: AppLoadingIndicator.small())),
       error: (_, _) => const SizedBox.shrink(),
       data: (info) {
         if (info == null) {
           return const SizedBox.shrink();
         }
-        return _RivalryBannerCard(
-          leagueId: leagueId,
-          info: info,
-        );
+        return _RivalryBannerCard(leagueId: leagueId, info: info);
       },
     );
   }
 }
 
 class _RivalryBannerCard extends ConsumerWidget {
-  const _RivalryBannerCard({
-    required this.leagueId,
-    required this.info,
-  });
+  const _RivalryBannerCard({required this.leagueId, required this.info});
 
   final String leagueId;
   final RivalryBannerInfo info;
@@ -51,125 +45,109 @@ class _RivalryBannerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final title = info.isUpcomingDuel
-        ? InteractionsMessages.rivalryUpcomingTitle
+        ? 'Dein nächstes Duell'
         : InteractionsMessages.rivalryFallbackTitle;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return YardField(
       child: InkWell(
         onTap: () => _openHeadToHead(ref, context),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: scheme.surfaceContainerHighest,
-                foregroundImage: info.opponentAvatarUrl == null
-                    ? null
-                    : NetworkImage(info.opponentAvatarUrl!),
-                child: Text(
-                  info.opponentInitial,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
+                if (info.isUpcomingDuel && info.upcomingWeek != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: theme.colorScheme.outline),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      'Woche ${info.upcomingWeek}',
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const SideMark.home(),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Du', style: theme.textTheme.titleLarge)),
+                const RouteLine(width: 72, height: 28),
+                Expanded(
+                  child: Text(
+                    info.opponentName,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
+                const SizedBox(width: 8),
+                const SideMark.away(),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Center(
+              child: ScoreTiles(
+                value: info.hasHistory
+                    ? '${info.wins} : ${info.losses}'
+                    : '– : –',
+                size: ScoreTileSize.hero,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (info.isUpcomingDuel && info.upcomingWeek != null)
-                          Text(
-                            InteractionsMessages.upcomingWeekLabel(
-                              info.upcomingWeek!,
-                            ),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.secondary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      info.opponentName,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (info.hasHistory) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        InteractionsMessages.recordLabel(
-                          wins: info.wins,
-                          losses: info.losses,
-                          opponentName: info.opponentName,
-                        ),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: scheme.secondary,
-                        ),
-                      ),
-                      if (info.avgPf != null && info.avgPa != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          InteractionsMessages.avgPointsLine(
-                            avgPf: info.avgPf!,
-                            avgPa: info.avgPa!,
-                          ),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      if (info.hasLastMeeting) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          InteractionsMessages.lastMeetingLine(
-                            year: info.lastMeetingYear!,
-                            week: info.lastMeetingWeek!,
-                            pf: info.lastPf!,
-                            pa: info.lastPa!,
-                          ),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ] else ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        InteractionsMessages.rivalryEmpty,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
+            ),
+            if (info.hasHistory) ...[
+              const SizedBox(height: 12),
+              Text(
+                InteractionsMessages.recordLabel(
+                  wins: info.wins,
+                  losses: info.losses,
+                  opponentName: info.opponentName,
                 ),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
               ),
-              Icon(
-                Icons.chevron_right,
-                color: scheme.onSurfaceVariant,
+              if (info.avgPf != null && info.avgPa != null)
+                Text(
+                  InteractionsMessages.avgPointsLine(
+                    avgPf: info.avgPf!,
+                    avgPa: info.avgPa!,
+                  ),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
+              if (info.hasLastMeeting)
+                Text(
+                  InteractionsMessages.lastMeetingLine(
+                    year: info.lastMeetingYear!,
+                    week: info.lastMeetingWeek!,
+                    pf: info.lastPf!,
+                    pa: info.lastPa!,
+                  ),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
+            ] else
+              Text(
+                InteractionsMessages.rivalryEmpty,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
               ),
-            ],
-          ),
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.center,
+              child: FilledButton.tonal(
+                onPressed: () => _openHeadToHead(ref, context),
+                child: const Text('Zum Head-to-Head'),
+              ),
+            ),
+          ],
         ),
       ),
     );

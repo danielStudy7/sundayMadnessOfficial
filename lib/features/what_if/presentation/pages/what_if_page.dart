@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sunday_madness_official/features/auth/presentation/widgets/account_menu_button.dart';
+import 'package:sunday_madness_official/shared/widgets/league_page_layout.dart';
+import 'package:sunday_madness_official/shared/widgets/stats_nav_tabs.dart';
+import 'package:sunday_madness_official/shared/widgets/stats_section_tabs.dart';
 import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/feed/presentation/providers/feed_providers.dart';
 import 'package:sunday_madness_official/features/leagues/presentation/providers/leagues_providers.dart';
@@ -36,71 +38,72 @@ class _WhatIfPageState extends ConsumerState<WhatIfPage> {
     final leagueId = widget.leagueId;
     final seasonsAsync = ref.watch(whatIfSeasonsProvider(leagueId));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(WhatIfMessages.title),
-        actions: const [AccountMenuButton()],
-      ),
-      body: SafeArea(
-        child: seasonsAsync.when(
-          loading: () => const AppLoadingView(),
-          error: (error, _) => WhatIfErrorView(
-            error: error,
-            onRetry: () => ref.invalidate(whatIfSeasonsProvider(leagueId)),
-          ),
-          data: (seasons) {
-            if (seasons.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: WhatIfEmptyState(
-                  icon: Icons.calendar_month_outlined,
-                  title: WhatIfMessages.emptySeasonsTitle,
-                  body: WhatIfMessages.emptySeasonsBody,
-                ),
-              );
-            }
-
-            final seasonId = ref
-                    .watch(effectiveWhatIfSeasonIdProvider(leagueId))
-                    .valueOrNull ??
-                seasons.first.id;
-            final selected = seasons.firstWhere(
-              (s) => s.id == seasonId,
-              orElse: () => seasons.first,
-            );
-
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: _SeasonSelector(
-                    seasons: seasons,
-                    selected: selected,
-                    onSelected: (id) {
-                      ref
-                          .read(selectedSeasonIdProvider(leagueId).notifier)
-                          .state = id;
-                      ref
-                          .read(
-                            selectedWhatIfManagerIdProvider(leagueId).notifier,
-                          )
-                          .state = null;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: _WhatIfBody(
-                    leagueId: leagueId,
-                    seasonId: selected.id,
-                    year: selected.year,
-                    sharing: _sharing,
-                    onShare: _share,
-                  ),
-                ),
-              ],
-            );
-          },
+    return LeaguePageLayout(
+      title: 'Statistiken',
+      tabs: StatsNavTabs(leagueId: leagueId, selected: StatsSectionTab.whatIf),
+      body: seasonsAsync.when(
+        loading: () => const AppLoadingView(),
+        error: (error, _) => WhatIfErrorView(
+          error: error,
+          onRetry: () => ref.invalidate(whatIfSeasonsProvider(leagueId)),
         ),
+        data: (seasons) {
+          if (seasons.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: WhatIfEmptyState(
+                icon: Icons.calendar_month_outlined,
+                title: WhatIfMessages.emptySeasonsTitle,
+                body: WhatIfMessages.emptySeasonsBody,
+              ),
+            );
+          }
+
+          final seasonId =
+              ref
+                  .watch(effectiveWhatIfSeasonIdProvider(leagueId))
+                  .valueOrNull ??
+              seasons.first.id;
+          final selected = seasons.firstWhere(
+            (s) => s.id == seasonId,
+            orElse: () => seasons.first,
+          );
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: _SeasonSelector(
+                  seasons: seasons,
+                  selected: selected,
+                  onSelected: (id) {
+                    ref
+                            .read(selectedSeasonIdProvider(leagueId).notifier)
+                            .state =
+                        id;
+                    ref
+                            .read(
+                              selectedWhatIfManagerIdProvider(
+                                leagueId,
+                              ).notifier,
+                            )
+                            .state =
+                        null;
+                  },
+                ),
+              ),
+              Expanded(
+                child: _WhatIfBody(
+                  leagueId: leagueId,
+                  seasonId: selected.id,
+                  year: selected.year,
+                  sharing: _sharing,
+                  onShare: _share,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -126,16 +129,16 @@ class _WhatIfPageState extends ConsumerState<WhatIfPage> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(WhatIfMessages.shared)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(WhatIfMessages.shared)));
     } catch (_) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(WhatIfMessages.shareFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(WhatIfMessages.shareFailed)));
     } finally {
       if (mounted) {
         setState(() => _sharing = false);
@@ -167,10 +170,7 @@ class _SeasonSelector extends StatelessWidget {
       ),
       items: [
         for (final season in seasons)
-          DropdownMenuItem(
-            value: season.id,
-            child: Text('${season.year}'),
-          ),
+          DropdownMenuItem(value: season.id, child: Text('${season.year}')),
       ],
       onChanged: (id) {
         if (id != null) {
@@ -198,7 +198,8 @@ class _WhatIfBody extends ConsumerWidget {
     required String managerName,
     required int year,
     required WhatIfSummary summary,
-  }) onShare;
+  })
+  onShare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,8 +210,7 @@ class _WhatIfBody extends ConsumerWidget {
       loading: () => const AppLoadingView(),
       error: (error, _) => WhatIfErrorView(
         error: error,
-        onRetry: () =>
-            ref.invalidate(whatIfHasFinalMatchupsProvider(seasonId)),
+        onRetry: () => ref.invalidate(whatIfHasFinalMatchupsProvider(seasonId)),
       ),
       data: (hasFinal) {
         if (!hasFinal) {
@@ -242,10 +242,10 @@ class _WhatIfBody extends ConsumerWidget {
               );
             }
 
-            final selectedId =
-                ref.watch(selectedWhatIfManagerIdProvider(leagueId));
-            final myManagerId =
-                ref.watch(currentManagerIdProvider).valueOrNull;
+            final selectedId = ref.watch(
+              selectedWhatIfManagerIdProvider(leagueId),
+            );
+            final myManagerId = ref.watch(currentManagerIdProvider).valueOrNull;
             final manager = _resolveManager(
               managers,
               selectedId ?? myManagerId,
@@ -272,10 +272,13 @@ class _WhatIfBody extends ConsumerWidget {
                     ],
                     onChanged: (id) {
                       ref
-                          .read(
-                            selectedWhatIfManagerIdProvider(leagueId).notifier,
-                          )
-                          .state = id;
+                              .read(
+                                selectedWhatIfManagerIdProvider(
+                                  leagueId,
+                                ).notifier,
+                              )
+                              .state =
+                          id;
                     },
                   ),
                 ),
@@ -332,7 +335,8 @@ class _WhatIfResults extends ConsumerWidget {
     required String managerName,
     required int year,
     required WhatIfSummary summary,
-  }) onShare;
+  })
+  onShare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -381,8 +385,8 @@ class _WhatIfResults extends ConsumerWidget {
                     child: Text(
                       manager.displayName,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   IconButton.filledTonal(
@@ -390,10 +394,10 @@ class _WhatIfResults extends ConsumerWidget {
                     onPressed: sharing
                         ? null
                         : () => onShare(
-                              managerName: manager.displayName,
-                              year: year,
-                              summary: summary,
-                            ),
+                            managerName: manager.displayName,
+                            year: year,
+                            summary: summary,
+                          ),
                     icon: sharing
                         ? const SizedBox(
                             width: 18,
@@ -442,8 +446,9 @@ class _WhatIfResults extends ConsumerWidget {
                       sortMode: sortMode,
                       onSortChanged: (mode) {
                         ref
-                            .read(whatIfSortModeProvider(leagueId).notifier)
-                            .state = mode;
+                                .read(whatIfSortModeProvider(leagueId).notifier)
+                                .state =
+                            mode;
                       },
                     ),
                   ];

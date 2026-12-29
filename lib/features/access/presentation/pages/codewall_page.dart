@@ -43,14 +43,16 @@ class _CodewallPageState extends ConsumerState<CodewallPage> {
     // Die Prüfung leitet den Schlüssel über 210.000 PBKDF2-Runden ab. Das
     // dauert und läuft im Web auf dem Thread der Oberfläche — der Fortschritt
     // zeigt, dass etwas passiert, statt die App hängend wirken zu lassen.
-    final unlocked = await ref.read(accessGateProvider.notifier).unlock(
-      _controller.text,
-      onProgress: (progress) {
-        if (mounted) {
-          setState(() => _progress = progress);
-        }
-      },
-    );
+    final unlocked = await ref
+        .read(accessGateProvider.notifier)
+        .unlock(
+          _controller.text,
+          onProgress: (progress) {
+            if (mounted) {
+              setState(() => _progress = progress);
+            }
+          },
+        );
 
     if (!mounted) {
       return;
@@ -100,9 +102,7 @@ class _CodewallPageState extends ConsumerState<CodewallPage> {
                     const SizedBox(height: 20),
                     Text(
                       'Sunday Madness',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: theme.textTheme.headlineMedium,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
