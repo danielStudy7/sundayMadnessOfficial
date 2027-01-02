@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sunday_madness_official/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:sunday_madness_official/features/interactions/domain/entities/daily_league_fact.dart';
-import 'package:sunday_madness_official/features/interactions/domain/failures/interactions_failure.dart';
+import 'package:sunday_madness_official/features/interactions/domain/league_fact_builder.dart';
 import 'package:sunday_madness_official/features/interactions/presentation/providers/interactions_providers.dart';
 import 'package:sunday_madness_official/features/interactions/presentation/utils/interactions_messages.dart';
 import 'package:sunday_madness_official/shared/widgets/app_loading.dart';
 
-/// Fakt des Tages aus `v_league_facts` mit Würfel-Button.
+/// Fakt des Tages aus Ligadaten, mit Dashboard-Fallback ohne Fehlerkarte.
 class FactOfTheDay extends ConsumerWidget {
   const FactOfTheDay({required this.leagueId, super.key});
 
@@ -15,6 +16,17 @@ class FactOfTheDay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(dailyFactProvider(leagueId));
+    final dashboard = ref.watch(dashboardProvider(leagueId)).asData?.value;
+
+    DailyLeagueFact? fallbackFact() {
+      if (dashboard == null) {
+        return null;
+      }
+      return LeagueFactBuilder.pick(
+        LeagueFactBuilder.fromDashboard(dashboard),
+        seed: leagueId.hashCode,
+      );
+    }
 
     return async.when(
       loading: () => const Card(
@@ -23,16 +35,23 @@ class FactOfTheDay extends ConsumerWidget {
           child: Center(child: AppLoadingIndicator.small()),
         ),
       ),
-      error: (error, _) => _FactErrorCard(
-        error: error,
-        onRetry: () => ref.invalidate(dailyFactProvider(leagueId)),
-      ),
-      data: (fact) {
-        if (fact == null) {
+      error: (_, _) {
+        final fallback = fallbackFact();
+        if (fallback == null) {
           return const SizedBox.shrink();
         }
         return _FactCard(
-          fact: fact,
+          fact: fallback,
+          onReroll: () => ref.invalidate(dailyFactProvider(leagueId)),
+        );
+      },
+      data: (fact) {
+        final resolved = fact ?? fallbackFact();
+        if (resolved == null) {
+          return const SizedBox.shrink();
+        }
+        return _FactCard(
+          fact: resolved,
           onReroll: () => ref.invalidate(dailyFactProvider(leagueId)),
         );
       },
@@ -77,44 +96,6 @@ class _FactCard extends StatelessWidget {
                 minimumSize: const Size(44, 44),
                 backgroundColor: scheme.surfaceContainerHigh,
               ),
-              icon: const Icon(Icons.casino_outlined),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FactErrorCard extends StatelessWidget {
-  const _FactErrorCard({required this.error, required this.onRetry});
-
-  final Object error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final message = error is InteractionsFailure
-        ? InteractionsMessages.forFailure(error as InteractionsFailure)
-        : InteractionsMessages.forFailure(const InteractionsUnknownFailure());
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: InteractionsMessages.factRefreshTooltip,
-              onPressed: onRetry,
               icon: const Icon(Icons.casino_outlined),
             ),
           ],

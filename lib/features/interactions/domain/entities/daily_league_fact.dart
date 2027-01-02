@@ -1,4 +1,4 @@
-/// Zufälliger Ligafakt aus `v_league_facts`.
+/// Ein Funfact aus Ligadaten der App.
 class DailyLeagueFact {
   const DailyLeagueFact({
     required this.category,

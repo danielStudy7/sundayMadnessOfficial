@@ -9,6 +9,6 @@ abstract class InteractionsRepository {
     required String managerId,
   });
 
-  /// Ein zufälliger Fakt aus `v_league_facts`.
+  /// Ein zufälliger Funfact aus Ligadaten der App.
   Future<DailyLeagueFact?> fetchRandomLeagueFact(String leagueId);
 }

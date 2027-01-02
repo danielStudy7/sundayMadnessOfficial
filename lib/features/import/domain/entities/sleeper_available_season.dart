@@ -1,4 +1,4 @@
-/// Eine über die Sleeper-`previous_league_id`-Kette gefundene Saison.
+/// Eine für die verknüpfte Sleeper-Liga gefundene Saison.
 class SleeperAvailableSeason {
   const SleeperAvailableSeason({
     required this.year,

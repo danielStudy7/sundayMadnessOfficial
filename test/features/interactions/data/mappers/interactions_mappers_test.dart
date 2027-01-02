@@ -59,6 +59,11 @@ void main() {
       expect(info.avgPa, 110.5);
     });
 
+    test('liest numeric-Punkte auch als String', () {
+      expect(InteractionsMappers.asDoubleOrNull('112.34'), 112.34);
+      expect(InteractionsMappers.asDoubleOrNull(98), 98);
+    });
+
     test('fact maps rpc row', () {
       final fact = InteractionsMappers.fact({
         'category': 'blowout',

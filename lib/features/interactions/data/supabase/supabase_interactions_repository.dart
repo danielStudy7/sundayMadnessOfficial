@@ -3,19 +3,17 @@ import 'dart:math';
 import 'package:sunday_madness_official/features/interactions/data/mappers/interactions_exception_mapper.dart';
 import 'package:sunday_madness_official/features/interactions/data/mappers/interactions_mappers.dart';
 import 'package:sunday_madness_official/features/interactions/domain/entities/daily_league_fact.dart';
+import 'package:sunday_madness_official/features/interactions/domain/entities/league_fact_snapshot.dart';
 import 'package:sunday_madness_official/features/interactions/domain/entities/rivalry_banner_info.dart';
 import 'package:sunday_madness_official/features/interactions/domain/failures/interactions_failure.dart';
+import 'package:sunday_madness_official/features/interactions/domain/league_fact_builder.dart';
 import 'package:sunday_madness_official/features/interactions/domain/repositories/interactions_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Rivalen-Banner (`v_rivalry_banner` / `v_league_rivalries`) und Liga-Fakten.
 class SupabaseInteractionsRepository implements InteractionsRepository {
   SupabaseInteractionsRepository({SupabaseClient? client})
-      : _clientOverride = client;
-
-  /// Sacko ist aus der App entfernt, `v_league_facts` liefert die Kategorie
-  /// aber weiter.
-  static const String _sackoCategory = 'sacko';
+    : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
 
@@ -36,30 +34,149 @@ class SupabaseInteractionsRepository implements InteractionsRepository {
       if (upcoming != null) {
         return upcoming;
       }
-      return _fetchWorstRival(
-        leagueId: leagueId,
-        managerId: managerId,
-      );
+      return _fetchWorstRival(leagueId: leagueId, managerId: managerId);
     });
   }
 
   @override
   Future<DailyLeagueFact?> fetchRandomLeagueFact(String leagueId) {
     return _guard(() async {
-      final rows = await _client
-          .from('v_league_facts')
-          .select('category, fact, manager_id, year')
-          .eq('league_id', leagueId)
-          .neq('category', _sackoCategory);
-      final facts = _mapRows(rows)
-          .map(InteractionsMappers.fact)
-          .where((fact) => fact.fact.trim().isNotEmpty)
-          .toList(growable: false);
-      if (facts.isEmpty) {
-        return null;
-      }
-      return facts[_random.nextInt(facts.length)];
+      final snapshot = await _fetchFactSnapshot(leagueId);
+      final facts = LeagueFactBuilder.build(snapshot);
+      return LeagueFactBuilder.pick(facts, seed: _random.nextInt(1 << 30));
     });
+  }
+
+  Future<LeagueFactSnapshot> _fetchFactSnapshot(String leagueId) async {
+    final seasonRows = _mapRows(
+      await _client
+          .from('seasons')
+          .select('id, year, is_complete, champion_id')
+          .eq('league_id', leagueId),
+    );
+    final seasons = [
+      for (final row in seasonRows)
+        LeagueFactSeason(
+          seasonId: row['id'] as String,
+          year: InteractionsMappers.asInt(row['year']),
+          isComplete: (row['is_complete'] as bool?) ?? false,
+          championId: row['champion_id'] as String?,
+        ),
+    ];
+    final seasonIds = [for (final season in seasons) season.seasonId];
+    if (seasonIds.isEmpty) {
+      return LeagueFactSnapshot(
+        leagueId: leagueId,
+        managerNames: const {},
+        seasons: const [],
+        weeklyScores: const [],
+        matchups: const [],
+        seasonPoints: const [],
+      );
+    }
+
+    final entryRows = _mapRows(
+      await _client
+          .from('season_entries')
+          .select('season_id, manager_id, points_for, managers(display_name)')
+          .inFilter('season_id', seasonIds),
+    );
+    final matchupRows = _mapRows(
+      await _client
+          .from('matchups')
+          .select(
+            'season_id, week, home_manager_id, away_manager_id, '
+            'home_points, away_points, is_final',
+          )
+          .inFilter('season_id', seasonIds)
+          .eq('is_final', true),
+    );
+
+    final yearBySeason = {
+      for (final season in seasons) season.seasonId: season.year,
+    };
+    final names = <String, String>{};
+    final seasonPoints = <LeagueFactSeasonPoints>[];
+    for (final row in entryRows) {
+      final managerId = row['manager_id'] as String?;
+      if (managerId == null) {
+        continue;
+      }
+      final manager = row['managers'];
+      if (manager is Map && manager['display_name'] is String) {
+        names[managerId] = manager['display_name'] as String;
+      }
+      final seasonId = row['season_id'] as String?;
+      if (seasonId == null || !yearBySeason.containsKey(seasonId)) {
+        continue;
+      }
+      seasonPoints.add(
+        LeagueFactSeasonPoints(
+          seasonId: seasonId,
+          year: yearBySeason[seasonId]!,
+          managerId: managerId,
+          pointsFor: InteractionsMappers.asDoubleOrNull(row['points_for']) ?? 0,
+        ),
+      );
+    }
+
+    final weeklyScores = <LeagueFactWeeklyScore>[];
+    final matchups = <LeagueFactMatchup>[];
+    for (final row in matchupRows) {
+      final seasonId = row['season_id'] as String?;
+      if (seasonId == null || !yearBySeason.containsKey(seasonId)) {
+        continue;
+      }
+      final year = yearBySeason[seasonId]!;
+      final week = InteractionsMappers.asInt(row['week']);
+      final homeId = row['home_manager_id'] as String?;
+      final awayId = row['away_manager_id'] as String?;
+      final homePts =
+          InteractionsMappers.asDoubleOrNull(row['home_points']) ?? 0;
+      final awayPts =
+          InteractionsMappers.asDoubleOrNull(row['away_points']) ?? 0;
+      if (homeId == null || awayId == null) {
+        continue;
+      }
+      matchups.add(
+        LeagueFactMatchup(
+          seasonId: seasonId,
+          year: year,
+          week: week,
+          homeManagerId: homeId,
+          awayManagerId: awayId,
+          homePoints: homePts,
+          awayPoints: awayPts,
+        ),
+      );
+      weeklyScores.add(
+        LeagueFactWeeklyScore(
+          seasonId: seasonId,
+          year: year,
+          week: week,
+          managerId: homeId,
+          score: homePts,
+        ),
+      );
+      weeklyScores.add(
+        LeagueFactWeeklyScore(
+          seasonId: seasonId,
+          year: year,
+          week: week,
+          managerId: awayId,
+          score: awayPts,
+        ),
+      );
+    }
+
+    return LeagueFactSnapshot(
+      leagueId: leagueId,
+      managerNames: names,
+      seasons: seasons,
+      weeklyScores: weeklyScores,
+      matchups: matchups,
+      seasonPoints: seasonPoints,
+    );
   }
 
   Future<RivalryBannerInfo?> _fetchUpcomingDuel({

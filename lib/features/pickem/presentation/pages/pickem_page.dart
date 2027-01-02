@@ -14,8 +14,8 @@ import 'package:sunday_madness_official/features/matchups/presentation/utils/mat
 import 'package:sunday_madness_official/features/matchups/presentation/widgets/create_spieltag_sheet.dart';
 import 'package:sunday_madness_official/features/matchups/presentation/widgets/finalize_matchup_dialog.dart';
 import 'package:sunday_madness_official/features/pickem/domain/entities/cast_pickem_pick_input.dart';
-import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_deadline_suggestions.dart';
 import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_league_settings.dart';
+import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_week_defaults.dart';
 import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_open_matchup.dart';
 import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_season_option.dart';
 import 'package:sunday_madness_official/features/pickem/domain/entities/pickem_week_config.dart';
@@ -408,57 +408,51 @@ class _PickemPageState extends ConsumerState<PickemPage>
     ref.invalidate(matchupWeeksProvider(seasonId));
     ref.invalidate(spieltagMatchupsProvider);
 
-    // Fristen aus Liga-Standard für neue Spieltage ohne Config setzen.
-    PickemLeagueSettings settings;
+    // Fristen aus dem aktuellen Liga-Standard für neue Spieltage setzen.
+    // Der DB-Trigger setzt denselben Default; der Client zieht nach, falls
+    // die View die neue Woche schon ohne Config liefert.
     try {
-      settings = await ref.read(
+      final PickemLeagueSettings settings = await ref.read(
         pickemLeagueSettingsProvider(widget.leagueId).future,
       );
-    } on Object {
-      settings = const PickemLeagueSettings(
-        leagueId: '',
-        pickDeadlineDow: 4,
-        pickDeadlineHour: 23,
-        pickDeadlineMinute: 59,
-        closeDow: 2,
-        closeHour: 9,
-        closeMinute: 0,
-      );
-    }
-
-    try {
       final createdWeeks = await ref.read(pickemWeeksProvider(seasonId).future);
-      final pickDeadline = PickemDeadlineSuggestions.suggestPickDeadline(
-        settings,
-      );
-      final closesAt = PickemDeadlineSuggestions.suggestCloseAt(
-        settings,
-        after: pickDeadline,
+      final deadlines = PickemWeekDefaults.initialDeadlines(settings);
+      final pending = PickemWeekDefaults.weeksNeedingDefaults(
+        weeks: createdWeeks,
+        existingWeekNumbers: existingWeekNumbers,
       );
 
-      for (final week in createdWeeks) {
-        if (existingWeekNumbers.contains(week.week)) {
-          continue;
-        }
-        if (week.pickDeadlineAt != null || week.closesAt != null) {
-          continue;
-        }
+      for (final week in pending) {
         await ref
             .read(pickemRepositoryProvider)
             .upsertWeekConfig(
               UpsertPickemWeekConfigInput(
                 seasonId: seasonId,
                 week: week.week,
-                pickDeadlineAt: pickDeadline,
-                closesAt: closesAt,
+                pickDeadlineAt: deadlines.pickDeadline,
+                closesAt: deadlines.closesAt,
               ),
             );
         ref.read(selectedPickemWeekProvider(widget.leagueId).notifier).state =
             week.week;
       }
       ref.invalidate(pickemWeeksProvider(seasonId));
-    } on Object {
-      // Spieltag existiert trotzdem — Fristen können nachgezogen werden.
+    } on PickemFailure catch (failure) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(PickemMessages.forFailure(failure))),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              PickemMessages.forFailure(const PickemUnknownFailure()),
+            ),
+          ),
+        );
+      }
     }
 
     if (mounted) {

@@ -48,10 +48,9 @@ class _SleeperYearPickerDialogState
     });
 
     try {
-      final seasons =
-          await ref.read(sleeperImportRepositoryProvider).listAvailableSeasons(
-                leagueId: widget.leagueId,
-              );
+      final seasons = await ref
+          .read(sleeperImportRepositoryProvider)
+          .listAvailableSeasons(leagueId: widget.leagueId);
       if (!mounted) {
         return;
       }
@@ -113,10 +112,7 @@ class _SleeperYearPickerDialogState
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Sleeper-Historie importieren'),
-      content: SizedBox(
-        width: 420,
-        child: _buildBody(),
-      ),
+      content: SizedBox(width: 420, child: _buildBody()),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
@@ -133,8 +129,8 @@ class _SleeperYearPickerDialogState
             _selected.isEmpty
                 ? 'Importieren'
                 : _selected.length == _seasons.length && _seasons.length > 1
-                    ? 'Gesamte Historie (${_selected.length})'
-                    : 'Importieren (${_selected.length})',
+                ? 'Gesamte Historie (${_selected.length})'
+                : 'Importieren (${_selected.length})',
           ),
         ),
       ],
@@ -156,10 +152,7 @@ class _SleeperYearPickerDialogState
         children: [
           Text(ImportMessages.forFailure(_failure!)),
           const SizedBox(height: 12),
-          TextButton(
-            onPressed: _load,
-            child: const Text('Erneut laden'),
-          ),
+          TextButton(onPressed: _load, child: const Text('Erneut laden')),
         ],
       );
     }
@@ -173,7 +166,7 @@ class _SleeperYearPickerDialogState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Alle über Sleeper verknüpften Saisons (previous_league_id). '
+          'Verfügbare Saisons dieser Sleeper-Liga. '
           'Standard: gesamte Historie ausgewählt.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
